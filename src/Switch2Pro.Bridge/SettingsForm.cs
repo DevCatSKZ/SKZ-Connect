@@ -770,7 +770,7 @@ internal sealed class SettingsForm : UiForm
         _invertX.CheckedChanged += (_, _) => Apply(() => _settings.MouseInvertX = _invertX.Checked);
         _invertY.CheckedChanged += (_, _) => Apply(() => _settings.MouseInvertY = _invertY.Checked);
         _wiiPointer.CheckedChanged += (_, _) => Apply(() => _settings.WiiPointerMouse = _wiiPointer.Checked);
-        _switchCardHint.CheckedChanged += (_, _) => Apply(() => _settings.SwitchCardHint = _switchCardHint.Checked);
+        _switchCardHint.CheckedChanged += (_, _) => Apply(() => _settings.SwitchCardDetection = _switchCardHint.Checked);
         _inactivity.SelectedIndexChanged += (_, _) =>
             Apply(() => _settings.InactivityMinutes = _inactivityValues[Math.Max(0, _inactivity.SelectedIndex)]);
         _gyroSource.SelectedIndexChanged += (_, _) =>
@@ -883,7 +883,7 @@ internal sealed class SettingsForm : UiForm
         _invertX.Checked = _settings.MouseInvertX;
         _invertY.Checked = _settings.MouseInvertY;
         _wiiPointer.Checked = _settings.WiiPointerMouse;
-        _switchCardHint.Checked = _settings.SwitchCardHint;
+        _switchCardHint.Checked = _settings.SwitchCardDetection;
         // Auswahl jedes Mal neu aufbauen; ein von Hand eingetragener Wert (z. B. 20) erscheint als eigener Eintrag.
         _inactivityValues.Clear();
         _inactivityValues.AddRange(InactivityChoices);

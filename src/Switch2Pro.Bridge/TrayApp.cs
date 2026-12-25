@@ -16,7 +16,7 @@ internal sealed class TrayApp : ApplicationContext
     private readonly ControllerManager? _manager;
     private readonly KodiStatusWriter? _kodiStatus;
     private readonly FileSystemWatcher? _settingsWatcher;
-    private readonly SwitchCardWatcher? _cardWatcher;
+    private SwitchCardWatcher? _cardWatcher;
     private Settings _settings;
     private SettingsForm? _settingsForm;
     private ControllerWidget? _widget;
@@ -44,15 +44,7 @@ internal sealed class TrayApp : ApplicationContext
         _icon = new NotifyIcon { Icon = CreateIcon(), Visible = true, Text = "SKZ Connect" };
         _icon.ContextMenuStrip = new ContextMenuStrip { Renderer = Theme.MenuRenderer(), ForeColor = Theme.Current.Text };
         _icon.ContextMenuStrip.Opening += (_, _) => BuildMenu();
-        try
-        {
-            _cardWatcher = new SwitchCardWatcher();
-            _cardWatcher.CardArrived += OnSwitchCard;
-        }
-        catch (System.ComponentModel.Win32Exception e)
-        {
-            Log.Warn($"SD-Karten-Erkennung nicht verfügbar: {Log.Reason(e)}");
-        }
+        SyncCardWatcher();
         // Linksklick = Einstellungen, Rechtsklick = Menü.
         _icon.MouseClick += (_, e) =>
         {
@@ -308,6 +300,7 @@ internal sealed class TrayApp : ApplicationContext
         _pairingData = new PairingDataForm(_settings, () =>
         {
             SaveSettings();
+            SyncCardWatcher(); // eine wiederhergestellte Sicherung kann den Schalter ändern
             Theme.Init(_settings.Theme, _settings.Transparency, _settings.ColorScheme);
             if (_settingsForm is { IsDisposed: false } form)
                 form.ReloadValues();
@@ -316,10 +309,36 @@ internal sealed class TrayApp : ApplicationContext
         _pairingData.Activate();
     }
 
-    /// <summary>Switch-SD-Karte eingesteckt: Übernahme anbieten (abschaltbar unter „Joy-Con &amp; Wii“).</summary>
+    /// <summary>
+    /// SD-Karten-Erkennung nach den Einstellungen starten oder beenden. Ausgeschaltet (Standard) prüft SKZ Connect
+    /// eingesteckte Laufwerke gar nicht.
+    /// </summary>
+    private void SyncCardWatcher()
+    {
+        if (!_settings.SwitchCardDetection)
+        {
+            _cardWatcher?.Dispose();
+            _cardWatcher = null;
+            return;
+        }
+        if (_cardWatcher is not null)
+            return;
+        try
+        {
+            _cardWatcher = new SwitchCardWatcher();
+            _cardWatcher.CardArrived += OnSwitchCard;
+        }
+        catch (System.ComponentModel.Win32Exception e)
+        {
+            Log.Warn($"SD-Karten-Erkennung nicht verfügbar: {Log.Reason(e)}");
+        }
+    }
+
+    /// <summary>Switch-SD-Karte eingesteckt: Übernahme anbieten (einschaltbar unter „Joy-Con &amp; Wii“).</summary>
     private void OnSwitchCard(SwitchCardInfo card)
     {
-        if (!_settings.SwitchCardHint)
+        // Ausgeschaltet, während die Karte noch geprüft wurde.
+        if (!_settings.SwitchCardDetection)
             return;
         _balloonUrl = null;
         Balloon(8000, "Switch-SD-Karte erkannt", card.HasPairingExport
@@ -369,6 +388,7 @@ internal sealed class TrayApp : ApplicationContext
             SaveSettings();
             SyncWidget();
             ApplyConnectNotify();
+            SyncCardWatcher();
             if (outputChanged)
                 _manager?.ApplyOutputMode();
         }, _manager, ShowWiiPairing, () => ShowPairingData(null));
@@ -399,6 +419,7 @@ internal sealed class TrayApp : ApplicationContext
         if (_settingsForm is { IsDisposed: false } form)
             form.ReloadValues(); // sonst arbeitet das Fenster mit veralteten Profilen weiter
         SyncWidget();
+        SyncCardWatcher();
         Log.Info("Einstellungen neu geladen");
     }
 
