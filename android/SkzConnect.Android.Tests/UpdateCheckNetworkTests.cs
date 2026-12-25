@@ -213,6 +213,19 @@ public sealed class UpdateCheckNetworkTests : IDisposable
         Assert.False(File.Exists(Target));
     }
 
+    /// <summary>Verbindung steht, aber es kommen keine Daten mehr (vorher hing der nicht schließbare Fortschrittsdialog).</summary>
+    [Fact]
+    public async Task Download_KeineDatenMehr_IstFehlschlag()
+    {
+        var pipe = new System.IO.Pipelines.Pipe();
+        await pipe.Writer.WriteAsync(Payload.AsMemory(0, 100));
+        var handler = new Handler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(pipe.Reader.AsStream()) });
+        var result = await UpdateCheck.DownloadToAsync(ApkFor(Payload), Target, Installed, null, CancellationToken.None, handler,
+            idle: TimeSpan.FromMilliseconds(200)).WaitAsync(TimeSpan.FromSeconds(20));
+        Assert.False(result.Ok);
+        Assert.False(File.Exists(Target));
+    }
+
     [Fact]
     public async Task Download_FalscheGroesse_Verworfen()
     {

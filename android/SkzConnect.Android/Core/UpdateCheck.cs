@@ -1,5 +1,6 @@
 using Android.Content;
 using AndroidX.Core.Content;
+using Xamarin.Android.Net;
 
 namespace SkzConnect.Android.Core;
 
@@ -45,9 +46,27 @@ internal static partial class UpdateCheck
     /// </summary>
     public static async Task<Java.IO.File?> DownloadAsync(Context ctx, Apk apk, IProgress<int>? progress, CancellationToken ct)
     {
+        // Ein abgebrochener Download löscht seine Teildatei womöglich erst später – ein neuer wartet so lange.
+        await DownloadGate.WaitAsync(ct);
+        try
+        {
+            return await DownloadCoreAsync(ctx, apk, progress, ct);
+        }
+        finally
+        {
+            DownloadGate.Release();
+        }
+    }
+
+    private static readonly SemaphoreSlim DownloadGate = new(1, 1);
+
+    private static async Task<Java.IO.File?> DownloadCoreAsync(Context ctx, Apk apk, IProgress<int>? progress, CancellationToken ct)
+    {
         var file = new Java.IO.File(DownloadDir(ctx), apk.Name);
         CleanUp(ctx, keep: apk.Name);
-        var result = await DownloadToAsync(apk, file.AbsolutePath!, Current(ctx), progress, ct);
+        // Voreingestellt wartet der Android-Handler 24 Stunden auf Daten.
+        using var handler = new AndroidMessageHandler { ReadTimeout = TimeSpan.FromSeconds(30) };
+        var result = await DownloadToAsync(apk, file.AbsolutePath!, Current(ctx), progress, ct, handler);
         if (result.Ok)
         {
             Log.Info($"Update: {result.Detail}");
