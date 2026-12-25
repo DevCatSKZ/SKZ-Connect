@@ -35,3 +35,11 @@ msgstr "Перезапустить Kodi сейчас?"
 msgctxt "#32005"
 msgid "Controllers"
 msgstr "Контроллеры"
+
+msgctxt "#32006"
+msgid "Please enable in Kodi (Add-ons > My add-ons): {0}"
+msgstr "Включите в Kodi (Дополнения > Мои дополнения): {0}"
+
+msgctxt "#32007"
+msgid "Installation failed: {0}"
+msgstr "Не удалось установить: {0}"

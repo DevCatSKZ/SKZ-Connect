@@ -36,6 +36,13 @@ class WidgetTest(unittest.TestCase):
         self.assertIn('Joy-Con 2 (L)', items[2][0])  # bekannt, nicht verbunden: ausgegraut
         self.assertEqual(items[2][1], text(30656))
 
+    def test_spielernummer_ohne_doppelpunkt_in_allen_sprachen(self):
+        for language in ('en_gb', 'de_de', 'fr_fr', 'ja_jp', 'zh_cn'):  # zh_cn: vollbreites „：“
+            kodi_stubs.reset()
+            STATE.language = language
+            label2 = self.listing({'state': 'running', 'bluetooth': 'on', 'players': [PLAYER]})[0][1]
+            self.assertRegex(label2, r'^[^:：]*1 · ', language)
+
     def test_windows_ohne_adapter(self):
         items = self.listing({'state': 'running', 'platform': 'windows', 'bluetooth': 'missing', 'players': [PLAYER]},
                              has_daemon=False, kodi='windows')

@@ -67,7 +67,7 @@ def listing():
                 devices = p.get('devices', [])
                 name = common.short_name(devices[0].get('kind'), p.get('name')) if len(devices) == 1 else p.get('name')
                 # Kachel-Beschriftung kurz halten (lange Namen werden abgeschnitten); Spielernummer und Akku in Zeile 2
-                add(name, '{0} · {1}'.format(text(30600, p.get('player'), '').rstrip(': '), battery_text(p)),
+                add(name, '{0} · {1}'.format(text(30600, p.get('player'), '').rstrip(':： '), battery_text(p)),
                     common.player_icon(p))
                 # Bei Paaren (Joy-Con L+R) jedes Gerät einzeln mit eigenem Icon.
                 if len(devices) > 1:

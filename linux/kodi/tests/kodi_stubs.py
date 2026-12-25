@@ -9,6 +9,7 @@ Tests ausführen (aus dem Repo-Wurzelordner): py -3 -m unittest discover -s linu
 """
 import atexit
 import importlib.util
+import json
 import os
 import re
 import shutil
@@ -39,6 +40,9 @@ def reset(addon='service.skzconnect'):
     STATE.items = []
     STATE.properties = {}
     STATE.abort = False
+    STATE.known_addons = {}        # Kodis Add-on-Datenbank: ID -> eingeschaltet
+    STATE.enable_fails = False     # Einschalten scheitert (Kodi meldet trotzdem „OK“)
+    STATE.rpc = []
 
 
 reset()
@@ -80,6 +84,28 @@ xbmc.getCondVisibility = lambda condition: condition in STATE.conditions
 xbmc.executebuiltin = lambda command, wait=False: STATE.builtins.append(command)
 xbmc.getLanguage = lambda fmt=None, region=False: STATE.language[:2]
 xbmc.getInfoLabel = lambda label: ''
+
+
+def _json_rpc(request):
+    """Addons.GetAddonDetails/SetAddonEnabled wie in Kodi: Ein in den Ordner kopiertes Add-on kennt Kodi erst nach
+    UpdateLocalAddons – und dann als abgeschaltet."""
+    request = json.loads(request)
+    method, params = request['method'], request['params']
+    addon_id = params['addonid']
+    if addon_id not in STATE.known_addons and 'UpdateLocalAddons' in STATE.builtins:
+        STATE.known_addons[addon_id] = False
+    if addon_id not in STATE.known_addons:
+        return json.dumps({'id': 1, 'jsonrpc': '2.0', 'error': {'code': -32602, 'message': 'Invalid params.'}})
+    if method == 'Addons.SetAddonEnabled':
+        STATE.rpc.append((addon_id, params['enabled']))
+        if not (params['enabled'] and STATE.enable_fails):
+            STATE.known_addons[addon_id] = params['enabled']
+        return json.dumps({'id': 1, 'jsonrpc': '2.0', 'result': 'OK'})
+    return json.dumps({'id': 1, 'jsonrpc': '2.0', 'result': {
+        'addon': {'addonid': addon_id, 'enabled': STATE.known_addons[addon_id]}, 'limits': {}}})
+
+
+xbmc.executeJSONRPC = _json_rpc
 
 
 class _Monitor:

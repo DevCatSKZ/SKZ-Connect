@@ -166,6 +166,17 @@ if ($Repo) {
     if (-not $RepoDir) { $RepoDir = Join-Path (Split-Path -Parent $root) 'kodi-repo' }
     if (-not (Test-Path $RepoDir)) { throw "Arbeitskopie von DevCatSKZ/kodi-repo fehlt: $RepoDir (mit -RepoDir angeben)" }
     $RepoDir = (Resolve-Path $RepoDir).Path
+    # Eine veröffentlichte Version wird nie überschrieben – ein „alle-Geraete“-ZIP, dem ein Prozessor fehlt (Lauf mit
+    # -Rids), käme also unkorrigierbar per Auto-Update auf Geräte, auf denen es dann nicht startet.
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($universalZip)
+    try { $names = @($zip.Entries | ForEach-Object { $_.FullName }) } finally { $zip.Dispose() }
+    foreach ($rid in $deviceNames.Keys) {
+        if ($names -notcontains "service.skzconnect/bin/$rid/skzconnect") {
+            throw "-Repo: $(Split-Path -Leaf $universalZip) enthält kein Programm für $rid – ohne -Rids (alle Prozessoren) bauen"
+        }
+        $deviceZip = Join-Path $out "SKZ-Connect-Kodi-LibreELEC-$version-$($deviceNames[$rid]).zip"
+        if (-not (Test-Path $deviceZip)) { throw "-Repo: $deviceZip fehlt – ohne -Rids (alle Prozessoren) bauen" }
+    }
     $items = @(
         [pscustomobject]@{ Id = 'service.skzconnect'; Version = $version; Zip = $universalZip },
         [pscustomobject]@{ Id = 'plugin.skzconnect.status'; Version = $pluginVersion; Zip = $pluginZip },

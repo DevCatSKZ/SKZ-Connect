@@ -35,3 +35,11 @@ msgstr "Redémarrer Kodi maintenant ?"
 msgctxt "#32005"
 msgid "Controllers"
 msgstr "Manettes"
+
+msgctxt "#32006"
+msgid "Please enable in Kodi (Add-ons > My add-ons): {0}"
+msgstr "À activer dans Kodi (Extensions > Mes extensions) : {0}"
+
+msgctxt "#32007"
+msgid "Installation failed: {0}"
+msgstr "Échec de l'installation : {0}"
