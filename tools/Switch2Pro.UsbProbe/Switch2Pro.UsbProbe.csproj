@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Include="..\..\src\Switch2Pro.Bridge\Usb\UsbNative.cs" Link="Usb\UsbNative.cs" />
     <Compile Include="..\..\src\Switch2Pro.Bridge\Usb\UsbChannels.cs" Link="Usb\UsbChannels.cs" />
+    <Compile Include="..\..\src\Switch2Pro.Bridge\Usb\HidGamepadReader.cs" Link="Usb\HidGamepadReader.cs" />
     <Compile Include="..\..\src\Switch2Pro.Bridge\Log.cs" Link="Log.cs" />
   </ItemGroup>
   <ItemGroup>
