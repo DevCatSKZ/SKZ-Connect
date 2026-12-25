@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.Json;
 using System.Xml.Linq;
 
 namespace Switch2Pro.Bridge.Tests;
@@ -50,6 +51,57 @@ public sealed class UpdateCheckTests
     [InlineData("1.0.21", "1.0.22", false, false)]
     public void IsNewer_VorabversionAelterAlsGleichnamigesRelease(string release, string current, bool prerelease, bool expected)
         => Assert.Equal(expected, UpdateCheck.IsNewer(Version.Parse(release), Version.Parse(current), prerelease));
+
+    private static string Release(string version, params string[] files) =>
+        $$"""{"tag_name":"v{{version}}","html_url":"https://github.com/x/{{version}}","draft":false,"prerelease":false,"assets":[{{string.Join(',',
+            files.Select(f => $$"""{"name":"{{f}}","size":1,"browser_download_url":"https://github.com/x/{{f}}","digest":null}"""))}}]}""";
+
+    /// <summary>Ein Release ohne Windows-Paket (Build gescheitert oder noch nicht fertig) ist kein Update.</summary>
+    [Theory]
+    [InlineData(false, "1.0.31", "SKZ-Connect-Setup-1.0.31.exe")]
+    [InlineData(true, "1.0.30", "SKZ-Connect-Portable-1.0.30.zip")]
+    public void FindBest_UeberspringtReleasesOhnePassendesPaket(bool portable, string version, string file)
+    {
+        using var doc = JsonDocument.Parse("[" + string.Join(',',
+            Release("1.0.32", "SKZ-Connect-Kodi-LibreELEC-0.4.13-alle-Geraete.zip"),
+            Release("1.0.31", "SKZ-Connect-Setup-1.0.31.exe"),
+            Release("1.0.30", "SKZ-Connect-Setup-1.0.30.exe", "SKZ-Connect-Portable-1.0.30.zip")) + "]");
+        var best = UpdateCheck.FindBest(doc.RootElement, portable);
+        Assert.Equal(Version.Parse(version), best?.Version);
+        Assert.Equal(file, best?.Setup?.Name);
+    }
+
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(2, 2)]
+    [InlineData(4, 8)]
+    [InlineData(7, 60)]
+    [InlineData(5000, 60)]
+    public void RetryDelay_WaechstBisEineStunde(int failures, int minutes) =>
+        Assert.Equal(TimeSpan.FromMinutes(minutes), UpdateCheck.RetryDelay(failures));
+
+    [Fact]
+    public async Task CopyAsync_KopiertAlles()
+    {
+        byte[] data = [.. Enumerable.Range(0, 200_000).Select(i => (byte)i)];
+        using var target = new MemoryStream();
+        long reported = 0;
+        await UpdateCheck.CopyAsync(new MemoryStream(data), target, TimeSpan.FromSeconds(30), (_, n) => reported += n, CancellationToken.None);
+        Assert.Equal(data, target.ToArray());
+        Assert.Equal(data.Length, reported);
+    }
+
+    /// <summary>Bleibt die Verbindung mitten im Download stehen, endet er, statt endlos zu warten.</summary>
+    [Fact]
+    public async Task CopyAsync_BrichtBeiStillstandAb()
+    {
+        var pipe = new System.IO.Pipelines.Pipe();
+        await pipe.Writer.WriteAsync(new byte[] { 1, 2, 3 });
+        using var target = new MemoryStream();
+        var copy = UpdateCheck.CopyAsync(pipe.Reader.AsStream(), target, TimeSpan.FromMilliseconds(200), (_, _) => { }, CancellationToken.None);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => copy.WaitAsync(TimeSpan.FromSeconds(20)));
+        Assert.Equal(3, target.Length);
+    }
 
     [Fact]
     public void EigeneVersion_IstDieAusSwitch2ProBridgeCsproj()

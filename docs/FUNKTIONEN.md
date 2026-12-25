@@ -109,7 +109,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 - Einstellung **„Original-Controller verstecken“** (`HideFromGames`, Standard an): Jeder solche Controller wird nach
   dem Verbinden automatisch per HidHide versteckt (`ControllerManager.QueueHide`): 3 s sammeln (Joy-Con-Paar), dann
   `HidHideCLI --app-reg <SKZ Connect> --dev-hide … --cloak-on` – **ohne Rückfrage** über die geplante Aufgabe
-  „SKZ Connect HidHide“ (vom Installer angelegt, läuft als SYSTEM, Benutzer dürfen sie nur starten; `HidHide.HideViaTaskAsync`
+  „SKZ Connect HidHide“ (vom Installer angelegt, läuft als SYSTEM, Benutzer dürfen sie nur starten; `HidHide.RunViaTaskAsync`
   startet sie mit den IDs als `$(Arg0)`, der Helfer `SKZ-Connect.exe --hidhide-helper` versteckt nur gerade angeschlossene
   Nintendo-/Sony-Controller und Kabel-Pads und gibt nur sich selbst frei, schreibt keine Dateien). Fehlt die Aufgabe
   (portable Variante, Registrierung im Setup gescheitert – die Aufgabenplanung meldet das als `FileNotFoundException`
@@ -118,7 +118,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   Verstecken dann ohne Meldung aus, Issue #1). Erfolg → `HiddenDevices`, Meldung
   (läuft Steam: „Steam einmal neu starten“ – Steam hält sein schon geöffnetes Handle). Abgebrochen oder fehlgeschlagen →
   protokolliert, Meldung, in dieser Sitzung nicht erneut fragen; die Meldung sagt „Abfrage abgebrochen“ nur, wenn die
-  UAC-Abfrage abgelehnt wurde (Win32-Fehler 1223, `HidHide.HideResult.Declined`), sonst „Fehler, Details im Protokoll“
+  UAC-Abfrage abgelehnt wurde (Win32-Fehler 1223, `HidHide.Outcome.Declined`), sonst „Fehler, Details im Protokoll“
   (Fehlercode der Aufgabe oder von HidHideCLI, keine Rückmeldung, Ausnahme). Nachholen per Karte → Extras → „Doppelt
   angezeigt?“ (Fehler dort: Meldung „HidHide konnte nicht eingerichtet werden …“) oder Einstellung aus/ein.
 - **Nie versteckt werden virtuelle Geräte** (eigene ViGEm-Pads und die anderer Programme): `QueueHide`,
@@ -543,9 +543,11 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   nicht), `missing` (kein Adapter / Bluetooth nicht erreichbar), `no_le` (Adapter ohne Bluetooth LE – Switch-2-Controller
   gehen nicht, klassische schon). Beim Beenden einmal `{"state": "stopped", "platform": "windows"}`, damit Kodi nicht
   noch bis zu 15 s verbundene Controller zeigt.
-- **Update**: Prüft beim Start (nach 10 s) GitHub-Releases (`v1.2.3`). Mit Installer im Release: Ein-Klick-Update –
+- **Update**: Prüft beim Start (nach 10 s) GitHub-Releases (`v1.2.3`); ist GitHub nicht erreichbar, nach 1, 2, 4 …
+  (höchstens 60) Minuten erneut. Releases ohne passendes Paket zählen nicht. Ein-Klick-Update –
   Nachfrage, Download nur von GitHub, Größe und SHA-256 (falls angegeben) geprüft, stiller Installer, Neustart. Die
-  portable Variante lädt das ZIP und tauscht die EXE nach dem Beenden aus; ihre Nachfrage nennt deshalb keine
+  portable Variante lädt das ZIP, legt die neue EXE als `SKZ-Connect.exe.new` daneben und tauscht sie nach
+  dem Beenden aus; ihre Nachfrage nennt deshalb keine
   Administratorrechte. Builds der CI ohne Tag tragen die Vorabversion `<Version>-ci.<Lauf>` (`UpdateCheck.Label`,
   angezeigt in den Einstellungen, der Diagnose und im Startprotokoll); für sie gilt das Release mit derselben Nummer
   als neuer (`UpdateCheck.IsNewer`). Datei- und Setup-Version bleiben numerisch.
