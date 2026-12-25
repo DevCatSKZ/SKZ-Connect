@@ -461,19 +461,19 @@ internal sealed class Switch1HidLink : IControllerLink
             if (!configured)
                 throw new IOException("IR-Bildübertragung nicht einstellbar");
 
-            bool step1 = false;
-            for (int i = 0; i < 28 && !step1; i++)
+            bool exposureSet = false;
+            for (int i = 0; i < 28 && !exposureSet; i++)
             {
-                var reply = await SubcommandAsync(Nfc.SubMcuConfig, IrCamera.RegistersStep1(resolution), ct);
+                var reply = await SubcommandAsync(Nfc.SubMcuConfig, IrCamera.ExposureRegisters(resolution), ct);
                 if (i == 0)
                     await _hid.WriteAsync(Nfc.McuReport(Interlocked.Increment(ref _counter), Switch1.SubSetInputMode,
                         IrCamera.Acknowledge(0, start: true), CurrentRumble()), ct);
-                step1 = reply is [0x13, _, 0x07, ..] or [0x23, ..];
+                exposureSet = reply is [0x13, _, 0x07, ..] or [0x23, ..];
             }
-            bool step2 = false;
-            for (int i = 0; i < 28 && !step2; i++)
-                step2 = await SubcommandAsync(Nfc.SubMcuConfig, IrCamera.RegistersStep2(), ct) is [0x13, ..] or [0x23, ..];
-            if (!step1 || !step2)
+            bool filterSet = false;
+            for (int i = 0; i < 28 && !filterSet; i++)
+                filterSet = await SubcommandAsync(Nfc.SubMcuConfig, IrCamera.FilterRegisters(), ct) is [0x13, ..] or [0x23, ..];
+            if (!exposureSet || !filterSet)
                 throw new IOException("IR-Kameraregister nicht gesetzt");
 
             _irFrame = onFrame;

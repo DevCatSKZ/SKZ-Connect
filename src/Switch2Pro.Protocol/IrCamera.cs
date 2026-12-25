@@ -11,7 +11,7 @@ public enum IrResolution
 
 /// <summary>
 /// IR-Kamera im rechten Joy-Con (Switch 1): Bild in Graustufen, in Stücken zu 300 Byte übertragen. Ablauf
-/// (öffentlich dokumentiert, u. a. im Emulator yuzu/Citron): MCU in den IR-Modus, Bildübertragung konfigurieren
+/// und Registerwerte nach jc_toolkit (MIT, siehe THIRD-PARTY-NOTICES.md): MCU in den IR-Modus, Bildübertragung konfigurieren
 /// (MCU-Befehl 0x23), Kameraregister schreiben, dann jedes Stück mit einer Quittung (Bericht 0x11) anfordern.
 /// Stücke kommen in Bericht 0x31: Art 0x03 an Byte 49, Stücknummer an Byte 52, Bilddaten ab Byte 59.
 /// </summary>
@@ -60,12 +60,13 @@ public static class IrCamera
         return c;
     }
 
-    // Standardwerte wie in der Dokumentation: Belichtung 0x2490, beide LED-Gruppen, Filter an, Verstärkung 1.
+    // Standardwerte wie in jc_toolkit: Belichtung 0x2490, beide LED-Gruppen, Filter an, Verstärkung 1.
     private const ushort Exposure = 0x2490, LedIntensity = 0x0F10;
     private const byte DigitalGain = 0x01;
     private const uint Denoise = 0x012344;
 
-    public static byte[] RegistersStep1(IrResolution r) => Registers(
+    /// <summary>Erstes Paket: Auflösung, Belichtung, LEDs, Verstärkung und Filter.</summary>
+    public static byte[] ExposureRegisters(IrResolution r) => Registers(
         (0x2E00, Format(r).Code),                     // Auflösung
         (0x3001, (byte)(Exposure & 0xFF)),
         (0x3101, (byte)(Exposure >> 8)),
@@ -76,7 +77,8 @@ public static class IrCamera
         (0x0E00, 0x03),                               // externer Lichtfilter an
         (0x4301, 0xC8));                              // Schwelle weiße Pixel
 
-    public static byte[] RegistersStep2() => Registers(
+    /// <summary>Zweites Paket: LED-Stärke, Entrauschen; das letzte Register übernimmt alle Einstellungen.</summary>
+    public static byte[] FilterRegisters() => Registers(
         (0x1100, (byte)(LedIntensity >> 8)),
         (0x1200, (byte)(LedIntensity & 0xFF)),
         (0x2D00, 0x00),                               // Bild nicht gespiegelt
@@ -109,22 +111,27 @@ public static class IrCamera
     }
 }
 
-/// <summary>Setzt die Stücke zu einem Bild zusammen und sagt, welche Quittung als Nächstes fällig ist.</summary>
+/// <summary>
+/// Setzt die Stücke zu einem Bild zusammen und sagt, welche Anforderung als Nächstes fällig ist. Der Controller
+/// schickt die Stücke der Reihe nach; jedes wird mit seiner Nummer quittiert, ein ausgelassenes neu angefordert.
+/// </summary>
 public sealed class IrFrameAssembler
 {
-    private readonly byte _last;
+    private const int NumberOffset = 52, DataOffset = 59;
+
     private readonly byte[] _image;
-    private byte _fragment;
+    private readonly int _count;
+    /// <summary>Nummer des Stücks, das als Nächstes fehlt.</summary>
+    private int _missing;
 
     public int Width { get; }
     public int Height { get; }
 
     public IrFrameAssembler(IrResolution resolution)
     {
-        var f = IrCamera.Format(resolution);
-        (Width, Height, _last) = (f.Width, f.Height, f.LastFragment);
-        _image = new byte[(_last + 1) * IrCamera.FragmentSize];
-        _fragment = _last; // so dass als Nächstes Stück 0 erwartet wird
+        (Width, Height, _, byte last) = IrCamera.Format(resolution);
+        _count = last + 1;
+        _image = new byte[_count * IrCamera.FragmentSize];
     }
 
     /// <summary>
@@ -133,21 +140,21 @@ public sealed class IrFrameAssembler
     /// </summary>
     public (byte[] Request, byte[]? Image) Handle(ReadOnlySpan<byte> report)
     {
-        byte next = (byte)((_fragment + 1) % (_last + 1));
-        if (report.Length >= 59 + IrCamera.FragmentSize && report[0] == Nfc.InputMcu && report[Nfc.McuReportOffset] == IrCamera.ReportIrData)
-        {
-            byte got = report[52];
-            if (got == next)
-            {
-                _fragment = got;
-                report.Slice(59, IrCamera.FragmentSize).CopyTo(_image.AsSpan(IrCamera.FragmentSize * got));
-                byte[]? done = got == _last ? _image[..(Width * Height)] : null;
-                return (IrCamera.Acknowledge(got), done);
-            }
-            if (got == _fragment)
-                return (IrCamera.Acknowledge(_fragment), null);
-            return (IrCamera.Resend(next), null);
-        }
-        return (IrCamera.Acknowledge(_fragment), null);
+        // Vor dem ersten Stück gilt das letzte des (gedachten) vorigen Bilds als quittiert.
+        int received = (_missing + _count - 1) % _count;
+        if (!IsFragment(report) || report[NumberOffset] == received)
+            return (IrCamera.Acknowledge((byte)received), null); // nichts Neues: letzte Quittung wiederholen
+        if (report[NumberOffset] != _missing)
+            return (IrCamera.Resend((byte)_missing), null);
+
+        int number = _missing;
+        report.Slice(DataOffset, IrCamera.FragmentSize).CopyTo(_image.AsSpan(number * IrCamera.FragmentSize));
+        _missing = (number + 1) % _count;
+        return (IrCamera.Acknowledge((byte)number), _missing == 0 ? _image[..(Width * Height)] : null);
     }
+
+    private static bool IsFragment(ReadOnlySpan<byte> report) =>
+        report.Length >= DataOffset + IrCamera.FragmentSize
+        && report[0] == Nfc.InputMcu
+        && report[Nfc.McuReportOffset] == IrCamera.ReportIrData;
 }

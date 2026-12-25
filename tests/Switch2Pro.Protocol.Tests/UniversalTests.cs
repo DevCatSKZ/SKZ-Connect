@@ -883,7 +883,7 @@ public class DsuTests
         var cfg = IrCamera.Configure(IrResolution.Size40x30);
         Assert.Equal([0x23, 0x01, 0x07, 0x03, 0x00, 0x05, 0x00, 0x18], cfg[..8]);
         Assert.Equal(Nfc.Crc8(cfg.AsSpan(1, 36)), cfg[37]);
-        var regs = IrCamera.RegistersStep1(IrResolution.Size40x30);
+        var regs = IrCamera.ExposureRegisters(IrResolution.Size40x30);
         Assert.Equal([0x23, 0x04, 9, 0x00, 0x2E, 0x69], regs[..6]);   // Auflösung 40×30
         var ack = IrCamera.Acknowledge(2);
         Assert.Equal(2, ack[3]);

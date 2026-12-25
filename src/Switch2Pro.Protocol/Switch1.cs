@@ -155,7 +155,7 @@ public static class Switch1
     public const byte SubExternalDeviceInfo = 0x59, SubEnableExternalPolling = 0x5A, SubExternalFormat = 0x5C;
     public const ushort ExternalRingCon = 0x2000;
 
-    /// <summary>Format-Einstellung für den Ring-Con (37 Byte, unverändert aus der öffentlichen Protokolldokumentation).</summary>
+    /// <summary>Format-Einstellung für den Ring-Con (37 Byte, unverändert aus Ringcon-Driver, MIT, siehe THIRD-PARTY-NOTICES.md).</summary>
     public static ReadOnlySpan<byte> RingConFormat =>
     [
         0x06, 0x03, 0x25, 0x06, 0x00, 0x00, 0x00, 0x00, 0x1C, 0x16, 0xED, 0x34, 0x36,

@@ -277,6 +277,9 @@ public sealed class HelpPage(MainActivity host) : IPage
                 "Copyright (c) 2026 NS2 Pro Compatibility contributors") +
             Item("Switch2BTLink", "MIT", "Copyright (c) 2026 KumuIi") +
             Item("joycon2cpp", "MIT", "Copyright (c) 2025 Frano") +
+            Item("SDL_GameControllerDB", "zlib", "Copyright (C) 1997-2025 Sam Lantinga") +
+            Item("jc_toolkit", "MIT", "Copyright (c) 2017 CTCaer") +
+            Item("Ringcon-Driver", "MIT", "Copyright (c) 2018 Matthew Fosse") +
             Item("Android Compatibility Test Suite (" + L.T("HID-Deskriptor des Xbox One S Controllers") + ")", "Apache-2.0",
                 "Copyright (C) The Android Open Source Project") +
             Group(L.T("Protokoll-Dokumentation (kein übernommener Code)")) +

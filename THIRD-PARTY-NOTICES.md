@@ -61,6 +61,8 @@ Inhaber. SKZ Connect ist ein unabhängiges Projekt und steht in keiner Verbindun
 | joycon2cpp (über NS2Pro-Bridge-Windows) | Stand 2026 | alle | MIT | B.2 |
 | Android CTS – HID-Deskriptor Xbox One S (Daten) | Stand 2026 | alle (genutzt unter Android) | Apache-2.0 | B.3 |
 | SDL_GameControllerDB (Tastenzuordnungen, Daten) | Stand 12/2026 | alle | zlib | B.4 |
+| jc_toolkit (NFC und IR-Kamera der Switch-1-Controller) | Stand 2026 | alle (genutzt unter Windows) | MIT | B.5 |
+| Ringcon-Driver (Einstellwerte für den Ring-Con) | Stand 2026 | alle (genutzt unter Windows) | MIT | B.5 |
 
 ---
 
@@ -324,7 +326,7 @@ Plattform: Android. Lizenz jeweils Apache-2.0 (Text: [D.2](#d2-apache-license-20
 ### B.1 SDL – Simple DirectMedia Layer
 
 - Quelle: SDL 3, Quelltextstand 2026 – `src/joystick/hidapi/SDL_hidapi_switch2.c`, `SDL_hidapi_switch.c`,
-  `SDL_hidapi_ps4.c`, `SDL_hidapi_ps5.c`, `SDL_hidapi_wii.c`, `src/joystick/SDL_gamepad.c`,
+  `SDL_hidapi_ps4.c`, `SDL_hidapi_ps5.c`, `SDL_hidapi_wii.c`, `SDL_hidapi_8bitdo.c`, `src/joystick/SDL_gamepad.c`,
   `src/joystick/linux/SDL_sysjoystick.c`, `src/joystick/windows/SDL_dinputjoystick.c`
 - Plattform: alle
 - Projekt: https://www.libsdl.org – https://github.com/libsdl-org/SDL
@@ -346,6 +348,7 @@ Nach C# übertragen und angepasst (geänderte Fassung, nicht die Original-Softwa
 - `Switch2Pro.Protocol/PlayStationDevices.cs` – Kennungen (`controller_list.h`), Fähigkeiten und Sonderfälle der
   PlayStation-Controller anderer Hersteller, LED-Reset der DualSense (`SDL_hidapi_ps4.c`, `SDL_hidapi_ps5.c`)
 - `Switch2Pro.Protocol/Wii.cs` – Achsenzuordnung der Bewegungssensoren (`SDL_hidapi_wii.c`)
+- `Switch2Pro.Protocol/EightBitDo.cs` – Berichtsformat, Fähigkeiten und Vibration der 8BitDo-Controller (`SDL_hidapi_8bitdo.c`)
 - `Switch2Pro.Protocol/WiredSwitchPad.cs` – Berichtsformat lizenzierter Kabel-Gamepads
 - `Switch2Pro.Protocol/GamepadMapping.cs` – Schreibweise der Tastenzuordnungen und Aufbau der Gerätekennung (`SDL_gamepad.c`)
 - `Switch2Pro.Protocol/HidGamepadLayout.cs` – Zählweise der Tasten und Achsen unter Windows (`SDL_dinputjoystick.c`)
@@ -387,6 +390,17 @@ Laut THIRD_PARTY_NOTICES.md von NS2Pro-Bridge-Windows stammen diese Protokollkon
 - Lizenz: zlib (vollständiger Text: [D.7](#d7-zlib-lizenz--sdl))
 - Copyright (C) 1997-2025 Sam Lantinga <slouken@libsdl.org>
 
+### B.5 jc_toolkit, Ringcon-Driver
+
+- **jc_toolkit** – https://github.com/CTCaer/jc_toolkit – MIT (Text: [D.1](#d1-mit-lizenz)) –
+  Copyright (c) 2017 CTCaer
+- In SKZ Connect: Ablauf und Konstanten für NFC (`Switch2Pro.Protocol/Nfc.cs`) sowie Registerwerte und
+  Bildübertragung der IR-Kamera (`Switch2Pro.Protocol/IrCamera.cs`), nach C# übertragen und angepasst.
+- **Ringcon-Driver** – https://github.com/ringrunnermg/Ringcon-Driver – MIT (Text: [D.1](#d1-mit-lizenz)) –
+  Copyright (c) 2018 Matthew Fosse
+- In SKZ Connect: Einstellwerte für den Ring-Con (`Switch2Pro.Protocol/Switch1.cs`, `RingConFormat`, `RingConPolling`).
+- Plattform: alle (Bestandteil von `Switch2Pro.Protocol`; genutzt unter Windows)
+
 ---
 
 ## C – Protokoll-Dokumentation (kein übernommener Code)
@@ -399,7 +413,8 @@ kein Quellcode daraus übernommen. Die Namen werden zur Würdigung genannt.
 - **dekuNukem/Nintendo_Switch_Reverse_Engineering** – Switch-1-Unterbefehle und Rumble-Datentabelle:
   https://github.com/dekuNukem/Nintendo_Switch_Reverse_Engineering
 - **Linux-Kernel** – Treiber `hid-nintendo` (Gerätetypen und Tastenbits der Nintendo-Switch-Online-Controller),
-  `hid-wiimote` und `hid-playstation` (Berichtsformate): https://git.kernel.org
+  `hid-wiimote` und `hid-playstation` (Berichtsformate), `hid-lg2ff` (Vibrationsbefehl der Logitech-Gamepads):
+  https://git.kernel.org
 - **WiiBrew** – Wii-Fernbedienung, Erweiterungen, Wii Motion Plus, IR-Kamera, Wii U Pro Controller:
   https://wiibrew.org
 - **Dolphin** – Kopplung von Wii-Fernbedienungen mit binärer PIN: https://dolphin-emu.org
@@ -431,6 +446,8 @@ Der folgende Lizenztext gilt für diese Komponenten mit ihren Copyright-Vermerke
 | NS2Pro-Bridge-Windows (B.2) | Copyright (c) 2026 NS2 Pro Compatibility contributors |
 | Switch2BTLink (B.2) | Copyright (c) 2026 KumuIi |
 | joycon2cpp (B.2) | Copyright (c) 2025 Frano |
+| jc_toolkit (B.5) | Copyright (c) 2017 CTCaer |
+| Ringcon-Driver (B.5) | Copyright (c) 2018 Matthew Fosse |
 
 ```text
 MIT License

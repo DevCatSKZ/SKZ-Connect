@@ -2,7 +2,7 @@ namespace Switch2Pro.Protocol;
 
 /// <summary>
 /// NFC-Leser im rechten Joy-Con und im Pro Controller (Switch 1): amiibo (NTAG215) lesen. Der Leser hängt am
-/// Zusatzprozessor (MCU). Ablauf (öffentlich dokumentiert, u. a. in den Emulatoren yuzu/Citron und bei dekuNukem):
+/// Zusatzprozessor (MCU). Ablauf und Konstanten nach jc_toolkit (MIT, siehe THIRD-PARTY-NOTICES.md) und dekuNukem:
 /// Eingabemodus 0x31 → MCU einschalten (Unterbefehl 0x22) → MCU in den NFC-Modus (Unterbefehl 0x21, CRC8) →
 /// Abfrage starten → Karte erkannt → Seiten 0x00–0x86 in drei Blöcken lesen. MCU-Anfragen gehen als
 /// Ausgabebericht 0x11, Antworten kommen in Bericht 0x31 ab Byte 49 (Art) bzw. 50 (Daten).
