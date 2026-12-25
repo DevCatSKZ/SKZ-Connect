@@ -13,7 +13,14 @@ namespace SkzConnect.Linux;
 /// </summary>
 public static class SelfTest
 {
-    public static async Task<int> RunAsync(string dataDir)
+    /// <summary>
+    /// Welche Adapter müssen an sein? Mit <paramref name="chosen"/> (--adapter) nur dieser; sonst genügt ein
+    /// eingeschalteter – ein zweiter, ausgeschalteter ist dann kein Fehler.
+    /// </summary>
+    internal static bool AdapterRequired(string id, bool anyPowered, string? chosen) =>
+        chosen is null ? !anyPowered : string.Equals(id, chosen, StringComparison.OrdinalIgnoreCase);
+
+    public static async Task<int> RunAsync(string dataDir, string? adapterName = null)
     {
         bool ok = true;
         void Report(string check, bool passed, string detail, bool required = true)
@@ -55,11 +62,17 @@ public static class SelfTest
             }
             else
             {
+                var states = new List<(Adapter Adapter, string Id, bool Powered)>();
                 foreach (var a in adapters)
+                    states.Add((a, a.Name.Split('/').Last(), await a.GetPoweredAsync().ConfigureAwait(false)));
+                bool anyPowered = states.Any(s => s.Powered);
+                if (adapterName is not null && !states.Any(s => string.Equals(s.Id, adapterName, StringComparison.OrdinalIgnoreCase)))
+                    Report("adapter", false, $"{adapterName} nicht gefunden");
+                foreach (var (a, id, powered) in states)
                 {
-                    bool powered = await a.GetPoweredAsync().ConfigureAwait(false);
                     string address = await a.GetAddressAsync().ConfigureAwait(false);
-                    Report("adapter", powered, $"{a.Name} {address} {(powered ? "an" : "aus")}");
+                    Report("adapter", powered, $"{a.Name} {address} {(powered ? "an" : "aus")}",
+                        required: AdapterRequired(id, anyPowered, adapterName));
                     // Bluetooth LE: nötig für Switch-2-Controller; klassische Gamepads gehen auch ohne (daher nicht Pflicht).
                     bool? le = await BlueZ.SupportsLeAsync(a).ConfigureAwait(false);
                     Report("le", le != false, le switch

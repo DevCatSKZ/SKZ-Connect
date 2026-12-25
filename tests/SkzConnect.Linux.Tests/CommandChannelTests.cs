@@ -75,4 +75,20 @@ public class CommandChannelTests
         Assert.True(ended);
         Assert.Equal("linux", (string?)data.Status(daemon)["platform"]);
     }
+
+    [Fact]
+    public async Task Reload_KaputteDatei_BehaeltDenLaufendenStandStattDerSicherung()
+    {
+        using var data = new TempData();
+        string path = Path.Combine(data.Dir, "settings.json");
+        await using var daemon = data.NewDaemon();
+        File.WriteAllText(path, """{ "InactivityMinutes": 7, "DsuServer": false, "GameLeds": false, "ConnectFeedback": false }""");
+        await daemon.HandleCommandAsync("reload");
+        File.WriteAllText(Switch2Pro.Protocol.Settings.BackupPath(path), """{ "InactivityMinutes": 3, "DsuServer": false }""");
+        File.WriteAllText(path, "{ kaputt");
+
+        await daemon.HandleCommandAsync("reload");
+
+        Assert.Equal(7, daemon.CurrentSettings().InactivityMinutes);
+    }
 }

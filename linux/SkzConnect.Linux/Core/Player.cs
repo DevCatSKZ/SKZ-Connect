@@ -86,6 +86,9 @@ public sealed class Player : IAsyncDisposable
         PadInput input;
         lock (_lock)
         {
+            // Der Lese-Thread kann noch einen Bericht liefern, während der Controller schon entfernt wird.
+            if (!Devices.Contains(source))
+                return;
             _states[source] = state;
             if (Devices.Count == 2)
             {
@@ -136,7 +139,9 @@ public sealed class Player : IAsyncDisposable
         {
             Log.Error($"Spieler {Index + 1}: Ausgabe", e);
         }
-        DsuServer.Instance?.Publish(Index, Mac, gamepad, input);
+        lock (_lock)
+            if (Devices.Contains(source)) // sonst stünde der Platz nach dem Leeren in DisposeAsync wieder als verbunden da
+                DsuServer.Instance?.Publish(Index, Mac, gamepad, input);
     }
 
     /// <summary>Kennung für DSU-Clients: Bluetooth-Adresse des (ersten) Controllers.</summary>
@@ -162,12 +167,12 @@ public sealed class Player : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         AttachOutput(null);
-        DsuServer.Instance?.Clear(Index);
         List<Switch2Device> devices;
         lock (_lock)
         {
             devices = [.. Devices];
             Devices.Clear();
+            DsuServer.Instance?.Clear(Index); // erst nach dem Lösen der Controller: Ab hier veröffentlicht OnState nichts mehr
         }
         foreach (var d in devices)
             await d.DisposeAsync().ConfigureAwait(false);

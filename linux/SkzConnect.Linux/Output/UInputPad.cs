@@ -54,7 +54,7 @@ public sealed unsafe class UInputPad : IDisposable
 
     private readonly int _fd;
     private readonly object _writeLock = new();
-    private readonly Dictionary<short, (ushort Strong, ushort Weak)> _effects = [];
+    private readonly RumbleEffects _effects = new(); // nur im Leser-Thread benutzt
     private readonly Thread _reader;
     private GamepadState _last;
     private bool _hasLast;
@@ -229,8 +229,16 @@ public sealed unsafe class UInputPad : IDisposable
         var pfd = new PollFd { Fd = _fd, Events = POLLIN };
         while (Volatile.Read(ref _disposed) == 0)
         {
+            try
+            {
+                Send(_effects.Expire(Environment.TickCount64));
+            }
+            catch (Exception e)
+            {
+                Log.Warn($"{Name}: Vibration: {Log.Reason(e)}");
+            }
             pfd.Revents = 0;
-            int ready = poll(&pfd, 1, 250);
+            int ready = poll(&pfd, 1, _effects.WaitMs(Environment.TickCount64, 250));
             if (ready == 0)
                 continue; // nichts angekommen
             nint n;
@@ -255,7 +263,7 @@ public sealed unsafe class UInputPad : IDisposable
                 else if (type == EV_UINPUT && code == UI_FF_ERASE)
                     HandleErase((uint)value);
                 else if (type == EV_FF)
-                    Play((short)code, value != 0);
+                    Send(_effects.Play((short)code, value, Environment.TickCount64));
             }
             catch (Exception e)
             {
@@ -269,23 +277,26 @@ public sealed unsafe class UInputPad : IDisposable
         byte* up = stackalloc byte[104];
         new Span<byte>(up, FfUploadSize).Clear();
         *(uint*)up = requestId;
+        (byte Large, byte Small)? change = null;
         lock (_writeLock) // ioctl auf den fd nur, solange er offen ist (siehe ReadLoop)
         {
             if (Volatile.Read(ref _disposed) != 0 || ioctl(_fd, UI_BEGIN_FF_UPLOAD, (nint)up) < 0)
                 return;
-            // effect beginnt bei Byte 8: type (u16), id (s16) … Union ab Effekt-Byte 16: strong (u16), weak (u16).
+            // effect beginnt bei Byte 8: type (u16), id (s16) … Effekt-Byte 10: replay.length (u16, ms) …
+            // Union ab Effekt-Byte 16: strong (u16), weak (u16).
             ushort effectType = *(ushort*)(up + 8);
             short id = *(short*)(up + 10);
             if (effectType == FF_RUMBLE)
-                lock (_effects)
-                    _effects[id] = (*(ushort*)(up + 24), *(ushort*)(up + 26));
+                change = _effects.Upload(id, *(ushort*)(up + 24), *(ushort*)(up + 26), *(ushort*)(up + 18), Environment.TickCount64);
             *(int*)(up + 4) = 0; // retval
             ioctl(_fd, UI_END_FF_UPLOAD, (nint)up);
         }
+        Send(change);
     }
 
     private void HandleErase(uint requestId)
     {
+        (byte Large, byte Small)? change;
         byte* er = stackalloc byte[12];
         new Span<byte>(er, 12).Clear();
         *(uint*)er = requestId;
@@ -294,21 +305,17 @@ public sealed unsafe class UInputPad : IDisposable
             if (Volatile.Read(ref _disposed) != 0 || ioctl(_fd, UI_BEGIN_FF_ERASE, (nint)er) < 0)
                 return;
             short id = (short)*(uint*)(er + 8);
-            lock (_effects)
-                _effects.Remove(id);
+            change = _effects.Erase(id);
             *(int*)(er + 4) = 0;
             ioctl(_fd, UI_END_FF_ERASE, (nint)er);
         }
-        Rumble?.Invoke(0, 0);
+        Send(change);
     }
 
-    private void Play(short id, bool on)
+    private void Send((byte Large, byte Small)? rumble)
     {
-        (ushort Strong, ushort Weak) e;
-        lock (_effects)
-            if (!_effects.TryGetValue(id, out e))
-                return;
-        Rumble?.Invoke(on ? (byte)(e.Strong >> 8) : (byte)0, on ? (byte)(e.Weak >> 8) : (byte)0);
+        if (rumble is { } r)
+            Rumble?.Invoke(r.Large, r.Small);
     }
 
     public void Dispose()
