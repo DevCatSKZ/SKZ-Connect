@@ -78,6 +78,74 @@ public sealed class HidHideTests
         Assert.DoesNotContain("--cloak", args);
     }
 
+    [Theory]
+    [InlineData(@"HID\VID_057E&PID_2009\a&35c399e5&0&0000")]
+    [InlineData(@"HID\{00001124-0000-1000-8000-00805f9b34fb}_VID&0002057e_PID&2006\c&4aed3bf&5&0000")]
+    [InlineData(@"HID\VID_054C&PID_05C4&MI_03\8&2a1b3c4d&0&0000")]
+    [InlineData(@"HID\VID_0F0D&PID_00C1\7&1&0&0000")]
+    [InlineData(@"HID\VID_054C&PID_05C4&REV_0100\2&be03103&0&0000")]
+    public void EigeneController_DuerfenFreigegebenWerden(string id) => Assert.True(HidHide.IsReleasable(id));
+
+    [Theory]
+    [InlineData(@"HID\VID_046D&PID_C52B&MI_00\8&2a1b3c4d&0&0000")] // Tastatur
+    [InlineData(@"HID\VID_045E&PID_02FF&IG_00\8&2a1b3c4d&0&0000")]
+    [InlineData(@"USB\VID_057E&PID_2009\000000000001")]
+    [InlineData("HID\\VID_057E&PID_2009\\a&35c399e5&0&0000\" --cloak-off \"")]
+    [InlineData(@"HID\VID_057E&PID_2009\a&35c399e5&0&0000 --cloak-off")]
+    [InlineData(@"HID\VID_057E&PID_2009\a&35c399e5&0&0000\")]
+    [InlineData("HID\\VID_057E&PID_2009\\a&35c399e5&0&0000\n")]
+    [InlineData(@"HID\VID_046D&PID_C52B&vid_057e&pid_2009\8&1&0&0000")]
+    [InlineData("")]
+    public void AnderesUndEingeschleustes_WirdNieFreigegeben(string id) => Assert.False(HidHide.IsReleasable(id));
+
+    private const string A = @"HID\VID_057E&PID_2009\a&1&0&0000", C = @"HID\VID_057E&PID_2009\c&3&0&0000";
+
+    [Fact]
+    public void Stand_AusHidHideCli()
+    {
+        var state = HidHide.ParseState($"--cloak-on\r\n--dev-hide \"{A}\"\r\n");
+        Assert.True(state!.Cloaked);
+        Assert.Equal([A], state.Devices);
+        Assert.False(HidHide.ParseState("--cloak-off\r\n")!.Cloaked);
+        Assert.Null(HidHide.ParseState("Zugriff verweigert"));
+    }
+
+    [Fact]
+    public void NachNeuinstallation_WirdTrotzEintragNeuVersteckt()
+    {
+        var empty = HidHide.ParseState("--cloak-on\n");
+        Assert.Equal([A], HidHide.NeedsHiding([A], own: [A], empty));
+        Assert.Empty(HidHide.StillHidden([A], empty));
+
+        var listed = HidHide.ParseState($"--cloak-on\n--dev-hide \"{A.ToLowerInvariant()}\"\n");
+        Assert.Empty(HidHide.NeedsHiding([A], own: [A], listed));
+        Assert.Equal([A], HidHide.StillHidden([A], listed));
+        // Verstecken in HidHide von Hand abgeschaltet: für eigene Geräte nicht wieder einschalten.
+        Assert.Empty(HidHide.NeedsHiding([A], own: [A], listed! with { Cloaked = false }));
+        // Liste nicht lesbar: wie bisher nach den Einstellungen.
+        Assert.Empty(HidHide.NeedsHiding([A], own: [A], null));
+        Assert.Equal([C], HidHide.NeedsHiding([A, C], own: [A], null));
+    }
+
+    [Fact]
+    public void VonAnderenVersteckt_GiltNieAlsEigenes()
+    {
+        var before = HidHide.ParseState($"--cloak-off\n--dev-hide \"{A}\"\n");
+        Assert.Equal([C], HidHide.OwnAfterHiding([], [A, C], before));
+        Assert.Equal([A, C], HidHide.OwnAfterHiding([A], [A, C], before)); // schon als eigenes vermerkt: bleibt, nicht doppelt
+    }
+
+    [Fact]
+    public void Deinstallation_LiestEigeneGeraeteAusDenEinstellungen()
+    {
+        var settings = new Protocol.Settings { HiddenDevices = [A, C] };
+        Assert.Equal([A, C], HidHide.OwnDevicesIn(System.Text.Json.JsonSerializer.Serialize(settings)));
+        Assert.Equal([A], HidHide.OwnDevicesIn(System.Text.Json.JsonSerializer.Serialize(new { HiddenDevices = new object?[] { A, null, 5 } })));
+        Assert.Empty(HidHide.OwnDevicesIn("{"));
+        Assert.Empty(HidHide.OwnDevicesIn("[]"));
+        Assert.Empty(HidHide.OwnDevicesIn("{\"HiddenDevices\":\"x\"}"));
+    }
+
     [Fact]
     public void Verstecken_GibtNurDieseExeFrei()
     {

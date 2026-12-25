@@ -660,11 +660,15 @@ internal static partial class Tr
         ["Kein Controller verbunden"] = "연결된 컨트롤러 없음",
         ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
             "Switch 1, NSO 및 Wii 컨트롤러 검색 및 페어링(SYNC 버튼 누르기).",
-        ["Neue Controller automatisch koppeln"] = "새 컨트롤러 자동 페어링",
-        ["Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii und PlayStation: einfach SYNC " +
-         "drücken – kein Umweg über die Windows-Bluetooth-Einstellungen. Gesucht wird nur, solange niemand spielt."] =
-            "Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii, PlayStation: SYNC만 누르면 됩니다 – " +
-            "Windows Bluetooth 설정을 거칠 필요가 없습니다. 검색은 누구도 플레이하지 않을 때만 진행됩니다.",
+        ["Controller im Hintergrund suchen"] = "백그라운드에서 컨트롤러 검색",
+        ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
+         "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
+            "SYNC를 누르면 SKZ Connect가 알려진 컨트롤러를 자동으로 페어링합니다. 새 컨트롤러는 알림만 표시하며, 알림을 클릭하면 페어링 창이 열립니다. 검색은 누구도 플레이하지 않을 때만 진행됩니다.",
+        ["Neuer Controller gefunden"] = "새 컨트롤러 발견",
+        ["Ein neuer Controller ist im Kopplungsmodus. Zum Koppeln hier klicken."] = "새 컨트롤러가 페어링 모드입니다. 페어링하려면 여기를 클릭하세요.",
+        ["Original-Controller bleiben versteckt (abgebrochen oder Fehler, Details im Protokoll). Zum Freigeben " +
+         "„Original-Controller verstecken“ ein- und wieder ausschalten."] =
+            "원본 컨트롤러가 계속 숨겨져 있습니다(취소 또는 오류, 자세한 내용은 로그 참조). 다시 표시하려면 „원본 컨트롤러 숨기기“을(를) 켰다가 다시 끄세요.",
         ["Gezielt suchen"] = "직접 검색",
         ["Sucht eine Minute lang nach Controllern im Kopplungsmodus."] = "페어링 모드의 컨트롤러를 1분간 검색합니다.",
         ["Controller koppeln …"] = "컨트롤러 페어링 …",

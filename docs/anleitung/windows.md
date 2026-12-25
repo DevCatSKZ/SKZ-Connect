@@ -26,7 +26,7 @@ DualShock-4-Controller an Spiele, Steam und Emulatoren weiter. Probleme und Lös
 
 Das Setup legt außerdem die geplante Aufgabe „SKZ Connect HidHide“ an, damit das Verstecken ohne Rückfrage klappt (siehe
 [Doppelte Controller](#doppelte-controller-vermeiden)). Beim Deinstallieren entfernt es Aufgabe, Autostart und die
-Freigabe in HidHide; ViGEmBus und HidHide selbst bleiben installiert, weil andere Programme sie nutzen können.
+Freigabe in HidHide und macht die von SKZ Connect versteckten Controller wieder sichtbar; ViGEmBus und HidHide selbst bleiben installiert, weil andere Programme sie nutzen können.
 
 Ohne Installation: [Portable Version](hilfe.md#portable-version).
 
@@ -49,7 +49,8 @@ Danach genügt beim nächsten Mal ein Tastendruck. Bis zu 8 Controller laufen gl
   Verbindung; SKZ Connect entfernt sie selbst.
 - Ein Switch-2-Controller merkt sich genau ein Gerät. Soll er wieder an der Switch 2 laufen, dort einmal per SYNC neu
   koppeln; danach am PC wieder SYNC drücken.
-- Neue Controller sucht SKZ Connect im Hintergrund, aber nicht, solange jemand spielt. Gezielt sucht „Controller
+- SKZ Connect sucht im Hintergrund, aber nicht, solange jemand spielt. Bekannte Controller koppelt es nach SYNC von
+  selbst, neue meldet es – ein Klick auf die Meldung öffnet das Koppeln. Gezielt sucht „Controller
   suchen …“ auf der Controller-Seite oder „Controller koppeln …“ im Menü des Infobereichs (eine Minute lang).
 - PlayStation- und Xbox-Controller über Bluetooth, Joy-Con im Ladegriff und Kabel-Controller sind noch nicht mit echter
   Hardware geprüft. Rückmeldungen bitte als [Issue](https://github.com/DevCatSKZ/SKZ-Connect/issues).
@@ -120,6 +121,7 @@ sähen sie sonst doppelt.
 - *Allgemein › Ausgabe › Original-Controller verstecken* (Standard an) versteckt sie mit HidHide. Mit dem Setup läuft
   das ohne Rückfrage über die geplante Aufgabe, in der Portable-Version fragt Windows einmal nach Adminrechten. Läuft
   Steam schon, Steam einmal neu starten.
+- Ausschalten macht die von SKZ Connect versteckten Controller wieder sichtbar. Beim Beenden bleiben sie versteckt.
 - Nachholen für einen Controller: Karte › Einstellungen › Extras › *Doppelt angezeigt?*.
 - Xbox-Controller und virtuelle Controller werden nie versteckt.
 - *Allgemein › Erweitert › HidHide aktuell halten* meldet neue HidHide-Versionen; installiert wird nur nach Rückfrage.

@@ -660,11 +660,15 @@ internal static partial class Tr
         ["Kein Controller verbunden"] = "Aucune manette connectée",
         ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
             "Chercher et appairer des manettes Switch 1, NSO et Wii (appuyez sur le bouton SYNC).",
-        ["Neue Controller automatisch koppeln"] = "Appairer automatiquement les nouvelles manettes",
-        ["Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii und PlayStation: einfach SYNC " +
-         "drücken – kein Umweg über die Windows-Bluetooth-Einstellungen. Gesucht wird nur, solange niemand spielt."] =
-            "Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii et PlayStation : appuyez simplement sur SYNC – " +
-            "sans passer par les paramètres Bluetooth de Windows. La recherche n'a lieu que lorsque personne ne joue.",
+        ["Controller im Hintergrund suchen"] = "Chercher des manettes en arrière-plan",
+        ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
+         "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
+            "Après SYNC, SKZ Connect appaire lui-même les manettes connues. Les nouvelles sont seulement signalées : un clic sur le message ouvre l'appairage. La recherche n'a lieu que lorsque personne ne joue.",
+        ["Neuer Controller gefunden"] = "Nouvelle manette trouvée",
+        ["Ein neuer Controller ist im Kopplungsmodus. Zum Koppeln hier klicken."] = "Une nouvelle manette est en mode appairage. Cliquez ici pour l'appairer.",
+        ["Original-Controller bleiben versteckt (abgebrochen oder Fehler, Details im Protokoll). Zum Freigeben " +
+         "„Original-Controller verstecken“ ein- und wieder ausschalten."] =
+            "Les manettes d'origine restent masquées (annulé ou erreur, détails dans le journal). Pour les libérer, activez puis désactivez « Masquer les manettes d'origine ».",
         ["Gezielt suchen"] = "Recherche ciblée",
         ["Sucht eine Minute lang nach Controllern im Kopplungsmodus."] = "Cherche des manettes en mode appairage pendant une minute.",
         ["Controller koppeln …"] = "Appairer une manette …",

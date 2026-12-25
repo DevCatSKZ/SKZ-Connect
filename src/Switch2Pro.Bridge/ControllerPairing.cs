@@ -197,7 +197,7 @@ internal static class ControllerPairing
                 }
                 finally
                 {
-                    xboxSeen.Watcher.Stop();
+                    xboxSeen.Stop();
                 }
             }
             finally
@@ -213,20 +213,35 @@ internal static class ControllerPairing
     }
 
     /// <summary>
-    /// Eine Suche im Hintergrund (≈ 2,5 s): neu gefundene Controller im Kopplungsmodus koppeln. Überspringt, wenn gerade
-    /// das Fenster „Controller koppeln“ sucht. Liefert die Namen der neu gekoppelten Geräte.
+    /// Eine Suche im Hintergrund (≈ 2,5 s): bekannte Controller im Kopplungsmodus neu koppeln. Neue koppelt sie nie: Der
+    /// Name ist das einzige Erkennungsmerkmal und lässt sich fälschen (z. B. eine Tastatur als „Pro Controller“) – sie
+    /// werden nur gemeldet, gekoppelt wird im Fenster „Controller koppeln“. Überspringt, wenn dieses gerade sucht.
     /// </summary>
-    public static List<string> BackgroundScan()
+    /// <param name="isKnown">War der Controller (Adresse) schon einmal mit SKZ Connect verbunden?</param>
+    /// <returns>Namen der neu gekoppelten Geräte; ob ein neuer Controller zu melden ist.</returns>
+    public static (List<string> Paired, bool NewFound) BackgroundScan(Func<ulong, bool> isKnown)
     {
         if (!ScanLock.Wait(0))
-            return [];
+            return ([], false);
         try
         {
             if (!OpenRadio(out var radio, out ulong radioAddress))
-                return [];
+                return ([], false);
             try
             {
-                return ScanOnce(radio, radioAddress, _ => { }, repairRemembered: false);
+                bool newFound = false;
+                var paired = ScanOnce(radio, radioAddress, _ => { }, repairRemembered: false, device =>
+                {
+                    if (device.fAuthenticated != 0 || isKnown(device.Address))
+                        return true;
+                    if (Notices.ShouldReport(device.Address, Environment.TickCount64))
+                    {
+                        newFound = true;
+                        Log.Info($"Kopplung: neuer Controller {device.szName} ({device.Address:X12}) im Kopplungsmodus – wird nur gemeldet");
+                    }
+                    return false;
+                });
+                return (paired, newFound);
             }
             finally
             {
@@ -238,6 +253,8 @@ internal static class ControllerPairing
             ScanLock.Release();
         }
     }
+
+    private static readonly NewControllerNotices Notices = new();
 
     private static bool OpenRadio(out IntPtr radio, out ulong address)
     {
@@ -260,7 +277,9 @@ internal static class ControllerPairing
     /// mit der Switch gekoppelt war, nach SYNC von selbst neu gekoppelt, ohne dass ein nur ausgeschalteter oder
     /// verbundener Controller seine Kopplung verliert.
     /// </param>
-    private static List<string> ScanOnce(IntPtr radio, ulong radioAddress, Action<string> progress, bool repairRemembered)
+    /// <param name="mayPair">Darf dieses Gerät (im Kopplungsmodus) gekoppelt werden? null = jedes.</param>
+    private static List<string> ScanOnce(IntPtr radio, ulong radioAddress, Action<string> progress, bool repairRemembered,
+        Func<BLUETOOTH_DEVICE_INFO, bool>? mayPair = null)
     {
         var paired = new List<string>();
         // „Zuletzt gesehen“ der bekannten Geräte vor der Suche: Windows erneuert den Wert nur, wenn ein Gerät auf die
@@ -291,13 +310,16 @@ internal static class ControllerPairing
                 // Controller antwortet nicht – den sieht Windows nicht.
                 // Ein eben noch verbundener Controller (ausgeschaltet, Funk abgerissen) ist ebenfalls „gerade gesehen“ –
                 // der ist nicht im Kopplungsmodus und behält seine Kopplung.
-                if (!repairRemembered && ConnectedRecently(info.Address))
+                bool recently = ConnectedRecently(info.Address);
+                if (!repairRemembered && recently)
                     continue;
-                if (!answeredNow && !SeenRecently(info.stLastSeen, repairRemembered ? 20 : 8))
+                if (!InPairingMode(answeredNow, recently, SeenRecently(info.stLastSeen, repairRemembered ? 20 : 8)))
                 {
                     LogSkipped(info);
                     continue; // nicht im Kopplungsmodus – Kopplung unangetastet lassen
                 }
+                if (mayPair?.Invoke(info) == false)
+                    continue;
                 // Vor dem Entfernen der alten Kopplung bestätigen: antwortet er in einer zweiten Suche erneut, ist er
                 // wirklich im SYNC-Modus. Sonst bleibt die Kopplung – lieber einmal zu wenig neu koppeln als eine
                 // funktionierende Kopplung zu verlieren. Im Fenster „Controller koppeln“ wird die Bestätigung
@@ -325,6 +347,10 @@ internal static class ControllerPairing
                         Failures[info.Address] = Environment.TickCount64;
                     continue;
                 }
+            }
+            else if (mayPair?.Invoke(info) == false)
+            {
+                continue;
             }
             progress($"Gefunden: {info.szName} – kopple …");
             // Sony (wie Switch 1): Kopplung ohne PIN; nur die Wii braucht ihre eigene PIN-Behandlung.
@@ -355,6 +381,14 @@ internal static class ControllerPairing
         return paired;
     }
 
+    /// <summary>
+    /// Ist ein bekannter Controller im Kopplungsmodus? Sicher, wenn er auf diese Suche geantwortet hat. „Kürzlich gesehen“
+    /// genügt nur, wenn er nicht eben noch verbunden war – sonst verlöre ein gerade ausgeschalteter Controller seine
+    /// Kopplung, während im Fenster „Controller koppeln“ ein anderer gesucht wird.
+    /// </summary>
+    internal static bool InPairingMode(bool answeredNow, bool connectedRecently, bool seenRecently) =>
+        answeredNow || seenRecently && !connectedRecently;
+
     // ---------- Xbox (Bluetooth LE – erscheint nicht in der klassischen Suche) ----------
 
     /// <summary>Während des Koppelfensters laufender LE-Watcher, der werbende Xbox-Controller sammelt.</summary>
@@ -362,6 +396,13 @@ internal static class ControllerPairing
     {
         public readonly BluetoothLEAdvertisementWatcher Watcher = new() { ScanningMode = BluetoothLEScanningMode.Active };
         public readonly ConcurrentDictionary<ulong, byte> Seen = new();
+        public bool Started;
+
+        public void Stop()
+        {
+            if (Started)
+                Watcher.Stop();
+        }
     }
 
     private static XboxScan WatchXbox()
@@ -372,7 +413,16 @@ internal static class ControllerPairing
             if (IsXboxName(a.Advertisement.LocalName))
                 scan.Seen.TryAdd(a.BluetoothAddress, 0);
         };
-        scan.Watcher.Start();
+        try
+        {
+            scan.Watcher.Start();
+            scan.Started = true;
+        }
+        catch (Exception e)
+        {
+            // Adapter ohne Bluetooth LE: klassische Controller (Switch 1, Wii, PlayStation) trotzdem suchen.
+            Log.Warn($"Kopplung: keine Suche nach Xbox-Controllern (Bluetooth LE): {Log.Reason(e)}");
+        }
         return scan;
     }
 

@@ -64,6 +64,9 @@ public static class PairingTransfer
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     };
 
+    /// <summary>Doppelte Schlüssel gelten als beschädigt – sonst wirft erst der Zugriff darauf eine ArgumentException.</summary>
+    private static readonly JsonDocumentOptions Strict = new() { AllowDuplicateProperties = false };
+
     public static string Write(PairingExport data, string? password)
     {
         var payload = JsonSerializer.SerializeToNode(data, Json)!;
@@ -97,7 +100,7 @@ public static class PairingTransfer
     {
         try
         {
-            return JsonNode.Parse(text) is JsonObject o && o["encrypted"]?.GetValue<bool>() == true;
+            return JsonNode.Parse(text, documentOptions: Strict) is JsonObject o && o["encrypted"]?.GetValue<bool>() == true;
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException)
         {
@@ -111,7 +114,7 @@ public static class PairingTransfer
         JsonObject root;
         try
         {
-            root = JsonNode.Parse(text) as JsonObject ?? throw new PairingFileException(PairingFileError.NotAPairingFile, "Keine Kopplungsdaten-Datei.");
+            root = JsonNode.Parse(text, documentOptions: Strict) as JsonObject ?? throw new PairingFileException(PairingFileError.NotAPairingFile, "Keine Kopplungsdaten-Datei.");
         }
         catch (JsonException)
         {
@@ -148,7 +151,7 @@ public static class PairingTransfer
                     // Falsches Passwort und veränderte Datei sind hier nicht zu unterscheiden.
                     throw new PairingFileException(PairingFileError.WrongPassword, "Falsches Passwort oder die Datei wurde verändert.");
                 }
-                payload = JsonNode.Parse(plain);
+                payload = JsonNode.Parse(plain, documentOptions: Strict);
                 CryptographicOperations.ZeroMemory(plain);
             }
             else

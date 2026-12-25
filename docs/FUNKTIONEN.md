@@ -62,7 +62,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   - Wii: binäre PIN = Adresse des PC-Adapters (dreimal versucht – nur so verbindet sich die Fernbedienung später
     per Tastendruck), sonst eigene Adresse (Kopplung „1+2“, ohne Wiederverbinden; Hinweis im Protokoll).
   - Danach HID-Dienst einschalten; der Controller wird beim nächsten HID-Suchlauf gefunden.
-- **Hintergrundsuche** („Neue Controller automatisch koppeln“, Standard an): Suchläufe von 1,3 s – alle 6 s, bzw.
+- **Hintergrundsuche** („Controller im Hintergrund suchen“, `AutoPair`, Standard an): Suchläufe von 1,3 s – alle 6 s, bzw.
   alle 15 s, wenn ein Switch-2-Controller verbunden ist; **nie**, während jemand spielt (Eingabe in den letzten 20 s)
   oder gerade ein Controller verbunden wird. Bereits gekoppelte Controller (z. B. Joy-Con, die zwischendurch an der
   Switch hingen) werden neu gekoppelt, wenn sie im SYNC-Modus sind. Erkannt wird das daran, dass Windows sie
@@ -71,6 +71,11 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   würde ein eben ausgeschalteter Controller „gesehen“ und seine Kopplung gelöscht). Ausgeschaltete oder mit der
   Switch verbundene Controller antworten nicht und bleiben unberührt. Übersprungene bekannte Controller stehen
   einmal pro Minute im Protokoll („… nicht im Kopplungsmodus erkannt“).
+- **Neue Controller koppelt die Hintergrundsuche nicht**, sie meldet sie nur („Neuer Controller gefunden“, Klick öffnet
+  „Controller koppeln“). Der Bluetooth-Name ist das einzige Merkmal vor der Kopplung und lässt sich fälschen – sonst
+  könnte sich ein fremdes Gerät in Reichweite unbemerkt als Tastatur koppeln. Bekannt ist ein Controller, wenn er in
+  Windows gekoppelt ist oder schon einmal mit SKZ Connect verbunden war (`KnownControllers`, `ControllerKinds`). Je
+  Kopplungsversuch eine Meldung, insgesamt höchstens alle 30 s (`NewControllerNotices`).
 - Nach einem **Fehlschlag** lässt die Hintergrundsuche den Controller **90 s** in Ruhe (sonst wäre er bei jedem
   Versuch belegt und tauchte auch in „Gerät hinzufügen“ von Windows nicht auf). Das Fenster „Controller koppeln“
   versucht es trotzdem.
@@ -78,7 +83,9 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   1. Ein bekannter Controller wird nur angefasst, wenn er im Kopplungsmodus ist; **im Hintergrund** muss er dafür in
      einer zweiten Suche **erneut antworten** (strikt neueres `stLastSeen`) – sonst bleibt seine Kopplung unverändert
      (Protokoll: „antwortet nicht erneut“). Im Fenster wird die Bestätigung übersprungen: Der Nutzer drückt gerade
-     SYNC, und die zwei Suchläufe würden das kurze Kopplungsfenster (~20 s) vor dem Entfernen aufzehren.
+     SYNC, und die zwei Suchläufe würden das kurze Kopplungsfenster (~20 s) vor dem Entfernen aufzehren. War der
+     Controller in den letzten 30 s verbunden, muss er aber auch dort auf die laufende Suche geantwortet haben
+     (`InPairingMode`) – sonst verlöre ein eben ausgeschalteter seine Kopplung.
   2. Alte Kopplung entfernen (sonst verweigert Windows die neue), dann das Gerät **bis zu ~8 s neu suchen** und mit
      den frischen Gerätedaten koppeln – mit den alten Daten schlägt die Kopplung fehl (Wii: Fehler 259 = keine
      Einträge). Wird es nicht wiedergefunden (Kopplungsmodus beendet), wird **nicht** mit veralteten Daten gekoppelt;
@@ -130,14 +137,22 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   SKZ Connect als erlaubtes Programm ein und schaltet das Verstecken ein (`--app-reg … --cloak-on`; schlägt das vor dem
   Neustart fehl, holt die App es beim ersten Verstecken nach). Deinstallieren trägt die Freigabe wieder aus
   (`--app-unreg`), HidHide selbst bleibt.
+- **Freigeben:** Option ausschalten (`ControllerManager.ReleaseHidden`, Aufgabe mit `unhide|…`, sonst eine UAC-Abfrage) oder
+  Deinstallieren (`SKZ-Connect.exe --hidhide-release`, liest `HiddenDevices` aller Benutzerprofile) nimmt genau die
+  Geräte von HidHides Liste, die SKZ Connect selbst versteckt hat. Was vor dem Verstecken schon auf der Liste stand,
+  gehört einem anderen Programm und kommt nicht in `HiddenDevices`. Mit Adminrechten geht nur, was dem Aufbau nach ein
+  Nintendo-/Sony-Controller oder bekanntes Kabel-Pad ist (`HidHide.IsReleasable`). `--cloak-off` ruft SKZ Connect nie
+  auf. Beim Beenden bleiben die Controller versteckt.
+- **Maßgeblich ist HidHides Liste** (`HidHide.ReadStateAsync`, ohne Adminrechte, bei jedem Verbinden): Fehlt ein Gerät dort
+  (HidHide neu installiert, Haken entfernt), wird es neu versteckt, auch wenn es in `HiddenDevices` steht.
 - **HidHide-Update** (`HidHideUpdate`, Einstellung „HidHide aktuell halten“ = `CheckHidHideUpdates`, Standard an): beim
   Start (nach der SKZ-Connect-Prüfung, nur wenn es kein SKZ-Connect-Update gibt) neueste Version von
   `nefarius/HidHide/releases/latest` gegen die Dateiversion von `HidHideCLI.exe`. Neuer → Einblendung, Klick → Rückfrage →
   Download nur von `github.com/nefarius/HidHide/` (Größe geprüft) → **Authenticode-Prüfung** (`WinVerifyTrust`,
   Unterzeichner „Nefarius Software Solutions e.U.“) → offizielles Setup **mit Oberfläche** starten (es deinstalliert die
   alte Version und verlangt Neustarts; daher bewusst nicht still). Nur x64.
-- **Nach jedem HidHide-Wechsel** (Version ≠ `Settings.HidHideVersion`, beim Start geprüft) wird `HiddenDevices`
-  geleert – die Neuinstallation verliert HidHides Geräteliste; die Controller werden beim Verbinden neu versteckt
+- **Nach jedem HidHide-Wechsel** (Version ≠ `Settings.HidHideVersion`, beim Start geprüft) behält `HiddenDevices`
+  nur, was noch auf HidHides Liste steht – die Neuinstallation verliert sie meist; die Controller werden beim Verbinden neu versteckt
   (mit der Aufgabe ohne Abfrage).
 
 ### 2.4 Kabel-Pads und Nachbauten

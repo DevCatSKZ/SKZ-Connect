@@ -660,11 +660,15 @@ internal static partial class Tr
         ["Kein Controller verbunden"] = "Контроллер не подключён",
         ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
             "Найти и сопрячь контроллеры Switch 1, NSO и Wii (нажмите кнопку SYNC).",
-        ["Neue Controller automatisch koppeln"] = "Автоматически сопрягать новые контроллеры",
-        ["Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii und PlayStation: einfach SYNC " +
-         "drücken – kein Umweg über die Windows-Bluetooth-Einstellungen. Gesucht wird nur, solange niemand spielt."] =
-            "Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii и PlayStation: просто нажмите SYNC – " +
-            "без обхода через настройки Bluetooth Windows. Поиск ведётся только пока никто не играет.",
+        ["Controller im Hintergrund suchen"] = "Искать контроллеры в фоне",
+        ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
+         "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
+            "После SYNC SKZ Connect сам сопрягает известные контроллеры. О новых он только сообщает – щелчок по сообщению открывает сопряжение. Поиск ведётся только пока никто не играет.",
+        ["Neuer Controller gefunden"] = "Найден новый контроллер",
+        ["Ein neuer Controller ist im Kopplungsmodus. Zum Koppeln hier klicken."] = "Новый контроллер в режиме сопряжения. Нажмите здесь, чтобы сопрячь его.",
+        ["Original-Controller bleiben versteckt (abgebrochen oder Fehler, Details im Protokoll). Zum Freigeben " +
+         "„Original-Controller verstecken“ ein- und wieder ausschalten."] =
+            "Оригинальные контроллеры остаются скрытыми (отменено или ошибка, подробности в журнале). Чтобы показать их, включите и снова выключите «Скрыть оригинальные контроллеры».",
         ["Gezielt suchen"] = "Целенаправленный поиск",
         ["Sucht eine Minute lang nach Controllern im Kopplungsmodus."] = "Ищет контроллеры в режиме сопряжения в течение минуты.",
         ["Controller koppeln …"] = "Сопрячь контроллер …",

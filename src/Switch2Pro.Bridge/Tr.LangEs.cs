@@ -660,11 +660,15 @@ internal static partial class Tr
         ["Kein Controller verbunden"] = "Ningún mando conectado",
         ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
             "Buscar y emparejar mandos de Switch 1, NSO y Wii (pulsa el botón SYNC).",
-        ["Neue Controller automatisch koppeln"] = "Emparejar nuevos mandos automáticamente",
-        ["Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii und PlayStation: einfach SYNC " +
-         "drücken – kein Umweg über die Windows-Bluetooth-Einstellungen. Gesucht wird nur, solange niemand spielt."] =
-            "Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii y PlayStation: solo pulsa SYNC, sin pasar por los " +
-            "ajustes de Bluetooth de Windows. Solo se busca mientras nadie juega.",
+        ["Controller im Hintergrund suchen"] = "Buscar mandos en segundo plano",
+        ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
+         "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
+            "Tras pulsar SYNC, SKZ Connect empareja por sí solo los mandos conocidos. Los nuevos solo los notifica: al hacer clic en el aviso se abre el emparejamiento. Solo se busca mientras nadie juega.",
+        ["Neuer Controller gefunden"] = "Nuevo mando encontrado",
+        ["Ein neuer Controller ist im Kopplungsmodus. Zum Koppeln hier klicken."] = "Hay un mando nuevo en modo de emparejamiento. Haz clic aquí para emparejarlo.",
+        ["Original-Controller bleiben versteckt (abgebrochen oder Fehler, Details im Protokoll). Zum Freigeben " +
+         "„Original-Controller verstecken“ ein- und wieder ausschalten."] =
+            "Los mandos originales siguen ocultos (cancelado o error, detalles en el registro). Para mostrarlos, activa y vuelve a desactivar «Ocultar mandos originales».",
         ["Gezielt suchen"] = "Búsqueda dirigida",
         ["Sucht eine Minute lang nach Controllern im Kopplungsmodus."] = "Busca mandos en modo de emparejamiento durante un minuto.",
         ["Controller koppeln …"] = "Emparejar mando …",

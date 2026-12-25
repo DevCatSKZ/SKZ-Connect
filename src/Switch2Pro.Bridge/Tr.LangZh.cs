@@ -660,11 +660,15 @@ internal static partial class Tr
         ["Kein Controller verbunden"] = "未连接控制器",
         ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
             "搜索并配对 Switch 1、NSO 和 Wii 控制器（按 SYNC 键）。",
-        ["Neue Controller automatisch koppeln"] = "自动配对新的控制器",
-        ["Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii und PlayStation: einfach SYNC " +
-         "drücken – kein Umweg über die Windows-Bluetooth-Einstellungen. Gesucht wird nur, solange niemand spielt."] =
-            "Joy-Con、Pro 手柄、NES/SNES/N64/Mega Drive、Wii 和 PlayStation：直接按 SYNC – " +
-            "无需经过 Windows 蓝牙设置。仅在无人游戏时进行搜索。",
+        ["Controller im Hintergrund suchen"] = "在后台搜索控制器",
+        ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
+         "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
+            "按下 SYNC 后，SKZ Connect 会自动配对已知的控制器。新控制器只会提示，点击提示即可打开配对窗口。仅在无人游戏时进行搜索。",
+        ["Neuer Controller gefunden"] = "发现新控制器",
+        ["Ein neuer Controller ist im Kopplungsmodus. Zum Koppeln hier klicken."] = "有新控制器处于配对模式。点击此处进行配对。",
+        ["Original-Controller bleiben versteckt (abgebrochen oder Fehler, Details im Protokoll). Zum Freigeben " +
+         "„Original-Controller verstecken“ ein- und wieder ausschalten."] =
+            "原始控制器仍处于隐藏状态（已取消或出错，详见日志）。如需恢复显示，请将“隐藏原始控制器”打开后再关闭。",
         ["Gezielt suchen"] = "定向搜索",
         ["Sucht eine Minute lang nach Controllern im Kopplungsmodus."] = "搜索处于配对模式的控制器一分钟。",
         ["Controller koppeln …"] = "配对控制器 …",

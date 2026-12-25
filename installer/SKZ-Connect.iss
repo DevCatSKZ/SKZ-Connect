@@ -325,7 +325,8 @@ end;
 // Aufgabe „SKZ Connect HidHide“: startet „SKZ-Connect.exe --hidhide-helper "<IDs>"“ als SYSTEM. Angemeldete Benutzer
 // dürfen sie nur lesen und starten (GRGX), nicht ändern – so versteckt die App neue Controller ohne UAC-Abfrage.
 // Der Helfer versteckt nur angeschlossene, echte Nintendo-/Sony-Controller und Kabel-Pads (keine virtuellen Pads)
-// und gibt nur sich selbst frei; aus der Sperrliste nehmen („unhide|…“) darf er nur eigene virtuelle Pads. Nur für
+// und gibt nur sich selbst frei; aus der Sperrliste nehmen („unhide|…“) darf er nur solche Controller und virtuelle
+// Pads (IDs nach festem Muster). Nur für
 // Installationen unter „Programme“ (AppDirIsProtected) – sonst wird eine Aufgabe einer früheren Installation entfernt.
 // Fehlt die Aufgabe (Ordner außerhalb von „Programme“, Registrierung gescheitert, portable Variante), fragt die App per UAC.
 procedure RegisterHidHideTask;
@@ -490,10 +491,56 @@ begin
   end;
 end;
 
+// Von SKZ Connect versteckte Controller in HidHide freigeben – HidHide bleibt installiert und aktiv, ohne SKZ Connect wären
+// sie sonst für alle Programme unsichtbar. Die App liest dafür die Einstellungen der Benutzer und gibt nur Controller frei
+// (HidHide.RunRelease). Vorher beenden, damit sie nichts neu versteckt. Die EXE mit Adminrechten zu starten ist auch
+// außerhalb von „Programme“ keine neue Lücke: Das Deinstallationsprogramm liegt im selben Ordner.
+procedure ReleaseHiddenControllers;
+var
+  Code: Integer;
+begin
+  Exec(ExpandConstant('{cmd}'), '/C taskkill /IM {#AppExe} /F', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  if Exec(ExpandConstant('{app}\{#AppExe}'), '--hidhide-release', '', SW_HIDE, ewWaitUntilTerminated, Code) then
+    Log('Versteckte Controller freigegeben: Ergebnis ' + IntToStr(Code))
+  else
+    Log('Versteckte Controller nicht freigegeben: ' + SysErrorMessage(Code));
+end;
+
+// Gerätemeldungen von Windows, die SKZ Connect abgeschaltet hat (ToastSenders.cs, Markierwert „SkzConnect“), wieder
+// einschalten – wie beim Autostart in allen geladenen Benutzerprofilen. Von Hand abgeschaltete tragen keine Markierung.
+procedure RestoreToastSenders;
+var
+  Users: TArrayOfString;
+  Senders: array[0..2] of String;
+  I, J: Integer;
+  Key: String;
+begin
+  Senders[0] := 'Windows.SystemToast.Bthprops';
+  Senders[1] := 'Windows.SystemToast.Devices';
+  Senders[2] := 'Windows.SystemToast.Usb.Notification';
+  if not RegGetSubkeyNames(HKU, '', Users) then
+    Exit;
+  for I := 0 to GetArrayLength(Users) - 1 do
+    for J := 0 to 2 do
+    begin
+      Key := Users[I] + '\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\' + Senders[J];
+      if RegValueExists(HKU, Key, 'SkzConnect') then
+      begin
+        RegDeleteValue(HKU, Key, 'Enabled');
+        RegDeleteValue(HKU, Key, 'SkzConnect');
+        Log('Windows-Meldungen wieder an: HKU\' + Key);
+      end;
+    end;
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
+  begin
+    ReleaseHiddenControllers;
+    RestoreToastSenders;
     RemoveAutostartEntries;
+  end;
 end;
 
 procedure CheckViGEmResult;

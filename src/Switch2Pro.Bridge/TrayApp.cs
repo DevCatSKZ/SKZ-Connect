@@ -86,7 +86,9 @@ internal sealed class TrayApp : ApplicationContext
             if (_settings.HidHideVersion is not null)
             {
                 Log.Info($"HidHide {_settings.HidHideVersion} → {hidHide}: Controller werden neu versteckt");
-                _settings.HiddenDevices = [];
+                // Was die neue Version noch versteckt, bleibt als selbst versteckt vermerkt (sonst gäbe es niemand mehr frei).
+                _settings.HiddenDevices = Task.Run(HidHide.ReadStateAsync).GetAwaiter().GetResult() is { } state
+                    ? HidHide.StillHidden(_settings.HiddenDevices, state) : [];
             }
             _settings.HidHideVersion = hidHide;
             SaveSettings();
@@ -203,8 +205,9 @@ internal sealed class TrayApp : ApplicationContext
     private readonly CancellationTokenSource _autoPairCts = new();
 
     /// <summary>
-    /// Switch-1-, NSO- und Wii-Controller im Kopplungsmodus im Hintergrund selbst koppeln (Einstellung „Neue Controller
-    /// automatisch koppeln“). Jede Suche belegt den Bluetooth-Adapter ~2,5 s – deshalb nur, solange niemand spielt.
+    /// Controller im Kopplungsmodus im Hintergrund finden (Einstellung „Controller im Hintergrund suchen“): bekannte
+    /// selbst neu koppeln, neue nur melden – Namen lassen sich fälschen, und ein fremdes Gerät könnte sich sonst
+    /// unbemerkt als Tastatur koppeln. Jede Suche belegt den Bluetooth-Adapter ~2,5 s – deshalb nur, solange niemand spielt.
     /// </summary>
     private async Task AutoPairLoopAsync(CancellationToken ct)
     {
@@ -219,7 +222,16 @@ internal sealed class TrayApp : ApplicationContext
                 if (_settings.AutoPair && Environment.TickCount64 - lastScan >= interval && CanScanInBackground())
                 {
                     lastScan = Environment.TickCount64;
-                    var paired = ControllerPairing.BackgroundScan();
+                    var (paired, newFound) = ControllerPairing.BackgroundScan(IsKnownAddress);
+                    if (newFound)
+                    {
+                        _ui.Post(_ =>
+                        {
+                            _balloonUrl = null;
+                            Balloon(8000, "Neuer Controller gefunden",
+                                "Ein neuer Controller ist im Kopplungsmodus. Zum Koppeln hier klicken.", ToolTipIcon.Info, ShowWiiPairing);
+                        }, null);
+                    }
                     if (paired.Count > 0)
                     {
                         _ui.Post(_ =>
@@ -240,6 +252,13 @@ internal sealed class TrayApp : ApplicationContext
         {
             Log.Warn($"Automatisches Koppeln nicht verfügbar: {Log.Reason(e)}");
         }
+    }
+
+    /// <summary>War dieser Controller schon einmal mit SKZ Connect verbunden?</summary>
+    private bool IsKnownAddress(ulong address)
+    {
+        string text = BtAddress.Format(address);
+        return _settings.IsKnown(text) || _settings.ControllerKinds.ContainsKey(text);
     }
 
     /// <summary>

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
@@ -87,6 +88,112 @@ internal static partial class HidHide
             return Outcome.Failed;
         return await RunAsync(string.Join('|', ids.Prepend(UnhideVerb)), UnhideArguments(ids));
     }
+
+    /// <summary>
+    /// Gibt Original-Controller wieder frei, die SKZ Connect selbst versteckt hat (Option ausgeschaltet). Welche das
+    /// sind, weiß der Aufrufer (<see cref="Protocol.Settings.HiddenDevices"/>); hier zählt nur, dass jede ID wirklich ein
+    /// Controller ist (<see cref="IsReleasable"/>). Über die Aufgabe in Gruppen zu <see cref="MaxIds"/>, sonst mit einer
+    /// einzigen UAC-Abfrage.
+    /// </summary>
+    public static async Task<Outcome> ReleaseAsync(IEnumerable<string> instanceIds)
+    {
+        var rest = instanceIds.Where(IsReleasable).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (rest.Count == 0)
+            return Outcome.Failed;
+        await Gate.WaitAsync();
+        try
+        {
+            while (true)
+            {
+                var part = rest.Take(MaxIds).ToList();
+                var result = await RunViaTaskAsync(string.Join('|', part.Prepend(UnhideVerb)));
+                if (result is null)
+                    return await RunElevatedAsync(UnhideArguments(rest));
+                rest.RemoveRange(0, part.Count);
+                if (result != Outcome.Done || rest.Count == 0)
+                    return result.Value;
+                await Task.Delay(1100); // „Zuletzt gestartet“ der Aufgabe zählt nur ganze Sekunden
+            }
+        }
+        finally
+        {
+            Gate.Release();
+        }
+    }
+
+    // ---------- Stand von HidHide ----------
+
+    /// <summary>Sperrliste von HidHide und ob das Verstecken eingeschaltet ist.</summary>
+    internal sealed record State(HashSet<string> Devices, bool Cloaked);
+
+    /// <summary>Stand von HidHide lesen (ohne Adminrechte, ändert nichts); null = nicht lesbar.</summary>
+    public static async Task<State?> ReadStateAsync()
+    {
+        if (CliPath is not { } cli)
+            return null;
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo(cli, "--cloak-state --dev-list")
+            {
+                UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true,
+            });
+            if (process is null)
+                return null;
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            try
+            {
+                string output = await process.StandardOutput.ReadToEndAsync(timeout.Token).ConfigureAwait(false);
+                await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+                return process.ExitCode == 0 ? ParseState(output) : null;
+            }
+            catch (OperationCanceledException)
+            {
+                process.Kill();
+                return null;
+            }
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        {
+            Log.Warn($"HidHide: Sperrliste nicht lesbar ({Log.Reason(e)})");
+            return null;
+        }
+    }
+
+    /// <summary>Ausgabe von <c>--cloak-state --dev-list</c>; null, wenn der Zustand fehlt (dann ist die Liste nicht verlässlich).</summary>
+    internal static State? ParseState(string output)
+    {
+        bool? cloaked = null;
+        var devices = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var line in output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (line is "--cloak-on" or "--cloak-off")
+                cloaked = line == "--cloak-on";
+            else if (line.StartsWith("--dev-hide \"", StringComparison.Ordinal) && line.EndsWith('"'))
+                devices.Add(line["--dev-hide \"".Length..^1]);
+        }
+        return cloaked is { } c ? new State(devices, c) : null;
+    }
+
+    /// <summary>
+    /// Welche Controller noch versteckt werden müssen. Maßgeblich ist HidHides eigene Liste: Nach einer Neuinstallation von
+    /// HidHide oder einem dort entfernten Haken steht ein Gerät zwar noch in den Einstellungen, ist aber sichtbar. Ist das
+    /// Verstecken in HidHide abgeschaltet, bleibt das für schon versteckte Geräte so. Ohne lesbare Liste gelten die Einstellungen.
+    /// </summary>
+    internal static List<string> NeedsHiding(IEnumerable<string> ids, IReadOnlyCollection<string> own, State? state) =>
+        ids.Where(id => state is null
+            ? !own.Contains(id, StringComparer.OrdinalIgnoreCase)
+            : !state.Devices.Contains(id) || !state.Cloaked && !own.Contains(id, StringComparer.OrdinalIgnoreCase)).ToList();
+
+    /// <summary>
+    /// Selbst versteckte Geräte nach dem Verstecken von <paramref name="hidden"/>. Was vorher schon auf der Liste stand und
+    /// nicht von SKZ Connect ist (<paramref name="before"/>), gehört einem anderen Programm und wird nie freigegeben.
+    /// </summary>
+    internal static List<string> OwnAfterHiding(IReadOnlyCollection<string> own, IEnumerable<string> hidden, State? before) =>
+        [.. own, .. hidden.Where(id => !own.Contains(id, StringComparer.OrdinalIgnoreCase) && before?.Devices.Contains(id) != true)];
+
+    /// <summary>Selbst versteckte Geräte, die noch auf HidHides Liste stehen (ohne lesbare Liste unverändert).</summary>
+    internal static List<string> StillHidden(IReadOnlyCollection<string> own, State? state) =>
+        own.Where(id => state is null || state.Devices.Contains(id)).ToList();
 
     /// <summary>Über die geplante Aufgabe (Argument für den Helfer), sonst per UAC direkt mit HidHideCLI.</summary>
     private static async Task<Outcome> RunAsync(string taskArgument, string cliArguments)
@@ -226,6 +333,19 @@ internal static partial class HidHide
     private static partial Regex ViGEmDs4Id();
 
     /// <summary>
+    /// Darf SKZ Connect diese ID freigeben? Nur Nintendo-/Sony-Controller und bekannte Kabel-Pads (auch gerade nicht
+    /// angeschlossene) sowie eigene virtuelle Pads. Die ID muss vollständig dem Aufbau einer HID-Instanz-ID entsprechen –
+    /// der Helfer reicht sie vom Benutzer mit Adminrechten an HidHideCLI weiter (siehe <see cref="IsViGEmDs4Id"/>).
+    /// </summary>
+    internal static bool IsReleasable(string instanceId) =>
+        IsViGEmDs4Id(instanceId) || HidInstanceId().IsMatch(instanceId) && IsKnownController(instanceId);
+
+    [GeneratedRegex(@"\AHID\\(VID_[0-9A-F]{4}&PID_[0-9A-F]{4}(&REV_[0-9A-F]{4})?(&MI_[0-9A-F]{2})?" +
+                    @"|\{00001124-0000-1000-8000-00805F9B34FB\}_VID&[0-9A-F]{8}_PID&[0-9A-F]{4})(&COL[0-9A-F]{2})?" +
+                    @"\\[0-9A-F]{1,8}(&[0-9A-F]{1,8}){1,6}\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex HidInstanceId();
+
+    /// <summary>
     /// Argument der Aufgabe zerlegen: „id1|id2“ = verstecken, „unhide|id1|id2“ = freigeben; höchstens
     /// <see cref="MaxIds"/> Geräte, Groß-/Kleinschreibung egal.
     /// </summary>
@@ -241,9 +361,9 @@ internal static partial class HidHide
     /// <c>--hidhide-helper "unhide|id1|id2"</c>). Die IDs kommen vom angemeldeten Benutzer und werden deshalb streng
     /// geprüft. Versteckt wird nur, was gerade als HID-Gerät angeschlossen, ein echtes Gerät (kein virtuelles Pad wie das
     /// eigene ViGEm-DualShock-4) und ein Nintendo-/Sony-Controller bzw. bekanntes Kabel-Pad ist; freigegeben wird dabei nur
-    /// diese EXE selbst. Aus der Sperrliste genommen wird nur, was nachweislich ein virtuelles Pad ist: eine ID nach dem
-    /// festen ViGEm-DualShock-4-Muster oder ein angeschlossener bekannter Controller am ViGEm-Bus. An
-    /// HidHideCLI gehen nur IDs aus der Geräteliste von Windows bzw. nach diesem Muster. Schreibt keine Dateien.
+    /// diese EXE selbst. Aus der Sperrliste genommen werden nur Controller (<see cref="IsReleasable"/>) – auch gerade nicht
+    /// angeschlossene, denn Ausschalten der Option gibt alle selbst versteckten frei – und virtuelle Pads. An
+    /// HidHideCLI gehen nur IDs aus der Geräteliste von Windows bzw. nach festem Muster. Schreibt keine Dateien.
     /// Rückgabe: 0 = erledigt, 2 = nichts Gültiges angefragt, 3 = HidHide fehlt, sonst Code von HidHideCLI.
     /// </summary>
     public static int RunHelper(string[] args)
@@ -252,7 +372,7 @@ internal static partial class HidHide
         if (at < 0 || at + 1 >= args.Length || CliPath is not { } cli || Environment.ProcessPath is not { } self)
             return CliPath is null ? 3 : 2;
         var (unhide, requested) = ParseHelperRequest(args[at + 1]);
-        var ids = unhide ? requested.Where(IsViGEmDs4Id).ToList() : [];
+        var ids = unhide ? requested.Where(IsReleasable).ToList() : [];
         foreach (var path in Usb.UsbNative.GetInterfacePaths(Usb.UsbNative.HidInterface))
         {
             if (!IsKnownController(path) || Usb.UsbNative.GetInstanceId(path) is not { } id || !requested.Contains(id)
@@ -270,6 +390,87 @@ internal static partial class HidHide
         if (process is null || !process.WaitForExit(20_000))
             return 1;
         return process.ExitCode;
+    }
+
+    // ---------- Deinstallieren ----------
+
+    /// <summary>
+    /// Aufruf der Deinstallation (<c>--hidhide-release</c>, mit Adminrechten): die von SKZ Connect versteckten Controller
+    /// wieder freigeben – sonst blieben sie ohne SKZ Connect für alle Programme unsichtbar. Welche das sind, steht in den
+    /// Einstellungen der Benutzer. Diese Dateien kann jeder Benutzer ändern; deshalb gilt nur, was ein Controller ist
+    /// (<see cref="IsReleasable"/>) und wirklich auf HidHides Liste steht. Das Verstecken selbst bleibt an.
+    /// Rückgabe: 0 = erledigt, 1 = HidHide antwortet nicht, 3 = HidHide fehlt, sonst Code von HidHideCLI.
+    /// </summary>
+    public static int RunRelease()
+    {
+        if (CliPath is not { } cli)
+            return 3;
+        if (ReadStateAsync().GetAwaiter().GetResult() is not { } state)
+            return 1;
+        var ids = SettingsFiles().SelectMany(OwnDevices).Where(id => IsReleasable(id) && state.Devices.Contains(id))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        foreach (var part in ids.Chunk(100)) // Länge der Befehlszeile ist begrenzt
+        {
+            using var process = Process.Start(new ProcessStartInfo(cli, UnhideArguments(part)) { UseShellExecute = false, CreateNoWindow = true });
+            if (process is null || !process.WaitForExit(20_000))
+                return 1;
+            if (process.ExitCode != 0)
+                return process.ExitCode;
+        }
+        return 0;
+    }
+
+    /// <summary>settings.json aller Benutzerprofile dieses PCs.</summary>
+    private static List<string> SettingsFiles()
+    {
+        var files = new List<string> { Paths.SettingsFile };
+        try
+        {
+            using var profiles = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList");
+            foreach (var sid in profiles?.GetSubKeyNames() ?? [])
+            {
+                using var profile = profiles!.OpenSubKey(sid);
+                if (profile?.GetValue("ProfileImagePath") is string dir)
+                    files.Add(Path.Combine(dir, "AppData", "Roaming", "SKZ-Connect", "settings.json"));
+            }
+        }
+        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+        {
+        }
+        return files.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    private static List<string> OwnDevices(string settingsFile)
+    {
+        try
+        {
+            var info = new FileInfo(settingsFile);
+            // Keine Verknüpfungen: Die Datei gehört dem Benutzer, gelesen wird mit Adminrechten.
+            if (!info.Exists || info.Length > 4 * 1024 * 1024 || info.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                return [];
+            return OwnDevicesIn(File.ReadAllText(settingsFile));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>„HiddenDevices“ aus einer settings.json; leer, wenn sie unlesbar ist.</summary>
+    internal static List<string> OwnDevicesIn(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+            if (doc.RootElement.ValueKind != JsonValueKind.Object
+                || !doc.RootElement.TryGetProperty(nameof(Protocol.Settings.HiddenDevices), out var list) || list.ValueKind != JsonValueKind.Array)
+                return [];
+            return list.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.String).Select(e => e.GetString()!).ToList();
+        }
+        catch (Exception e) when (e is JsonException or InvalidOperationException)
+        {
+            return [];
+        }
     }
 
     private static bool IsKnownController(string hidPath) =>

@@ -441,6 +441,9 @@ internal sealed class PairingDataForm : UiForm
         if (Tr.Show(this, "Alle Einstellungen durch diese Sicherung ersetzen?", "Kopplungsdaten",
                 MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK)
             return;
+        // Was HidHide gerade versteckt, gehört zum PC, nicht zur Sicherung – sonst gäbe es später niemand mehr frei.
+        backup.HiddenDevices = _settings.HiddenDevices;
+        backup.HidHideVersion = _settings.HidHideVersion;
         _settings.CopyFrom(backup);
         _saved();
         Log.Info($"Einstellungen aus Sicherung wiederhergestellt: {open.FileName}");

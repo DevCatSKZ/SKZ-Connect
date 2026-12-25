@@ -1247,8 +1247,10 @@ internal sealed class ControllerOverview : Panel
             }
             _hide.Enabled = false;
             bool ok;
+            HidHide.State? before = null;
             try
             {
+                before = await HidHide.ReadStateAsync();
                 ok = await HidHide.HideAsync(ids) == HidHide.Outcome.Done;
             }
             catch (Exception e) when (e is not OutOfMemoryException)
@@ -1262,7 +1264,7 @@ internal sealed class ControllerOverview : Panel
                 if (ok)
                 {
                     var s = CurrentSettings;
-                    s.HiddenDevices = [.. s.HiddenDevices, .. ids.Where(id => !s.IsHidden(id))];
+                    s.HiddenDevices = HidHide.OwnAfterHiding(s.HiddenDevices, ids, before);
                     Manager.RequestSave();
                 }
                 else if (!IsDisposed)

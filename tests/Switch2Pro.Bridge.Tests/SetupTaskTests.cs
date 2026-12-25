@@ -39,6 +39,29 @@ public sealed class SetupTaskTests
         Assert.Contains("Folder.DeleteTask('{#HidHideTask}', 0);", guarded.Groups["else"].Value);
     }
 
+    /// <summary>HidHide bleibt nach dem Deinstallieren aktiv – versteckte Controller und abgeschaltete Windows-Meldungen
+    /// muss die Deinstallation deshalb selbst zurücknehmen, solange die EXE noch da ist.</summary>
+    [Fact]
+    public void Deinstallation_GibtControllerUndWindowsMeldungenWiederFrei()
+    {
+        string iss = Iss();
+        string step = Function(iss, "procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);");
+        Assert.Contains("usUninstall", step);
+        Assert.Contains("ReleaseHiddenControllers;", step);
+        Assert.Contains("RestoreToastSenders;", step);
+        Assert.Contains("'--hidhide-release'", Function(iss, "procedure ReleaseHiddenControllers;"));
+        Assert.Contains("\"--hidhide-release\"", File.ReadAllText(Path.Combine(Repo.Root(), "src", "Switch2Pro.Bridge", "Program.cs")));
+
+        // Dieselben Absender und derselbe Markierwert wie in ToastSenders.cs.
+        string toasts = Function(iss, "procedure RestoreToastSenders;");
+        string source = File.ReadAllText(Path.Combine(Repo.Root(), "src", "Switch2Pro.Bridge", "ToastSenders.cs"));
+        var senders = Regex.Matches(source, "\"(Windows\\.SystemToast\\.[^\"]+)\"");
+        Assert.Equal(3, senders.Count);
+        Assert.All(senders, s => Assert.Contains($"'{s.Groups[1].Value}'", toasts));
+        Assert.Contains("RegValueExists(HKU, Key, 'SkzConnect')", toasts);
+        Assert.DoesNotContain("--cloak-off", iss);
+    }
+
     private static string Iss() =>
         File.ReadAllText(Path.Combine(Repo.Root(), "installer", "SKZ-Connect.iss")).Replace("\r\n", "\n");
 
