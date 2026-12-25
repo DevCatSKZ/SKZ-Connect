@@ -211,8 +211,9 @@ Xbox/PlayStation/Switch 1/Wii ──► BlueZ (bluetoothd, D-Bus) ◄───�
 - **`plugin.skzconnect.status`:** frühere eigenständige Widget-Quelle; seit 1.1.0 nur noch eine Weiterleitung an
   `plugin.py` von `service.skzconnect`, damit Skins mit dem alten Pfad `plugin://plugin.skzconnect.status/` weiter
   funktionieren. Braucht `service.skzconnect` ≥ 0.3.4.
-- **`script.skzconnect.bundle`:** installiert beim ersten Kodi-Start (und auf Aufruf) fehlende Add-ons aus
-  `resources/data/<id>-<version>.zip` und trägt in Aeon Nox Silvo den Menüpunkt samt Widget ein. Die ZIPs legt das
+- **`script.skzconnect.bundle`:** installiert beim ersten Kodi-Start (und auf Aufruf) fehlende, ältere und unvollständige
+  Add-ons aus `resources/data/<id>-<version>.zip`, schaltet neue ein (ein von Hand abgeschaltetes bleibt bei der
+  Aktualisierung aus) und trägt in Aeon Nox Silvo den Menüpunkt samt Widget ein. Die ZIPs legt das
   Build-Skript beim Packen hinein – immer die eben gebauten. Bei jeder neuen `service.skzconnect`- oder Plugin-Version
   muss auch die Bundle-Version steigen; das Build-Skript bricht sonst beim Ablegen im Repository ab.
 

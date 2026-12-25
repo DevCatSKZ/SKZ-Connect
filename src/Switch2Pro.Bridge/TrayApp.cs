@@ -545,7 +545,16 @@ internal sealed class TrayApp : ApplicationContext
     private async Task CheckForUpdateAsync()
     {
         await Task.Delay(TimeSpan.FromSeconds(10));
-        var update = _settings.CheckForUpdates ? await UpdateCheck.FindAsync(CancellationToken.None) : null;
+        UpdateCheck.Update? update = null;
+        // GitHub nicht erreichbar (beim Autostart steht das WLAN oft noch nicht): später erneut versuchen.
+        for (int failures = 1; _settings.CheckForUpdates; failures++)
+        {
+            var result = await UpdateCheck.FindAsync(CancellationToken.None);
+            update = result.Update;
+            if (result.Reached)
+                break;
+            await Task.Delay(UpdateCheck.RetryDelay(failures));
+        }
         if (update is null)
         {
             // Erst SKZ Connect, dann HidHide – nie zwei Update-Meldungen auf einmal.
@@ -590,18 +599,20 @@ internal sealed class TrayApp : ApplicationContext
             string? path = await UpdateCheck.DownloadAsync(setup, null, CancellationToken.None);
             if (path is null)
             {
-                if (Tr.Show(null, "Der Download hat nicht geklappt oder die Datei war fehlerhaft. Die Release-Seite im Browser öffnen?",
-                        "SKZ Connect aktualisieren", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
-                    Open(update.Url);
+                OfferReleasePage();
                 return;
             }
             if (portable)
             {
-                // ZIP: neue EXE neben die laufende kopieren – geht erst, nachdem dieser Prozess beendet ist.
-                // Ein kleines Skript wartet darauf, ersetzt die Datei und startet SKZ Connect wieder.
-                if (!PreparePortableUpdate(path))
+                // ZIP: neue EXE als „….new“ neben die laufende legen; ersetzen geht erst, nachdem dieser Prozess beendet
+                // ist. Ein kleines Skript wartet darauf, tauscht die Datei und startet SKZ Connect wieder.
+                if (!PreparePortableUpdate(path, out string? saveError))
                 {
-                    Log.Warn("Update: ZIP konnte nicht entpackt werden");
+                    if (saveError is null)
+                        OfferReleasePage();
+                    else
+                        Tr.Show(null, $"Speichern fehlgeschlagen: {saveError}", "SKZ Connect aktualisieren",
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
                 Log.Info($"Update auf {update.Version}: portable EXE vorbereitet, SKZ Connect wird beendet");
@@ -626,6 +637,13 @@ internal sealed class TrayApp : ApplicationContext
         {
             _updating = false;
         }
+
+        void OfferReleasePage()
+        {
+            if (Tr.Show(null, "Der Download hat nicht geklappt oder die Datei war fehlerhaft. Die Release-Seite im Browser öffnen?",
+                    "SKZ Connect aktualisieren", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+                Open(update.Url);
+        }
     }
 
     /// <summary>
@@ -636,12 +654,14 @@ internal sealed class TrayApp : ApplicationContext
     internal static readonly string[] PortableCompanionFiles = ["LICENSE", SettingsForm.NoticesFile];
 
     /// <summary>
-    /// Portable-Update: ZIP entpacken, ein Hilfsskript schreiben, das nach unserem Prozess-Ende die neue EXE (und ihre
-    /// Begleitdateien) neben die alte kopiert und SKZ Connect wieder startet. Liefert false, wenn das ZIP kein SKZ-Connect.exe
-    /// enthielt.
+    /// Portable-Update: ZIP entpacken, die neue EXE als „SKZ-Connect.exe.new“ neben die alte legen und ein Hilfsskript
+    /// starten, das nach unserem Prozess-Ende beide tauscht, die Begleitdateien kopiert und SKZ Connect wieder startet. Liefert
+    /// false, wenn das nicht ging; <paramref name="saveError"/> nennt den Grund, wenn der Programmordner nicht beschreibbar
+    /// oder voll ist – das fällt so auf, solange SKZ Connect noch läuft.
     /// </summary>
-    private bool PreparePortableUpdate(string zipPath)
+    private bool PreparePortableUpdate(string zipPath, out string? saveError)
     {
+        saveError = null;
         try
         {
             string dir = Path.Combine(Path.GetTempPath(), "SKZ-Connect-Update", "portable");
@@ -657,12 +677,23 @@ internal sealed class TrayApp : ApplicationContext
                 .Select(name => (From: Path.Combine(source, name), To: Path.Combine(targetDir, name)))
                 .Where(file => File.Exists(file.From))
                 .ToList();
+            string staged = target + ".new";
+            try
+            {
+                File.Copy(exe, staged, overwrite: true);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                saveError = e.Message;
+                try { File.Delete(staged); } catch (Exception) { /* angefangene Kopie, das nächste Update überschreibt sie */ }
+                throw;
+            }
             string script = Path.Combine(Path.GetTempPath(), "SKZ-Connect-Update", "update.cmd");
             // UTF-8 ohne BOM + chcp 65001: sonst liest cmd Umlaute im Pfad (z. B. Benutzername „Jürgen“) in der
             // OEM-Codepage falsch und findet weder die neue noch die alte EXE.
-            File.WriteAllText(script, PortableUpdateScript(Environment.ProcessId, exe, target, companions),
+            File.WriteAllText(script, PortableUpdateScript(Environment.ProcessId, staged, target, companions),
                 new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c \"{script}\"")
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", PortableUpdateArguments(script))
                 { CreateNoWindow = true, UseShellExecute = false, WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden });
             return true;
         }
@@ -674,14 +705,19 @@ internal sealed class TrayApp : ApplicationContext
         }
     }
 
+    /// <summary>Doppelte Anführungszeichen: cmd entfernt bei „/c“ das äußere Paar, sobald der Pfad Zeichen wie „&amp;“
+    /// enthält (Benutzername „A&amp;B“) – mit nur einem Paar liefe das Skript dann nie.</summary>
+    internal static string PortableUpdateArguments(string script) => $"/c \"\"{script}\"\"";
+
     /// <summary>
-    /// Hilfsskript fürs Portable-Update: wartet auf das Ende von Prozess <paramref name="pid"/>, ersetzt die EXE (mehrere
+    /// Hilfsskript fürs Portable-Update: wartet auf das Ende von Prozess <paramref name="pid"/>, ersetzt die EXE durch
+    /// <paramref name="staged"/> aus demselben Ordner (Umbenennen – ein Abbruch hinterlässt nie eine halbe EXE; mehrere
     /// Versuche, sie kann kurz nach Prozess-Ende noch gesperrt sein), kopiert danach die Begleitdateien
     /// (<see cref="PortableCompanionFiles"/>) und startet SKZ Connect wieder. Klappt das Ersetzen der EXE nicht, bleiben auch
     /// die Begleitdateien alt – sie gehören zur EXE, die weiterläuft. Ein Fehler beim Kopieren einer Begleitdatei hält den
     /// Neustart nicht auf.
     /// </summary>
-    internal static string PortableUpdateScript(int pid, string newExe, string target, IEnumerable<(string From, string To)> companions)
+    internal static string PortableUpdateScript(int pid, string staged, string target, IEnumerable<(string From, string To)> companions)
     {
         // „%“ in Pfaden würde cmd als Variable lesen.
         static string Batch(string path) => path.Replace("%", "%%");
@@ -693,9 +729,10 @@ internal sealed class TrayApp : ApplicationContext
             .Append("if not errorlevel 1 (timeout /t 1 /nobreak >nul & goto wait)\r\n")
             .Append("set tries=0\r\n")
             .Append(":copy\r\n")
-            .Append($"copy /y \"{Batch(newExe)}\" \"{Batch(target)}\" >nul && goto copied\r\n")
+            .Append($"move /y \"{Batch(staged)}\" \"{Batch(target)}\" >nul && goto copied\r\n")
             .Append("set /a tries+=1\r\n")
             .Append("if %tries% lss 10 (timeout /t 1 /nobreak >nul & goto copy)\r\n")
+            .Append($"del \"{Batch(staged)}\" >nul 2>nul\r\n")
             .Append("goto run\r\n")
             .Append(":copied\r\n");
         foreach (var (from, to) in companions)

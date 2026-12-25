@@ -1,6 +1,6 @@
 # SKZ Connect for Windows
 
-[Deutsch](../anleitung/windows.md) · **English** · As of version 1.0.22
+[Deutsch](../anleitung/windows.md) · **English** · As of version 1.0.29
 
 SKZ Connect connects Nintendo, PlayStation and Xbox controllers to Windows and passes them on to games, Steam and
 emulators as a virtual Xbox 360 or DualShock 4 controller. Problems and solutions:
@@ -149,7 +149,7 @@ Kodi sees the controllers as Xbox controllers even without the add-on; the add-o
 - **Updates:** At startup, SKZ Connect checks GitHub for a new version (can be turned off under *General › Advanced ›
   Check for updates*). After you confirm, it downloads the update from GitHub only, checks its size and – if GitHub
   provides it – the SHA-256 checksum, and installs it.
-- **Appearance and language:** Dark, Light or Like Windows, five color schemes, 12 languages (“Automatic (like
+- **Appearance and language:** Dark, Light or Like Windows, 14 color schemes, 12 languages (“Automatic (like
   Windows)” follows the Windows display language).
 - **Start with Windows** (*General › Connecting*, on after the first start).
 - **Files:** settings `%APPDATA%\SKZ-Connect\settings.json`, log `%LOCALAPPDATA%\SKZ-Connect\bridge.log`;

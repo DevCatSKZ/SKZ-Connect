@@ -1,6 +1,6 @@
 # SKZ Connect for Kodi
 
-[Deutsch](../anleitung/kodi.md) · **English** · As of add-on `service.skzconnect` 0.4.4
+[Deutsch](../anleitung/kodi.md) · **English** · As of add-on `service.skzconnect` 0.4.12
 
 On LibreELEC, the add-on starts the `skzconnect` service together with Kodi. It connects Switch 2 controllers via
 Bluetooth LE and creates a virtual Xbox 360 controller for each player, which Kodi, RetroArch and games recognize
@@ -12,12 +12,12 @@ only shows the status of the SKZ Connect app there (companion mode). Problems an
 
 | System | Mode | Status |
 |---|---|---|
-| LibreELEC on Raspberry Pi 4 | standalone | tested with LibreELEC 12.2.1 (Kodi 21.3), Pro Controller 2 and Joy-Con 2; the changes from 0.4.4 not yet |
+| LibreELEC on Raspberry Pi 4 | standalone | tested with LibreELEC 12.2.1 (Kodi 21.3), Pro Controller 2 and Joy-Con 2; the changes since 0.4.4 not yet |
 | LibreELEC on other devices (Raspberry Pi 2, 3 and 5, PCs, 64-bit ARM boxes) | standalone | untested |
 | Batocera | standalone | untested |
 | Desktop Linux (Kodi as a regular user) | – | The service needs root privileges (Bluetooth, uinput); it does not start as a regular user. |
 | Kodi on Windows | companion mode with SKZ Connect for Windows | untested |
-| Kodi on Android | companion mode with SKZ Connect for Android 0.9.1 or later | untested |
+| Kodi on Android | companion mode with SKZ Connect for Android 0.9.3 or later | untested |
 | Kodi on macOS | notice only, there is no SKZ Connect app | – |
 
 Also untested: vibration in games and pairing Xbox, PlayStation, Switch 1 and Wii controllers. Feedback as an
@@ -110,8 +110,8 @@ emulators, vibration, connection and Kodi are locked and carry a notice. Setting
 
 - **Windows:** Install and start [SKZ Connect for Windows](windows.md). Kodi sees the controllers as Xbox controllers;
   the app writes its status to Kodi's data folder (also with Kodi from the Microsoft Store).
-- **Android:** Install and start [SKZ Connect for Android](android.md) 0.9.1 or later. The app writes its status to
-  `Documents/SKZ Connect`, and the add-on reads it from there. If Kodi shows nothing, allow Kodi access to files in the
+- **Android:** Install and start [SKZ Connect for Android](android.md) 0.9.3 or later. The app writes its status to
+  `Documents/SKZ-Connect`, and the add-on reads it from there. If Kodi shows nothing, allow Kodi access to files in the
   Android settings; whether that is enough on Android 11 and later is unverified.
 - **macOS:** There is no SKZ Connect app; the add-on only shows a notice.
 

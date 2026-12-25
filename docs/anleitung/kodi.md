@@ -1,6 +1,6 @@
 # SKZ Connect für Kodi
 
-**Deutsch** · [English](../guide/kodi.md) · Stand: Add-on `service.skzconnect` 0.4.4
+**Deutsch** · [English](../guide/kodi.md) · Stand: Add-on `service.skzconnect` 0.4.12
 
 Unter LibreELEC startet das Add-on mit Kodi den Dienst `skzconnect`. Er verbindet Switch-2-Controller per Bluetooth LE
 und legt für jeden Spieler einen virtuellen Xbox-360-Controller an, den Kodi, RetroArch und Spiele ohne Einrichtung
@@ -11,12 +11,12 @@ nur den Stand der dortigen SKZ-Connect-App an (Begleitmodus). Probleme und Lösu
 
 | System | Betrieb | Stand |
 |---|---|---|
-| LibreELEC auf Raspberry Pi 4 | selbstständig | geprüft mit LibreELEC 12.2.1 (Kodi 21.3), Pro Controller 2 und Joy-Con 2; die Änderungen aus 0.4.4 noch nicht |
+| LibreELEC auf Raspberry Pi 4 | selbstständig | geprüft mit LibreELEC 12.2.1 (Kodi 21.3), Pro Controller 2 und Joy-Con 2; die Änderungen ab 0.4.4 noch nicht |
 | LibreELEC auf anderen Geräten (Raspberry Pi 2, 3 und 5, PCs, 64-Bit-ARM-Boxen) | selbstständig | ungetestet |
 | Batocera | selbstständig | ungetestet |
 | Desktop-Linux (Kodi als normaler Benutzer) | – | Der Dienst braucht root-Rechte (Bluetooth, uinput); als normaler Benutzer startet er nicht. |
 | Kodi unter Windows | Begleitmodus mit SKZ Connect für Windows | ungetestet |
-| Kodi unter Android | Begleitmodus mit SKZ Connect für Android ab 0.9.1 | ungetestet |
+| Kodi unter Android | Begleitmodus mit SKZ Connect für Android ab 0.9.3 | ungetestet |
 | Kodi unter macOS | nur Hinweis, es gibt keine SKZ-Connect-App | – |
 
 Ebenfalls ungetestet: Vibration im Spiel und das Koppeln von Xbox-, PlayStation-, Switch-1- und Wii-Controllern.
@@ -87,7 +87,7 @@ Widget-Add-on ohne Internet und trägt im Skin Aeon Nox Silvo einen Menüpunkt m
 
 - **Menü:** *Add-ons › Programm-Add-ons › SKZ Connect* (die C-Taste öffnet es ebenfalls). Es zeigt Spieler mit Akku,
   andere Gamepads und bekannte, gerade nicht verbundene Controller; dazu Trennen, *Jetzt nach Controllern suchen*,
-  *Alle trennen*, Anleitung, Diagnose, Protokoll und Einstellungen.
+  *Alle Controller trennen*, Anleitung, Diagnose, Protokoll und Einstellungen.
 - **Home-Widget:** je nach Skin unter *Skin-Einstellungen › Home › Widgets › Add-ons › SKZ Connect*.
 - **Kodi steuern:** Steuerkreuz oder Stick bewegen, untere Taste wählt aus, rechte Taste geht zurück (Belegung nach
   Position). Eigene Belegung: *Kodi-Einstellungen › System › Eingabe › Angeschlossene Controller konfigurieren*.
@@ -108,8 +108,8 @@ Emulatoren, Vibration, Verbindung und Kodi sind gesperrt und tragen einen Hinwei
 
 - **Windows:** [SKZ Connect für Windows](windows.md) installieren und starten. Kodi sieht die Controller als
   Xbox-Controller; die App schreibt ihren Stand in Kodis Datenordner (auch bei Kodi aus dem Microsoft Store).
-- **Android:** [SKZ Connect für Android](android.md) ab 0.9.1 installieren und starten. Die App legt ihren Stand in
-  `Documents/SKZ Connect` ab, das Add-on liest dort mit. Zeigt Kodi nichts an, Kodi in den Android-Einstellungen den
+- **Android:** [SKZ Connect für Android](android.md) ab 0.9.3 installieren und starten. Die App legt ihren Stand in
+  `Documents/SKZ-Connect` ab, das Add-on liest dort mit. Zeigt Kodi nichts an, Kodi in den Android-Einstellungen den
   Zugriff auf Dateien erlauben; ob das ab Android 11 genügt, ist ungeprüft.
 - **macOS:** Es gibt keine SKZ-Connect-App; das Add-on zeigt nur einen Hinweis.
 

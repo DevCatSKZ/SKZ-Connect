@@ -5,7 +5,7 @@
 SKZ Connect for Windows를 설치하고 실행하세요 (github.com/DevCatSKZ/SKZ-Connect). 앱이 컨트롤러를 Xbox 컨트롤러로 연결합니다 – Kodi는 설정 없이 인식합니다. 앱은 상태를 Kodi 데이터 폴더에 기록합니다. 앱이 실행 중이 아니면 여기에 "SKZ Connect 앱이 실행 중이 아닙니다"가 표시됩니다. SKZ Connect보다 Kodi를 나중에 설치했다면 SKZ Connect를 한 번 다시 시작하세요.
 
 [B]Android[/B]
-SKZ Connect for Android 0.9.1 이상을 설치하고 실행하세요. 앱은 상태를 Documents/SKZ Connect 폴더에 저장하고, 애드온은 거기서 읽습니다. 그래도 Kodi에 아무것도 표시되지 않으면 Android가 접근을 막고 있을 수 있습니다: Android 설정에서 Kodi에 파일(저장공간) 접근을 허용하세요. SKZ Connect보다 Kodi를 나중에 설치했다면 SKZ Connect를 한 번 다시 시작하세요.
+SKZ Connect for Android 0.9.3 이상을 설치하고 실행하세요. 앱은 상태를 Documents/SKZ-Connect 폴더에 저장하고, 애드온은 거기서 읽습니다. 그래도 Kodi에 아무것도 표시되지 않으면 Android가 접근을 막고 있을 수 있습니다: Android 설정에서 Kodi에 파일(저장공간) 접근을 허용하세요. SKZ Connect보다 Kodi를 나중에 설치했다면 SKZ Connect를 한 번 다시 시작하세요.
 
 [B]macOS[/B]
 SKZ Connect는 macOS용이 없습니다 – 여기서는 애드온이 표시만 할 수 있으며 비어 있습니다.

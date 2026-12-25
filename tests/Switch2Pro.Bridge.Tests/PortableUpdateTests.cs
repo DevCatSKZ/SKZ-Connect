@@ -12,14 +12,14 @@ public sealed class PortableUpdateTests
     private const string NewDir = @"C:\Temp\Jürgen\SKZ-Connect-Update\portable";
     private const string AppDir = @"D:\Tools\SKZ Connect 100%";
 
-    private static string Script() => TrayApp.PortableUpdateScript(4242, $@"{NewDir}\SKZ-Connect.exe", $@"{AppDir}\SKZ-Connect.exe",
+    private static string Script() => TrayApp.PortableUpdateScript(4242, $@"{AppDir}\SKZ-Connect.exe.new", $@"{AppDir}\SKZ-Connect.exe",
         TrayApp.PortableCompanionFiles.Select(name => ($@"{NewDir}\{name}", $@"{AppDir}\{name}")));
 
     [Fact]
     public void BegleitdateienErstNachDerExe_DannNeustart()
     {
         var lines = Script().Split("\r\n");
-        int exe = Array.FindIndex(lines, l => l.StartsWith("copy /y \"C:\\Temp\\Jürgen\\SKZ-Connect-Update\\portable\\SKZ-Connect.exe\" \"D:\\Tools\\SKZ Connect 100%%\\SKZ-Connect.exe\"", StringComparison.Ordinal));
+        int exe = Array.FindIndex(lines, l => l.StartsWith("move /y \"D:\\Tools\\SKZ Connect 100%%\\SKZ-Connect.exe.new\" \"D:\\Tools\\SKZ Connect 100%%\\SKZ-Connect.exe\"", StringComparison.Ordinal));
         int copied = Array.IndexOf(lines, ":copied");
         int run = Array.IndexOf(lines, ":run");
         Assert.True(exe >= 0 && copied > exe && run > copied, Script());
@@ -43,6 +43,11 @@ public sealed class PortableUpdateTests
         Assert.DoesNotContain(@"\data", script, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("del /", script, StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>Mit nur einem Paar Anführungszeichen entfernt cmd es bei „&amp;“ im Pfad, und das Skript läuft nie.</summary>
+    [Fact]
+    public void Aufruf_DoppeltInAnfuehrungszeichen() =>
+        Assert.Equal(@"/c """"C:\Temp\A&B\update.cmd""""", TrayApp.PortableUpdateArguments(@"C:\Temp\A&B\update.cmd"));
 
     [Fact]
     public void OhneBegleitdateien_NurDieExe()

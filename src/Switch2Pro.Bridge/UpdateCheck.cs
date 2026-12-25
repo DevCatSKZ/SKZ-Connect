@@ -26,10 +26,10 @@ internal static class UpdateCheck
     }
 
     /// <summary>Paket unter den Dateien eines Releases: Setup-EXE, in der portablen Variante das ZIP.</summary>
-    private static Installer? FindInstaller(JsonElement release)
+    private static Installer? FindInstaller(JsonElement release, bool portable)
     {
-        string[] prefixes = Paths.IsPortable ? ["SKZ-Connect-Portable"] : ["SKZ-Connect-Setup"];
-        string extension = Paths.IsPortable ? ".zip" : ".exe";
+        string[] prefixes = portable ? ["SKZ-Connect-Portable"] : ["SKZ-Connect-Setup"];
+        string extension = portable ? ".zip" : ".exe";
         if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array)
             return null;
         foreach (var asset in assets.EnumerateArray())
@@ -53,6 +53,30 @@ internal static class UpdateCheck
         Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps
         && (uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase)
             || uri.Host.EndsWith(".githubusercontent.com", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>So lange darf der Download ohne neue Daten stehen, dann gilt er als gescheitert.</summary>
+    private static readonly TimeSpan IdleTimeout = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// Kopiert bis zum Ende von <paramref name="source"/> und meldet jeden Block an <paramref name="onBlock"/>. Kommen
+    /// <paramref name="idle"/> lang keine Daten, bricht es mit <see cref="OperationCanceledException"/> ab: Das Timeout von
+    /// HttpClient gilt bei ResponseHeadersRead nur bis zu den Kopfzeilen, eine stehende Verbindung hinge sonst endlos.
+    /// </summary>
+    internal static async Task CopyAsync(Stream source, Stream target, TimeSpan idle, Action<byte[], int> onBlock, CancellationToken ct)
+    {
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var buffer = new byte[81920];
+        while (true)
+        {
+            stop.CancelAfter(idle);
+            int read = await source.ReadAsync(buffer, stop.Token);
+            if (read == 0)
+                return;
+            stop.CancelAfter(Timeout.InfiniteTimeSpan); // Schreiben und Melden zählen nicht als Stillstand
+            await target.WriteAsync(buffer.AsMemory(0, read), ct);
+            onBlock(buffer, read);
+        }
+    }
 
     /// <summary>
     /// Installer herunterladen (in den Temp-Ordner) und prüfen. Liefert den Pfad oder null (Fehler – Grund im Protokoll).
@@ -78,17 +102,14 @@ internal static class UpdateCheck
             await using (var source = await response.Content.ReadAsStreamAsync(ct))
             await using (var file = File.Create(path))
             {
-                var buffer = new byte[81920];
                 long done = 0;
-                int read;
-                while ((read = await source.ReadAsync(buffer, ct)) > 0)
+                await CopyAsync(source, file, IdleTimeout, (buffer, read) =>
                 {
-                    await file.WriteAsync(buffer.AsMemory(0, read), ct);
                     sha.TransformBlock(buffer, 0, read, null, 0);
                     done += read;
                     if (total > 0)
                         progress?.Report((int)(done * 100 / total));
-                }
+                }, ct);
                 sha.TransformFinalBlock([], 0, 0);
                 if (setup.Size > 0 && done != setup.Size)
                 {
@@ -108,7 +129,7 @@ internal static class UpdateCheck
             Log.Info($"Update: {setup.Name} heruntergeladen (SHA-256 {hash}{(setup.Sha256 is null ? ", ohne Vergleichswert" : ", geprüft")})");
             return path;
         }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or IOException or UnauthorizedAccessException)
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or IOException or UnauthorizedAccessException)
         {
             Log.Warn($"Update: Download fehlgeschlagen: {Log.Reason(e)}");
             try { File.Delete(path); } catch (Exception) { /* bleibt im Temp-Ordner */ }
@@ -150,7 +171,35 @@ internal static class UpdateCheck
         return r > c || currentIsPrerelease && r == c;
     }
 
-    public static async Task<Update?> FindAsync(CancellationToken ct)
+    /// <summary>Ergebnis der Suche: <see cref="Reached"/> = GitHub hat geantwortet (sonst später erneut versuchen),
+    /// <see cref="Update"/> = neuere Version oder null.</summary>
+    public readonly record struct Result(bool Reached, Update? Update);
+
+    /// <summary>Pause vor dem nächsten Versuch, wenn GitHub nicht erreichbar war (etwa WLAN beim Autostart noch nicht
+    /// verbunden): 1, 2, 4 … Minuten, höchstens eine Stunde.</summary>
+    internal static TimeSpan RetryDelay(int failures) => TimeSpan.FromMinutes(Math.Min(60, 1 << Math.Clamp(failures - 1, 0, 6)));
+
+    /// <summary>Neuestes Release mit einem Paket für diese Variante. Releases ohne passendes Paket (Windows-Build
+    /// gescheitert oder noch nicht fertig), Entwürfe und Vorabversionen zählen nicht.</summary>
+    internal static Update? FindBest(JsonElement releases, bool portable)
+    {
+        Update? best = null;
+        foreach (var release in releases.EnumerateArray())
+        {
+            if (release.TryGetProperty("draft", out var draft) && draft.GetBoolean()
+                || release.TryGetProperty("prerelease", out var pre) && pre.GetBoolean())
+                continue;
+            var tag = release.GetProperty("tag_name").GetString();
+            if (tag is null || !tag.StartsWith(TagPrefix, StringComparison.OrdinalIgnoreCase)
+                || !Version.TryParse(tag[TagPrefix.Length..], out var version))
+                continue;
+            if ((best is null || version > best.Version) && FindInstaller(release, portable) is { } setup)
+                best = new Update(version, release.GetProperty("html_url").GetString() ?? "", setup);
+        }
+        return best;
+    }
+
+    public static async Task<Result> FindAsync(CancellationToken ct)
     {
         try
         {
@@ -159,28 +208,16 @@ internal static class UpdateCheck
             http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
             using var response = await http.GetAsync(Releases, ct);
             if (!response.IsSuccessStatusCode)
-                return null;
+                return default;
             using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
-            Update? best = null;
-            foreach (var release in doc.RootElement.EnumerateArray())
-            {
-                if (release.TryGetProperty("draft", out var draft) && draft.GetBoolean()
-                    || release.TryGetProperty("prerelease", out var pre) && pre.GetBoolean())
-                    continue;
-                var tag = release.GetProperty("tag_name").GetString();
-                if (tag is null || !tag.StartsWith(TagPrefix, StringComparison.OrdinalIgnoreCase)
-                    || !Version.TryParse(tag[TagPrefix.Length..], out var version))
-                    continue;
-                if (best is null || version > best.Version)
-                    best = new Update(version, release.GetProperty("html_url").GetString() ?? "", FindInstaller(release));
-            }
-            return best is not null && IsNewer(best.Version, Current, Own.Prerelease) ? best : null;
+            var best = FindBest(doc.RootElement, Paths.IsPortable);
+            return new Result(true, best is not null && IsNewer(best.Version, Current, Own.Prerelease) ? best : null);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException
                                       or KeyNotFoundException)
         {
             Log.Info($"Update-Prüfung nicht möglich: {Log.Reason(e)}");
-            return null;
+            return default;
         }
     }
 

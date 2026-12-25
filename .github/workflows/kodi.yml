@@ -27,7 +27,7 @@ concurrency:
 jobs:
   kodi:
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 60 # muss das Warten auf das Release (letzter Schritt) aushalten
     defaults:
       run:
         shell: pwsh
@@ -81,13 +81,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = "${{ github.ref_name }}"
-          # Das Windows-Release legt der andere Workflow an; falls er noch läuft, warten (bis 20 Minuten).
-          for ($i = 0; $i -lt 60 -and -not (gh release view $tag 2>$null); $i++) { Start-Sleep 20 }
+          # Das Release legt der andere Workflow samt Windows-Setup an; warten, solange er laufen darf (40 Minuten).
+          for ($i = 0; $i -lt 123 -and -not (gh release view $tag 2>$null); $i++) { Start-Sleep 20 }
           if (-not (gh release view $tag 2>$null)) {
-            # Selbst anlegen – mit demselben Text, den der Windows-Workflow nähme.
-            $notes = "docs/release-notes/$tag.md"
-            if (Test-Path $notes) { gh release create $tag --title "SKZ Connect $tag" --notes-file $notes }
-            else { gh release create $tag --title "SKZ Connect $tag" --generate-notes }
+            # Nicht selbst anlegen: Ein Release ohne Setup böte die App allen Nutzern als Update an.
+            throw "Kein Release $tag – erst den Windows-Installer-Workflow reparieren, dann diesen Job erneut starten"
           }
           gh release upload $tag (Get-ChildItem out/kodi -Filter 'SKZ-Connect-Kodi-*.zip').FullName `
               (Get-ChildItem out/kodi -Filter 'SKZ-Connect-Linux-*.tar.gz').FullName --clobber
