@@ -4,6 +4,7 @@ using Android.Graphics.Drawables;
 using Android.Runtime;
 using Android.Views;
 using Android.Widget;
+using AndroidX.Core.View;
 using Google.Android.Material.Button;
 using Color = Android.Graphics.Color;
 using View = Android.Views.View;
@@ -43,7 +44,8 @@ public sealed class TouchEditor(TouchService service, Action onClosed)
 
         foreach (var b in _layout.Bindings)
             AddBubble(b);
-        _root.AddView(Toolbar(), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent,
+        var bar = Toolbar();
+        _root.AddView(bar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent,
             ViewGroup.LayoutParams.WrapContent, GravityFlags.Top | GravityFlags.CenterHorizontal) { TopMargin = Dp(24) });
 
         var lp = new WindowManagerLayoutParams(WindowManagerTypes.AccessibilityOverlay,
@@ -52,7 +54,15 @@ public sealed class TouchEditor(TouchService service, Action onClosed)
             Width = ViewGroup.LayoutParams.MatchParent,
             Height = ViewGroup.LayoutParams.MatchParent,
         };
+        // Fenster am Bildschirmursprung beginnen lassen, auch neben einer Kamera-Aussparung: Gesten zählen ab dem Bildschirmrand,
+        // die Punkte ab dem Fensterrand.
+        if (OperatingSystem.IsAndroidVersionAtLeast(30))
+            lp.LayoutInDisplayCutoutMode = LayoutInDisplayCutoutMode.Always;
+        else if (OperatingSystem.IsAndroidVersionAtLeast(28))
+            lp.LayoutInDisplayCutoutMode = LayoutInDisplayCutoutMode.ShortEdges;
         _wm.AddView(_root, lp);
+        // Nur die Werkzeugleiste rückt unter die Aussparung.
+        bar.Post(() => bar.TranslationY = ViewCompat.GetRootWindowInsets(bar)?.GetInsets(WindowInsetsCompat.Type.DisplayCutout())?.Top ?? 0);
     }
 
     private View Toolbar()
@@ -71,29 +81,17 @@ public sealed class TouchEditor(TouchService service, Action onClosed)
         hint.SetTextColor(Color.White);
         bar.AddView(hint);
 
-        var row = new LinearLayout(_ctx) { Orientation = Orientation.Horizontal };
-        row.SetPadding(0, Dp(8), 0, 0);
         var add = Button("Taste hinzufügen");
         add.Click += (_, _) => ShowAddMenu(add);
         var save = Button("Speichern");
         save.Click += (_, _) => { _layout.Save(); TouchPad.ReloadLayout(); Toast("Touch-Belegung gespeichert"); Close(); };
         var cancel = Button("Abbrechen");
         cancel.Click += (_, _) => Close();
-        row.AddView(add);
-        row.AddView(save);
-        row.AddView(cancel);
-        bar.AddView(row);
+        bar.AddView(UI.Ui.Buttons(_ctx, add, save, cancel));
         return bar;
     }
 
-    private MaterialButton Button(string text)
-    {
-        var b = new MaterialButton(_ctx) { Text = L.T(text) };
-        var lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent);
-        lp.SetMargins(Dp(4), 0, Dp(4), 0);
-        b.LayoutParameters = lp;
-        return b;
-    }
+    private MaterialButton Button(string text) => new(_ctx) { Text = L.T(text) };
 
     private void ShowAddMenu(View anchor)
     {
@@ -133,6 +131,7 @@ public sealed class TouchEditor(TouchService service, Action onClosed)
             TopMargin = (int)(b.Y * h) - size / 2,
         };
         float dx = 0, dy = 0;
+        var drag = new DragStart(ViewConfiguration.Get(_ctx)!.ScaledTouchSlop);
         bubble.Touch += (_, e) =>
         {
             var ev = e.Event!;
@@ -141,7 +140,11 @@ public sealed class TouchEditor(TouchService service, Action onClosed)
                 case MotionEventActions.Down:
                     dx = ev.RawX - lp.LeftMargin;
                     dy = ev.RawY - lp.TopMargin;
+                    drag.Down(ev.RawX, ev.RawY);
                     e.Handled = false; // Lang-Drücken weiterhin erkennen
+                    return;
+                case MotionEventActions.Move when !drag.Move(ev.RawX, ev.RawY):
+                    e.Handled = false; // Finger ruht (zittert nur): Lang-Drücken läuft weiter
                     return;
                 case MotionEventActions.Move:
                     lp.LeftMargin = (int)(ev.RawX - dx);

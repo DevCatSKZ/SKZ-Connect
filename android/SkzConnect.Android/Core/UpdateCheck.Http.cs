@@ -58,10 +58,11 @@ internal static partial class UpdateCheck
     /// <summary>
     /// APK nach <paramref name="path"/> laden und prüfen (Ziel muss auf GitHub liegen, Größe, SHA-256 falls bekannt). Liegt
     /// dort schon eine vollständige Datei mit passender Prüfsumme, wird nicht erneut geladen. Bei jedem Fehler wird die
-    /// (Teil-)Datei gelöscht.
+    /// (Teil-)Datei gelöscht. Kommen <paramref name="idle"/> lang (Standard: 60 s) keine Daten, gilt der Download als
+    /// fehlgeschlagen – das Zeitlimit von HttpClient deckt nur die Zeit bis zu den Kopfzeilen ab.
     /// </summary>
     internal static async Task<DownloadResult> DownloadToAsync(Apk apk, string path, Version installed, IProgress<int>? progress,
-        CancellationToken ct, HttpMessageHandler? handler = null)
+        CancellationToken ct, HttpMessageHandler? handler = null, TimeSpan? idle = null)
     {
         bool ok = false;
         try
@@ -84,7 +85,7 @@ internal static partial class UpdateCheck
             {
                 var buffer = new byte[81920];
                 int read;
-                while ((read = await source.ReadAsync(buffer, ct)) > 0)
+                while ((read = await source.ReadAsync(buffer, ct).AsTask().WaitAsync(idle ?? TimeSpan.FromSeconds(60))) > 0)
                 {
                     await output.WriteAsync(buffer.AsMemory(0, read), ct);
                     sha.TransformBlock(buffer, 0, read, null, 0);

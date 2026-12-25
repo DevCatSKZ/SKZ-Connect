@@ -169,6 +169,13 @@ public sealed class SettingsPage(MainActivity host) : IPage
                 ((global::Android.App.Dialog)s!).Dismiss();
                 var chosen = options[e.Which];
                 AppPrefs.Mode = chosen;
+                if (chosen == OutputPath.Auto)
+                {
+                    // Nichts einzurichten: gleich den besten freigegebenen Weg nehmen (der Assistent kennt nur feste Wege).
+                    _ = ControllerService.Instance?.ReapplyOutputAsync();
+                    host.Rebuild();
+                    return;
+                }
                 // Neuer Weg braucht evtl. Einrichtung (Shizuku-Freigabe, Root-Dialog, Bedienungshilfe).
                 host.StartActivity(new Intent(host, typeof(SetupWizardActivity)).PutExtra(SetupWizardActivity.ExtraStartAtOutput, true));
             })!
@@ -324,17 +331,25 @@ public sealed class SettingsPage(MainActivity host) : IPage
         int pad = Ui.Dp(host, 24);
         box.SetPadding(pad, Ui.Dp(host, 16), pad, 0);
         box.AddView(bar);
+        using var cancel = new CancellationTokenSource();
         var dialog = new MaterialAlertDialogBuilder(host)
             .SetTitle(L.T("Lade Update …"))!
             .SetView(box)!
             .SetCancelable(false)!
+            .SetNegativeButton(L.T("Abbrechen"), (_, _) => cancel.Cancel())!
             .Create()!;
         dialog.Show();
         Java.IO.File? file = null;
         try
         {
             var reporter = new Progress<int>(p => bar.Progress = p);
-            file = await UpdateCheck.DownloadAsync(host, apk, reporter, CancellationToken.None);
+            // WaitAsync: „Abbrechen“ wirkt sofort, auch wenn der Download gerade auf das Netz wartet und erst danach aufhört.
+            file = await UpdateCheck.DownloadAsync(host, apk, reporter, cancel.Token).WaitAsync(cancel.Token);
+        }
+        catch (System.OperationCanceledException) when (cancel.IsCancellationRequested)
+        {
+            Log.Info("Update: Download abgebrochen");
+            return;
         }
         catch (Exception e)
         {
@@ -343,7 +358,7 @@ public sealed class SettingsPage(MainActivity host) : IPage
         }
         finally
         {
-            // Der Dialog lässt sich nicht wegtippen: in jedem Fall schließen.
+            // In jedem Fall schließen (nach „Abbrechen“ ist er schon zu, dann bewirkt das nichts).
             if (!host.IsDestroyed)
                 dialog.Dismiss();
         }

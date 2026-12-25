@@ -23,7 +23,8 @@ namespace SkzConnect.Android.UI;
 /// (Shizuku, Root oder Touch), diesen Weg Schritt für Schritt einrichten und testen, ersten Controller verbinden.
 /// </summary>
 [Activity(Label = "@string/setup_title", Theme = "@style/AppTheme", Exported = false,
-    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode)]
+    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize |
+        ConfigChanges.ScreenLayout | ConfigChanges.UiMode)]
 public sealed class SetupWizardActivity : AppCompatActivity
 {
     public const string ExtraStartAtOutput = "start_at_output";
@@ -37,6 +38,8 @@ public sealed class SetupWizardActivity : AppCompatActivity
     private MaterialButton _back = null!, _next = null!;
     private Handler? _ticker;
     private string _signature = "";
+    private int _shownStep = -1;
+    private bool? _dark;
     private bool _busy;
 
     protected override void OnCreate(Bundle? savedInstanceState)
@@ -69,8 +72,28 @@ public sealed class SetupWizardActivity : AppCompatActivity
         // Vom Hauptfenster („Beheben“): direkt zur Wegwahl. Sonst dort weitermachen, wo der Assistent zuletzt war.
         _step = Intent?.GetBooleanExtra(ExtraStartAtOutput, false) == true ? StepChoose
             : AppPrefs.SetupDone ? StepWelcome : Math.Clamp(AppPrefs.WizardStep, StepWelcome, StepDone);
+        // Von Android neu angelegt (z. B. Wechsel hell/dunkel): beim selben Schritt bleiben.
+        if (savedInstanceState is not null)
+            _step = Math.Clamp(savedInstanceState.GetInt(StateStep, _step), StepWelcome, StepDone);
         OnBackPressedDispatcher.AddCallback(this, new BackCallback(this));
         Show();
+        _dark = Look.IsDark(this);
+    }
+
+    private const string StateStep = "step";
+
+    protected override void OnSaveInstanceState(Bundle outState)
+    {
+        base.OnSaveInstanceState(outState);
+        outState.PutInt(StateStep, _step);
+    }
+
+    /// <summary>System hat zwischen hell und dunkel gewechselt: ganz neu aufbauen, sonst mischen sich alte und neue Farben.</summary>
+    public override void OnConfigurationChanged(global::Android.Content.Res.Configuration newConfig)
+    {
+        base.OnConfigurationChanged(newConfig);
+        if (_dark is { } dark && dark != Look.IsDark(this))
+            Recreate();
     }
 
     protected override void OnResume()
@@ -138,7 +161,9 @@ public sealed class SetupWizardActivity : AppCompatActivity
             case StepController: Controller(col); break;
             case StepDone: Done(col); break;
         }
-        int y = _content.ChildCount > 0 && _content.GetChildAt(0) is ScrollView old ? old.ScrollY : 0;
+        // Beim Neuzeichnen desselben Schritts die Stelle halten; ein neuer Schritt beginnt oben.
+        int y = _shownStep == _step && _content.ChildCount > 0 && _content.GetChildAt(0) is ScrollView old ? old.ScrollY : 0;
+        _shownStep = _step;
         _content.RemoveAllViews();
         _content.AddView(scroll);
         scroll.Post(() => scroll.ScrollTo(0, y));
@@ -202,8 +227,9 @@ public sealed class SetupWizardActivity : AppCompatActivity
     }
     private void Choose(LinearLayout col)
     {
-        // Empfehlung vorauswählen: Root, wenn vorhanden, sonst Shizuku.
-        if (AppPrefs.Mode == OutputPath.Auto)
+        // Nur bei der ersten Einrichtung eine Empfehlung vorauswählen: Root, wenn vorhanden, sonst Shizuku. Später ist
+        // „Automatisch“ die Wahl des Nutzers – bloßes Öffnen dieser Seite darf sie nicht umstellen.
+        if (!AppPrefs.SetupDone && AppPrefs.Mode == OutputPath.Auto)
             AppPrefs.Mode = OutputRouter.RootState() == PathState.Missing ? OutputPath.Shizuku : OutputPath.Root;
         col.AddView(Ui.Headline(this, "Wie sollen Spiele deine Controller sehen?"));
         col.AddView(Ui.Body(this, "Wähle einen Weg. Du kannst ihn später in den Einstellungen jederzeit ändern."));
@@ -458,6 +484,8 @@ public sealed class SetupWizardActivity : AppCompatActivity
         }
         RunOnUiThread(() =>
         {
+            if (!Ui.CanShow(this))
+                return;
             new MaterialAlertDialogBuilder(this).SetTitle(L.T("Test"))!.SetMessage(L.T(message))!
                 .SetPositiveButton(L.T("OK"), (_, _) => { })!.Show();
             Show();
@@ -530,6 +558,7 @@ public sealed class SetupWizardActivity : AppCompatActivity
     {
         OutputPath.Touch => TouchService.Instance is not null,
         OutputPath.Root => RootShell.Instance.HasPermission(),
+        OutputPath.Auto => RootShell.Instance.HasPermission() || ShizukuShell.Instance.HasPermission(),
         _ => ShizukuShell.Instance.HasPermission(),
     };
 

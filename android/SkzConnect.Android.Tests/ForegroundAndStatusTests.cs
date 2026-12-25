@@ -32,6 +32,16 @@ public class ForegroundAndStatusTests
         Assert.Null(GameProfileWatcher.Pick([], Own, Launchers));
     }
 
+    /// <summary>Startet der Dienst erst nach dem Spiel, muss die erste Abfrage weit zurückreichen (vorher immer 15 s).</summary>
+    [Theory]
+    [InlineData(0, 21_600_000)] // erste Abfrage
+    [InlineData(99_995_000, 15_000)] // normaler Takt
+    [InlineData(99_400_000, 610_000)] // Dienst war zehn Minuten aus
+    [InlineData(1, 21_600_000)] // sehr lange her
+    [InlineData(100_000_001, 21_600_000)] // Uhr zurückgestellt
+    public void Vordergrund_ZeitfensterSeitLetzterAbfrage(long last, long expected) =>
+        Assert.Equal(expected, GameProfileWatcher.WindowMs(100_000_000, last));
+
     [Theory]
     [InlineData(false, true, true, "missing")]
     [InlineData(false, false, false, "missing")]

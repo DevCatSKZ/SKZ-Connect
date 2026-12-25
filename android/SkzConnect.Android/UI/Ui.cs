@@ -7,6 +7,7 @@ using Android.Widget;
 using AndroidX.Core.Widget;
 using Google.Android.Material.Button;
 using Google.Android.Material.Card;
+using Google.Android.Material.Chip;
 using Google.Android.Material.MaterialSwitch;
 using Google.Android.Material.Slider;
 using SkzConnect.Android.Output;
@@ -156,17 +157,16 @@ public static class Ui
         return b;
     }
 
-    /// <summary>Waagerechte Reihe von Knöpfen.</summary>
-    public static LinearLayout Buttons(Context ctx, params View[] buttons)
+    /// <summary>
+    /// Waagerechte Reihe von Knöpfen; was nicht mehr in die Zeile passt, rutscht in die nächste (ChipGroup bricht jede
+    /// Art von Ansicht um). In einer LinearLayout bliebe dem letzten Knopf auf schmalen Handys keine Breite mehr.
+    /// </summary>
+    public static ViewGroup Buttons(Context ctx, params View[] buttons)
     {
-        var row = new LinearLayout(ctx) { Orientation = Orientation.Horizontal };
-        row.SetGravity(GravityFlags.CenterVertical);
-        for (int i = 0; i < buttons.Length; i++)
-        {
-            if (i > 0 && buttons[i].LayoutParameters is LinearLayout.LayoutParams lp)
-                lp.MarginStart = Dp(ctx, 8);
-            row.AddView(buttons[i]);
-        }
+        var row = new ChipGroup(ctx) { ChipSpacingHorizontal = Dp(ctx, 8), ChipSpacingVertical = Dp(ctx, 4) };
+        row.SetPadding(0, Dp(ctx, 8), 0, 0); // Außenabstände der Knöpfe wertet die ChipGroup nicht aus
+        foreach (var button in buttons)
+            row.AddView(button, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
         return row;
     }
 
@@ -303,6 +303,12 @@ public static class Ui
     {
         public void OnValueChange(Slider slider, float value, bool fromUser) => onChange(value, fromUser);
     }
+
+    /// <summary>
+    /// Kann <paramref name="activity"/> noch Dialoge zeigen? Nach einer Wartezeit immer prüfen: Auf einer beendeten Activity
+    /// wirft Show() eine BadTokenException, die App stürzt ab und alle Controller trennen sich.
+    /// </summary>
+    public static bool CanShow(global::Android.App.Activity activity) => !activity.IsFinishing && !activity.IsDestroyed;
 
     public static void Toast(Context ctx, string text) =>
         global::Android.Widget.Toast.MakeText(ctx, L.T(text), ToastLength.Short)!.Show();

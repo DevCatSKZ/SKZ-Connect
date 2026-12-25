@@ -17,10 +17,32 @@ public static partial class L
     {
         get
         {
-            if (_lang is not null)
-                return _lang;
+            if (_lang is { } known)
+                return known;
+            WatchLocale();
             string code = (Java.Util.Locale.Default.Language ?? "en").ToLowerInvariant();
             return _lang = Supported.Contains(code) ? code : "en";
+        }
+    }
+
+    private static int _watching;
+
+    /// <summary>
+    /// Bei geänderten Systemeinstellungen die gemerkte Sprache vergessen: Der Dienst hält den Prozess am Leben, sonst bliebe
+    /// die App nach einem Sprachwechsel bis zum Neustart des Geräts in der alten Sprache.
+    /// </summary>
+    private static void WatchLocale()
+    {
+        if (Interlocked.Exchange(ref _watching, 1) == 0)
+            global::Android.App.Application.Context.RegisterComponentCallbacks(new LocaleWatcher());
+    }
+
+    private sealed class LocaleWatcher : Java.Lang.Object, global::Android.Content.IComponentCallbacks
+    {
+        public void OnConfigurationChanged(global::Android.Content.Res.Configuration newConfig) => _lang = null;
+
+        public void OnLowMemory()
+        {
         }
     }
 
