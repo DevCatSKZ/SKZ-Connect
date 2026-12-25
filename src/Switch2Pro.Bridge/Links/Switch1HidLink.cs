@@ -44,6 +44,7 @@ internal sealed class Switch1HidLink : IControllerLink
     public ControllerInfo Info { get; private set; } = new();
     public ControllerState? LastState { get; private set; }
     public double ReportRate => _rate.Rate;
+    public ReportTrace? Trace { get; } = new();
     public bool IsLost => Volatile.Read(ref _lostRaised) == 1;
     /// <summary>
     /// HID-Instanz (Bluetooth und USB): Steam und viele Spiele (SDL) unterstützen Switch-1- und NSO-Controller selbst
@@ -591,6 +592,8 @@ internal sealed class Switch1HidLink : IControllerLink
         {
             if (ring)
                 state = state with { RingFlex = _ring.Update(Switch1.RingRaw(report)) };
+            if (report[0] == Switch1.InputFull) // NFC-/IR-Berichte tragen Fremddaten (amiibo-Kennung) – nicht mitschneiden
+                Trace?.Add(Kind, ReportTrace.Switch1Full, report, state.Buttons);
             _lastInputTicks = Environment.TickCount64;
             _rate.Tick();
             LastState = state;

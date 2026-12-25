@@ -50,6 +50,7 @@ internal sealed class Switch2BleLink : IControllerLink
     public ControllerInfo Info { get; private set; } = new();
     public ControllerState? LastState { get; private set; }
     public double ReportRate => _rate.Rate;
+    public ReportTrace? Trace { get; } = new();
     public bool IsLost => Volatile.Read(ref _lostRaised) == 1;
     public bool InGrip { get; private set; }
     private bool IsJoyCon2 => Kind is ControllerKind.JoyCon2Left or ControllerKind.JoyCon2Right;
@@ -398,6 +399,7 @@ internal sealed class Switch2BleLink : IControllerLink
         CryptographicBuffer.CopyToByteArray(args.CharacteristicValue, out byte[] data);
         if (data is null || !InputReports.TryParseReport05(data, out var state, Kind))
             return;
+        Trace?.Add(Kind, ReportTrace.Switch2, data, state.Buttons);
         state = BatteryTracker.Apply(Info.SerialNumber, state, data);
         _lastInputTicks = Environment.TickCount64;
         _rate.Tick();

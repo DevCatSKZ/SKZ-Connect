@@ -19,9 +19,17 @@ internal static class Diagnostics
         AddFile(zip, Paths.LogFile, "bridge.log");
         AddFile(zip, Paths.LogFile + ".1", "bridge.log.1");
         AddFile(zip, Paths.SettingsFile, "settings.json");
-        var entry = zip.CreateEntry("system.txt");
-        using var writer = new StreamWriter(entry.Open(), new UTF8Encoding(false));
-        writer.Write(SystemInfo(manager));
+        AddText(zip, "system.txt", SystemInfo(manager));
+        int number = 0;
+        foreach (var link in manager?.Players.SelectMany(p => p.Links).ToList() ?? [])
+            if (link.Trace is { } trace)
+                AddText(zip, $"eingaben-{++number}-{link.Kind}-{link.Transport}.txt", trace.Export());
+    }
+
+    private static void AddText(ZipArchive zip, string name, string text)
+    {
+        using var writer = new StreamWriter(zip.CreateEntry(name).Open(), new UTF8Encoding(false));
+        writer.Write(text);
     }
 
     /// <summary>Datei kopieren, auch wenn SKZ Connect sie gerade offen hat (Protokoll).</summary>

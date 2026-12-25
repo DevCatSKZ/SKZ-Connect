@@ -151,7 +151,8 @@ Fehler bitte als [Issue](https://github.com/DevCatSKZ/SKZ-Connect/issues) melden
 welches System – und möglichst mit Diagnose.
 
 - **Windows:** *Allgemein › Erweitert › Diagnose exportieren* erstellt eine ZIP-Datei mit Protokoll, Einstellungen und
-  Systeminfos (Windows-Version, Treiberversionen von ViGEmBus und HidHide, Controller). Sie enthält keine
+  Systeminfos (Windows-Version, Treiberversionen von ViGEmBus und HidHide, Controller). Erkennt SKZ Connect Tasten
+  falsch, drücke vorher jede Taste des Controllers einmal: Die letzten Tastendrücke liegen bei. Die Datei enthält keine
   Kopplungsschlüssel, im Protokoll stehen aber Namen und Bluetooth-Adressen der Controller. Das Protokoll allein:
   Infobereich › *Protokoll öffnen*.
 - **Android:** *Hilfe › Diagnose › Teilen* (oder *Protokoll anzeigen*). Das Protokoll enthält außer den

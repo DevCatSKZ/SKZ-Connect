@@ -150,7 +150,8 @@ Please report bugs as an [issue](https://github.com/DevCatSKZ/SKZ-Connect/issues
 which system – and ideally with diagnostics.
 
 - **Windows:** *General › Advanced › Export diagnostics* creates a ZIP file with log, settings and system information
-  (Windows version, driver versions of ViGEmBus and HidHide, controllers). It contains no pairing keys, but the log
+  (Windows version, driver versions of ViGEmBus and HidHide, controllers). If SKZ Connect recognises buttons wrongly, press every button
+  of the controller once beforehand: the latest button presses are included. The file contains no pairing keys, but the log
   includes the names and Bluetooth addresses of the controllers. The log alone: notification area › *Open log*.
 - **Android:** *Help › Diagnostics › Share* (or *Show log*). Apart from the controllers' Bluetooth addresses, the log
   contains no personal data.

@@ -27,6 +27,7 @@ internal sealed class WiredPadLink : IControllerLink
     public ControllerInfo Info { get; } = new();
     public ControllerState? LastState { get; private set; }
     public double ReportRate => _rate.Rate;
+    public ReportTrace? Trace { get; } = new();
     public bool IsLost => Volatile.Read(ref _lostRaised) == 1;
 
     public event Action<IControllerLink, ControllerState>? StateReceived;
@@ -65,6 +66,7 @@ internal sealed class WiredPadLink : IControllerLink
                 // Windows stellt die Report-ID voran (0 = Gerät ohne Report-IDs).
                 if (n < 8 || !WiredSwitchPad.TryParse(buffer.AsSpan(1, n - 1), out var state))
                     continue;
+                Trace?.Add(Kind, ReportTrace.WiredPad, buffer.AsSpan(1, n - 1), state.Buttons);
                 _rate.Tick();
                 LastState = state;
                 try

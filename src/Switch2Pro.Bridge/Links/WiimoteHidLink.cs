@@ -41,6 +41,7 @@ internal sealed class WiimoteHidLink : IControllerLink
     public ControllerInfo Info { get; private set; } = new();
     public ControllerState? LastState { get; private set; }
     public double ReportRate => _rate.Rate;
+    public ReportTrace? Trace { get; } = new();
     public bool IsLost => Volatile.Read(ref _lostRaised) == 1;
     /// <summary>Was gerade an der Fernbedienung steckt (für die Anzeige).</summary>
     public WiiExtension Extension => _extension;
@@ -375,8 +376,10 @@ internal sealed class WiimoteHidLink : IControllerLink
             case Wii.InputAck:
                 return;
         }
-        if (!_parser.TryParse(r, _extension, _battery, out var state))
+        var extension = _extension;
+        if (!_parser.TryParse(r, extension, _battery, out var state))
             return;
+        Trace?.Add(Kind, ReportTrace.Wii, r, state.Buttons, extension);
         WatchMotionPlusPort();
         _rate.Tick();
         LastState = state;

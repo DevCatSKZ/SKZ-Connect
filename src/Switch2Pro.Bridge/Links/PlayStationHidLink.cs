@@ -44,6 +44,7 @@ internal sealed class PlayStationHidLink : IControllerLink
     public ControllerInfo Info { get; private set; } = new();
     public ControllerState? LastState { get; private set; }
     public double ReportRate => _rate.Rate;
+    public ReportTrace? Trace { get; } = new();
     public bool IsLost => Volatile.Read(ref _lostRaised) == 1;
 
     /// <summary>DualSense über Bluetooth sendet volle Berichte erst nach dem ersten Ausgabebericht.</summary>
@@ -201,6 +202,9 @@ internal sealed class PlayStationHidLink : IControllerLink
             return;
         if (report[0] == 0x31)
             EnhancedMode = true;
+        Trace?.Add(Kind, Kind == ControllerKind.DualSense
+            ? _bluetooth ? ReportTrace.DualSenseBluetooth : ReportTrace.DualSense
+            : _bluetooth ? ReportTrace.DualShock4Bluetooth : ReportTrace.DualShock4, report, state.Buttons);
         _rate.Tick();
         LastState = state;
         try

@@ -42,6 +42,8 @@ internal interface IControllerLink : IAsyncDisposable
     ControllerState? LastState { get; }
     /// <summary>Eingabeberichte pro Sekunde (gleitend gemessen).</summary>
     double ReportRate { get; }
+    /// <summary>Letzte Eingabeberichte je Tastenwechsel (für „Diagnose exportieren“), null ohne rohe Berichte.</summary>
+    ReportTrace? Trace => null;
     bool IsLost { get; }
     /// <summary>Joy-Con 2 steckt im Charging Grip (dessen GL/GR-Tasten sind dann eingeschaltet).</summary>
     bool InGrip => false;

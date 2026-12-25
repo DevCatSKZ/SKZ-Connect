@@ -38,6 +38,7 @@ internal sealed class Switch2UsbLink : IControllerLink
     public ControllerInfo Info { get; private set; } = new();
     public ControllerState? LastState { get; private set; }
     public double ReportRate => _rate.Rate;
+    public ReportTrace? Trace { get; } = new();
     public bool IsLost => Volatile.Read(ref _lostRaised) == 1;
 
     public event Action<IControllerLink, ControllerState>? StateReceived;
@@ -157,6 +158,7 @@ internal sealed class Switch2UsbLink : IControllerLink
                 // Byte 0 = Report-ID, danach wie der Bluetooth-Bericht 0x05.
                 if (n < 2 || !InputReports.TryParseReport05(buffer.AsSpan(1, n - 1), out var state, Kind))
                     continue;
+                Trace?.Add(Kind, ReportTrace.Switch2, buffer.AsSpan(1, n - 1), state.Buttons);
                 // Am Kabel lädt der Controller immer; die Ladespannung rechnet die Akkuschätzung heraus.
                 state = BatteryTracker.Apply(Info.SerialNumber ?? Id, state with { Charging = true }, buffer.AsSpan(1, n - 1));
                 _lastInputTicks = Environment.TickCount64;

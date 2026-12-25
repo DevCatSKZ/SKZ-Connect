@@ -451,7 +451,9 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 - **Einblendung beim Verbinden** (`ConnectOverlay`, `Settings.ConnectOverlay`, Standard an; Ereignis
   `ControllerManager.LinkConnected`): Kärtchen oben rechts, ohne Fokus, klickdurchlässig, 3 s, stapelt sich.
 - **Diagnose exportieren** (`Diagnostics`, *Allgemein → Erweitert*): ZIP mit bridge.log(+.1), settings.json und
-  system.txt (Version, Windows, Sprache, Skalierung, Treiber mit ViGEmBus- und HidHide-Version, Controller).
+  system.txt (Version, Windows, Sprache, Skalierung, Treiber mit ViGEmBus- und HidHide-Version, Controller) sowie je
+  Controller `eingaben-….txt` (`ReportTrace`: rohe Eingabeberichte der letzten 200 Tastenwechsel, ohne Adressen). Daraus
+  werden Tests mit echten Daten, siehe `tests/Switch2Pro.Protocol.Tests/Fixtures/Mitschnitte/README.md`.
   Einstellungen enthalten keine Schlüssel. Beide Treiberversionen stehen außerdem beim Start im Protokoll
   (ViGEmBus ist seit 2023 archiviert – so lassen sich Probleme nach Windows-Updates schnell zuordnen).
 - **Tastenvorlagen** für Zusatztasten: Mikrofon stumm (Win+Alt+K), Discord Strg+Umschalt+M/D, Win+D, Win+Tab,
