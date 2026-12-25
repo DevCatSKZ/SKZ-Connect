@@ -39,6 +39,12 @@ public sealed class Switch2Scanner : IAsyncDisposable
     /// <summary>true: auch klassisches Bluetooth (BR/EDR) durchsuchen – nötig für Xbox-/PlayStation-/Switch-1-Controller.</summary>
     public bool IncludeClassic { get; set; }
 
+    /// <summary>
+    /// true, solange nicht gesucht werden darf (Verbindungsaufbau läuft): Dann startet niemand die Suche – weder die
+    /// Überwachungsschleife noch ein Neustart nach einem anderen Ereignis.
+    /// </summary>
+    internal Func<bool> Paused { get; init; } = () => false;
+
     public Switch2Scanner(Adapter adapter)
     {
         _adapter = adapter;
@@ -50,6 +56,29 @@ public sealed class Switch2Scanner : IAsyncDisposable
     {
         if (Scanning)
             return;
+        Scanning = await StartUnlessPausedAsync(Paused, StartDiscoveryAsync, StopDiscoveryAsync).ConfigureAwait(false);
+        if (Scanning)
+            Log.Info(IncludeClassic ? "Suche nach Controllern gestartet (LE + klassisch)" : "Suche nach Switch-2-Controllern gestartet");
+    }
+
+    /// <summary>
+    /// Startet die Suche, wenn sie nicht pausiert ist; true = sie läuft. Das Starten dauert (mehrere D-Bus-Aufrufe):
+    /// Beginnt währenddessen ein Verbindungsaufbau, sieht der noch keine laufende Suche zum Anhalten – daher danach
+    /// noch einmal nachsehen und sie gleich wieder beenden.
+    /// </summary>
+    internal static async Task<bool> StartUnlessPausedAsync(Func<bool> paused, Func<Task> start, Func<Task> stop)
+    {
+        if (paused())
+            return false;
+        await start().ConfigureAwait(false);
+        if (!paused())
+            return true;
+        await stop().ConfigureAwait(false);
+        return false;
+    }
+
+    private async Task StartDiscoveryAsync()
+    {
         try
         {
             await _adapter.SetDiscoveryFilterAsync(new Dictionary<string, object>
@@ -72,8 +101,6 @@ public sealed class Switch2Scanner : IAsyncDisposable
         {
             // Suche läuft schon (z. B. von Kodis Bluetooth-Einstellungen)
         }
-        Scanning = true;
-        Log.Info(IncludeClassic ? "Suche nach Controllern gestartet (LE + klassisch)" : "Suche nach Switch-2-Controllern gestartet");
     }
 
     public async Task StopAsync()
@@ -81,6 +108,12 @@ public sealed class Switch2Scanner : IAsyncDisposable
         if (!Scanning)
             return;
         Scanning = false;
+        await StopDiscoveryAsync().ConfigureAwait(false);
+        Log.Info("Suche beendet");
+    }
+
+    private async Task StopDiscoveryAsync()
+    {
         try
         {
             await _adapter.StopDiscoveryAsync().ConfigureAwait(false);
@@ -89,13 +122,13 @@ public sealed class Switch2Scanner : IAsyncDisposable
         {
             // Adapter weg oder Suche schon beendet
         }
-        Log.Info("Suche beendet");
     }
 
     /// <summary>
     /// Suche neu anstoßen. Nötig nach jedem eigenen Verbindungsaufbau: Der Kernel pausiert dafür die Suche und nimmt
     /// sie danach nicht wieder auf, während BlueZ weiter „Discovering = true“ meldet – neue Controller blieben unsichtbar.
-    /// Läuft auch, wenn die Suche vorher absichtlich angehalten wurde (Verbindungsaufbau).
+    /// Läuft auch, wenn die Suche vorher absichtlich angehalten wurde (Verbindungsaufbau); läuft noch ein weiterer
+    /// Verbindungsaufbau, bleibt sie aus, bis auch der fertig ist (<see cref="Paused"/>).
     /// </summary>
     public async Task RestartAsync()
     {

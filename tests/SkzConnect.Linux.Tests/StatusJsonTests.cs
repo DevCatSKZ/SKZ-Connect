@@ -91,4 +91,24 @@ public class StatusJsonTests
         Assert.False(Daemon.IsBluetoothServiceDown(new IOException("Verbindung zum D-Bus abgelehnt")));
         Assert.False(Daemon.IsBluetoothServiceDown(new InvalidOperationException()));
     }
+
+    [Fact]
+    public async Task FehlerBeimSchreiben_NaechsteRundeSchreibtWieder()
+    {
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var signal = new SemaphoreSlim(1);
+        int rounds = 0;
+
+        await Daemon.StatusWriterAsync(signal, () =>
+        {
+            if (++rounds == 1)
+            {
+                signal.Release();
+                throw new InvalidOperationException("Liste während des Lesens geändert");
+            }
+            stop.Cancel();
+        }, stop.Token);
+
+        Assert.Equal(2, rounds);
+    }
 }

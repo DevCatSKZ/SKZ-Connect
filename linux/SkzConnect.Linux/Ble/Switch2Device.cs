@@ -41,6 +41,7 @@ public sealed class Switch2Device : IAsyncDisposable
     public ControllerState? LastState { get; private set; }
     public double ReportRate { get; private set; }
     public bool IsLost => Volatile.Read(ref _lostRaised) == 1;
+    internal bool IsClosed => Volatile.Read(ref _closed) == 1;
 
     public event Action<Switch2Device, ControllerState>? StateReceived;
     public event Action<Switch2Device>? Lost;

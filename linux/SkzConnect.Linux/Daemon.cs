@@ -22,6 +22,7 @@ namespace SkzConnect.Linux;
 public sealed class Daemon : IAsyncDisposable
 {
     private const int QuietMs = 15000;
+    private const int MaxPlayers = 8;
     private static readonly JsonSerializerOptions StatusJson = new() { WriteIndented = true };
 
     [DllImport("libc")] private static extern int getppid();
@@ -60,12 +61,14 @@ public sealed class Daemon : IAsyncDisposable
         _settings = Settings.Load(_settingsPath);
         if (_settings.LoadError is { } error)
             Log.Warn($"settings.json nicht lesbar ({error}) – Standardwerte");
+        else if (_settings.RestoredFromBackup)
+            Log.Warn("settings.json nicht lesbar – Sicherung geladen");
     }
 
     /// <summary>Legt den virtuellen Controller eines Spielers an (Tests ersetzen das – dort gibt es kein /dev/uinput).</summary>
     internal Func<string, UInputPad?> CreatePad { get; init; } = phys => UInputPad.Create(phys);
 
-    private Settings CurrentSettings() => _settings;
+    internal Settings CurrentSettings() => _settings;
 
     public async Task RunAsync(CancellationToken stop)
     {
@@ -75,7 +78,7 @@ public sealed class Daemon : IAsyncDisposable
         WatchSettings();
         ApplyDsu();
         _ = Task.Run(() => RetryDsuAsync(stop), stop);
-        _ = Task.Run(() => StatusWriterAsync(stop), stop);
+        _ = Task.Run(() => StatusWriterAsync(_statusSignal, () => WriteStatus("running"), stop), stop);
         _ = Task.Run(() => ReadCommandsAsync(stop), stop);
         _ = Task.Run(() => InactivityAsync(stop), stop);
         if (_withKodi)
@@ -262,7 +265,11 @@ public sealed class Daemon : IAsyncDisposable
             }
         }
         _gamepads.Agent = _agent;
-        _scanner = new Switch2Scanner(adapter) { IncludeClassic = _gamepads.Enabled };
+        _scanner = new Switch2Scanner(adapter)
+        {
+            IncludeClassic = _gamepads.Enabled,
+            Paused = () => !_connecting.IsEmpty, // siehe ConnectAsync
+        };
         _scanner.Found += OnFound;
         _scanner.Seen += _gamepads.OnSeen;
         _backgroundScan = LinuxSetting("BackgroundScan", true);
@@ -668,13 +675,7 @@ public sealed class Daemon : IAsyncDisposable
         {
             var device = await Switch2Device.ConnectAsync(_adapterAddress!, _adapterIndex, f.Address, f.AddressType, f.Kind,
                 pairHost, ct).ConfigureAwait(false);
-            if (device.IsLost)
-            {
-                Log.Warn($"{f.Address}: während der Einrichtung getrennt – nicht übernommen");
-                await device.DisposeAsync().ConfigureAwait(false);
-                return;
-            }
-            AddToPlayer(device);
+            await TakeOverAsync(device).ConfigureAwait(false);
         }
         catch (Exception e) when (!ct.IsCancellationRequested)
         {
@@ -692,6 +693,28 @@ public sealed class Daemon : IAsyncDisposable
             _connecting.TryRemove(f.Address, out _);
             KickScan();
             RequestStatus();
+        }
+    }
+
+    /// <summary>Fertig eingerichteten Controller einem Spieler geben – oder trennen, wenn das nicht geht.</summary>
+    internal async Task TakeOverAsync(Switch2Device device)
+    {
+        if (device.IsLost)
+        {
+            Log.Warn($"{device.Address}: während der Einrichtung getrennt – nicht übernommen");
+            await device.DisposeAsync().ConfigureAwait(false);
+            return;
+        }
+        try
+        {
+            AddToPlayer(device);
+        }
+        catch (Exception)
+        {
+            // Ohne Spieler gäbe niemand die Verbindung wieder frei. Kurz ruhen, sonst käme er sofort wieder.
+            _quietUntil[device.Address] = Environment.TickCount64 + QuietMs;
+            await device.DisposeAsync().ConfigureAwait(false);
+            throw;
         }
     }
 
@@ -769,9 +792,11 @@ public sealed class Daemon : IAsyncDisposable
             else
             {
                 // Spielerzuordnung merken: derselbe Controller bekommt wieder seinen Platz, wenn er frei ist.
+                if (_players.Count >= MaxPlayers)
+                    throw new InvalidOperationException($"Alle {MaxPlayers} Spielerplätze sind belegt.");
                 int index = RememberedSlot(device.Address) is { } slot && _players.All(p => p.Index != slot)
                     ? slot
-                    : Enumerable.Range(0, 8).First(i => _players.All(p => p.Index != i));
+                    : Enumerable.Range(0, MaxPlayers).First(i => _players.All(p => p.Index != i));
                 player = new Player(index, CurrentSettings);
                 player.KodiButtonPressed += (p, b) =>
                     Emit("button", new JsonObject { ["player"] = p.Index + 1, ["button"] = b.ToString() });
@@ -954,6 +979,12 @@ public sealed class Daemon : IAsyncDisposable
             Log.Warn($"settings.json nicht lesbar ({error}) – bisherige Einstellungen bleiben");
             return;
         }
+        if (fresh.RestoredFromBackup)
+        {
+            // Im Betrieb ist der laufende Stand neuer als die Sicherung (wie unter Windows).
+            Log.Warn("settings.json nicht lesbar – bisherige Einstellungen bleiben");
+            return;
+        }
         _settings = fresh;
         Log.Info("Einstellungen neu geladen");
         ApplyDsu();
@@ -1085,18 +1116,28 @@ public sealed class Daemon : IAsyncDisposable
 
     private void RequestStatus() => _statusSignal.Release();
 
-    /// <summary>Schreibt status.json bei Änderungen (gebündelt) und alle 5 s (Akku, Berichtsrate).</summary>
-    private async Task StatusWriterAsync(CancellationToken stop)
+    /// <summary>
+    /// Schreibt status.json bei Änderungen (gebündelt) und alle 5 s (Akku, Berichtsrate). Ein Fehler betrifft nur die
+    /// eine Runde – sonst bliebe die Datei bis zum Neustart auf dem alten Stand.
+    /// </summary>
+    internal static async Task StatusWriterAsync(SemaphoreSlim signal, Action write, CancellationToken stop)
     {
         try
         {
             while (!stop.IsCancellationRequested)
             {
-                await _statusSignal.WaitAsync(5000, stop).ConfigureAwait(false);
+                await signal.WaitAsync(5000, stop).ConfigureAwait(false);
                 await Task.Delay(100, stop).ConfigureAwait(false);
-                while (_statusSignal.CurrentCount > 0)
-                    _statusSignal.Wait(0);
-                WriteStatus("running");
+                while (signal.CurrentCount > 0)
+                    signal.Wait(0);
+                try
+                {
+                    write();
+                }
+                catch (Exception e)
+                {
+                    Log.Warn($"status.json: {Log.Reason(e)}");
+                }
             }
         }
         catch (OperationCanceledException)
