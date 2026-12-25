@@ -1,4 +1,5 @@
 using Microsoft.Win32;
+using Switch2Pro.Protocol;
 
 namespace Switch2Pro.Bridge;
 
@@ -23,6 +24,9 @@ internal static class ToastSenders
         "Windows.SystemToast.Devices",
         "Windows.SystemToast.Usb.Notification",
     ];
+
+    /// <summary>Sollen die Gerätemeldungen von Windows bei dieser Einstellung aus sein?</summary>
+    public static bool Suppress(ConnectNotifications mode) => mode is ConnectNotifications.SkzConnect or ConnectNotifications.None;
 
     /// <summary>Meldungen aus (true) oder unsere Abschaltung zurücknehmen (false).</summary>
     public static void Apply(bool suppress)

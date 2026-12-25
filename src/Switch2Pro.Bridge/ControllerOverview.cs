@@ -245,8 +245,23 @@ internal sealed class ControllerOverview : Panel
             _cardFilter = null;
         foreach (var (p, card) in _byPlayer)
             card.Visible = _cardFilter is null || ReferenceEquals(p, _cardFilter);
+        _order.Filtered = _cardFilter is not null; // die Leiste blendet sich danach selbst wieder ein
         if (_cardFilter is not null)
-            _order.Visible = _pairBar.Visible = _status.Visible = false;
+            _pairBar.Visible = _status.Visible = false;
+    }
+
+    /// <summary>Regler „Feineinstellung“ und „Gyro“ aller Karten neu einlesen (Werte woanders geändert).</summary>
+    internal void RefreshTuning()
+    {
+        foreach (var card in _byPlayer.Values)
+            card.RefreshTuning();
+    }
+
+    /// <summary>Speichern nach einer Änderung an einem Regler – Karten derselben Controller-Art ziehen mit.</summary>
+    private void SaveTuning()
+    {
+        _save();
+        RefreshTuning();
     }
 
     /// <summary>Für die Prüfhilfe: Einstellungen der ersten Karte aufklappen und einen Reiter wählen.</summary>
@@ -478,6 +493,13 @@ internal sealed class ControllerOverview : Panel
             _test = null;
         }
 
+        public void RefreshTuning()
+        {
+            foreach (var page in _tabPages)
+                foreach (var editor in page?.Controls.OfType<TuningEditor>() ?? [])
+                    editor.Reload();
+        }
+
         private Control? BuildTab(int tab, ControllerKind kind) => tab switch
         {
             TabMapping => MappingPage(kind),
@@ -494,7 +516,7 @@ internal sealed class ControllerOverview : Panel
         private Control TuningPage(ControllerKind kind)
         {
             var column = Column(
-                new TuningEditor(_owner._settings, _owner._save, kind, TuningParts.Sticks | TuningParts.Triggers | TuningParts.Rumble),
+                new TuningEditor(_owner._settings, _owner.SaveTuning, kind, TuningParts.Sticks | TuningParts.Triggers | TuningParts.Rumble),
                 Hint("Ohne eigenen Wert gilt der allgemeine Wert der Seite „Sticks & Vibration“."));
             if (_player is { } player && StickCalibrationForm.CanCalibrate(player))
             {
@@ -666,7 +688,7 @@ internal sealed class ControllerOverview : Panel
                     setup, Glyph.Rotate),
                     Row("Gyro kalibrieren", "Controller ruhig auf den Tisch legen und klicken: misst den Nullpunkt neu (gegen Abdriften).",
                     _calibrate, Glyph.Gauge)),
-                new TuningEditor(_owner._settings, _owner._save, kind, TuningParts.GyroMouse),
+                new TuningEditor(_owner._settings, _owner.SaveTuning, kind, TuningParts.GyroMouse),
                 Group(Link("Gyro als rechter Stick und Mausrichtung", "Gilt für alle Controller", SettingsForm.PageGyro)));
         }
 

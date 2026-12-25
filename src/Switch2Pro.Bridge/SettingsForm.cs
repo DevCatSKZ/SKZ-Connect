@@ -74,7 +74,7 @@ internal sealed class SettingsForm : UiForm
 
     // ---------- Gyro & Maus ----------
     private readonly ComboBox _gyroStickMode = Combo(330, "Aus (nur per Taste „Gyro-Stick“)", "Immer", "Beim Zielen (solange ZL / LT gedrückt)");
-    private readonly Slider _gyroStickSpeed = Bar(40, 400, v => $"{v} °/s", step: 10);
+    private readonly Slider _gyroStickSpeed = Bar(40, 600, v => $"{v} °/s", step: 10);
     private readonly Slider _gyroStickMin = Bar(0, 40, v => $"{v} %");
     private readonly ToggleSwitch _gyroStickInvert = new();
     private readonly Slider _gyroMouseSpeed = Bar(2, 80, v => $"{v}");
@@ -115,7 +115,7 @@ internal sealed class SettingsForm : UiForm
         _wiiPairing = wiiPairing;
         _pairingData = pairingData;
         _mapping = new MappingContext(() => _settings, () => _changed(false), () => this);
-        _overview = new ControllerOverview(manager, () => _settings, _mapping, () => _changed(false), ShowPage, wiiPairing);
+        _overview = new ControllerOverview(manager, () => _settings, _mapping, OverviewSaved, page => SelectPage(page), wiiPairing);
         _mapEditor = new MappingEditor(_mapping, ControllerKind.Pro2);
         _tuning = new TuningEditor(() => _settings, () => _changed(false), ControllerKind.Pro2);
 
@@ -246,15 +246,21 @@ internal sealed class SettingsForm : UiForm
 
     /// <summary>Unterpunkte der Controller-Seite: je verbundenem Controller ein Eintrag, der zu seiner Karte springt.</summary>
     private readonly List<NavSubItem> _controllerSubs = [];
+    /// <summary>Spieler zu <see cref="_controllerSubs"/>, gleiche Reihenfolge.</summary>
+    private List<Player> _controllerSubPlayers = [];
     private string _controllerSig = "\u0001";
 
     private void RefreshControllerSubs()
     {
         var players = _manager?.Players;
         string sig = players is null ? "?" : string.Join("\u001f", players.Select(p => $"{p.Index}:{p.DisplayName(_settings)}"));
-        if (sig == _controllerSig)
+        // Auch die Spieler selbst vergleichen: Zwei gleichnamige Controller ergeben nach dem Tausch dieselbe Signatur.
+        if (sig == _controllerSig && _controllerSubPlayers.SequenceEqual(players ?? []))
             return;
         _controllerSig = sig;
+        int selected = _controllerSubs.FindIndex(s => s.Selected);
+        var selectedPlayer = selected >= 0 && selected < _controllerSubPlayers.Count ? _controllerSubPlayers[selected] : null;
+        _controllerSubPlayers = [.. players ?? []];
         _navList.SuspendLayout();
         foreach (var sub in _controllerSubs)
         {
@@ -272,6 +278,7 @@ internal sealed class SettingsForm : UiForm
                 sub = new NavSubItem($"{p.Index + 1} · {p.DisplayName(_settings)}",
                         () => { SelectPage(PageControllers, onlyPlayer: p); sub.Selected = true; })
                     { Width = UiScale.Px(258), BackColor = Theme.Backdrop, Visible = nav.Expanded };
+                sub.Selected = p == selectedPlayer;
                 _navList.Controls.Add(sub);
                 _navList.Controls.SetChildIndex(sub, pos++);
                 _controllerSubs.Add(sub);
@@ -404,7 +411,7 @@ internal sealed class SettingsForm : UiForm
         var toMapping = new SettingRow("Gyro-Funktionen einer Taste zuweisen",
             "Gyro-Maus oder Gyro-Stick ein/aus bzw. solange gehalten, „Gyro anhalten“ (Ratchet: Controller zurückführen, ohne dass sich das Ziel bewegt)",
             null, Glyph.Keyboard) { Navigates = true };
-        toMapping.Click += (_, _) => ShowPage(PageMapping);
+        toMapping.Click += (_, _) => SelectPage(PageMapping);
         page.AddGroup(null, toMapping);
         return page;
     }
@@ -649,6 +656,10 @@ internal sealed class SettingsForm : UiForm
             return;
         long start = Environment.TickCount64;
         _page = page;
+        if (page == PageControllers)
+            _overview.RefreshTuning(); // allgemeine Werte können sich auf den anderen Seiten geändert haben
+        else if (_valuesStale)
+            LoadValues();
         _host.SuspendLayout();
         for (int i = 0; i < _pages.Count; i++)
         {
@@ -819,9 +830,19 @@ internal sealed class SettingsForm : UiForm
         }
     }
 
+    /// <summary>In einer Controller-Karte oder im Gyro-Assistenten geändert: Felder vor dem nächsten Zeigen neu einlesen.</summary>
+    private bool _valuesStale;
+
+    private void OverviewSaved()
+    {
+        _changed(false);
+        _valuesStale = true;
+    }
+
     private void LoadValues()
     {
         _loading = true;
+        _valuesStale = false;
         static int Clamp(Slider s, float v) => Math.Clamp((int)MathF.Round(v), s.Minimum, s.Maximum);
         _output.SelectedIndex = _settings.OutputMode == OutputMode.DualShock4 ? 1 : 0;
         _layout.SelectedIndex = _settings.Layout == FaceButtonLayout.Switch2 ? 1 : 0;
@@ -975,15 +996,16 @@ internal sealed class SettingsForm : UiForm
     private static Dictionary<ControllerKind, Dictionary<ProButtons, string>> Copy(Dictionary<ControllerKind, Dictionary<ProButtons, string>> maps) =>
         maps.ToDictionary(m => m.Key, m => new Dictionary<ProButtons, string>(m.Value));
 
-    private bool NameTaken(string name) =>
-        name == "Standard" || _settings.NamedProfiles.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+    /// <summary>Name schon vergeben? <paramref name="self"/> = Profil, das umbenannt wird (darf nur die Schreibweise ändern).</summary>
+    internal static bool NameTaken(IEnumerable<NamedProfile> profiles, string name, string? self = null) =>
+        name == "Standard" || profiles.Any(p => p.Name != self && p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
 
     private void NewProfile()
     {
         var name = Prompt.Ask(this, "Neues Profil", "Name des Profils (z. B. der Spielname):", "");
         if (name is null)
             return;
-        if (NameTaken(name))
+        if (NameTaken(_settings.NamedProfiles, name))
         {
             Tr.Show(this, "Ein Profil mit diesem Namen gibt es schon.", Text);
             return;
@@ -1014,7 +1036,7 @@ internal sealed class SettingsForm : UiForm
         var name = Prompt.Ask(this, "Profil umbenennen", "Neuer Name:", profile.Name);
         if (name is null || name == profile.Name)
             return;
-        if (NameTaken(name))
+        if (NameTaken(_settings.NamedProfiles, name, profile.Name))
         {
             Tr.Show(this, "Ein Profil mit diesem Namen gibt es schon.", Text);
             return;
@@ -1091,7 +1113,7 @@ internal sealed class SettingsForm : UiForm
             return;
         }
         string name = profile.Name, baseName = profile.Name;
-        for (int n = 2; NameTaken(name); n++)
+        for (int n = 2; NameTaken(_settings.NamedProfiles, name); n++)
             name = $"{baseName} ({n})";
         var imported = profile with { Name = name };
         Apply(() => _settings.NamedProfiles = [.. _settings.NamedProfiles, imported]);
@@ -1107,6 +1129,7 @@ internal sealed class SettingsForm : UiForm
         var programs = _programs.Text.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(p => p.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? p : p + ".exe")
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        _programs.Modified = false;
         if (programs.SequenceEqual(profile.Programs))
             return;
         Apply(() => _mapping.ReplaceProfile(profile, profile with { Programs = programs }));
@@ -1288,37 +1311,58 @@ internal sealed class SettingsForm : UiForm
     {
         if (IsDisposed)
             return;
+        // Gerade getippte, noch nicht übernommene Programmliste nicht verlieren (z. B. Schalter im Tray-Menü umgelegt).
+        string? typed = _programs.Modified && _mapping.Profile is not null ? _programs.Text : null;
+        string? profile = _mapping.EditProfile;
         LoadValues();
         _mapping.Refresh();
+        _overview.RefreshTuning();
+        if (typed is not null && _mapping.EditProfile == profile)
+        {
+            _programs.Text = typed;
+            _programs.SelectionStart = typed.Length;
+            _programs.Modified = true;
+        }
     }
+
+    /// <summary>
+    /// Standardwerte für „Alles auf Standard“: Bekannte Controller mit Namen, Art, Spielerplatz und Kopplungsdaten,
+    /// Freigaben, gemessene Werte (Gyro, Sticks) sowie Darstellung und Sprache bleiben erhalten.
+    /// </summary>
+    internal static Settings DefaultsKeeping(Settings current) => new()
+    {
+        KnownControllers = current.KnownControllers,
+        AllowedControllers = current.AllowedControllers,
+        SingleJoyCons = current.SingleJoyCons,
+        UprightJoyCons = current.UprightJoyCons,
+        ControllerNames = current.ControllerNames,
+        ControllerKinds = current.ControllerKinds,
+        PlayerSlots = current.PlayerSlots,
+        ImportedPairings = current.ImportedPairings,
+        GyroCalibration = current.GyroCalibration,
+        StickCalibrations = current.StickCalibrations,
+        HiddenDevices = current.HiddenDevices,
+        HidHideVersion = current.HidHideVersion,
+        ConsoleHintShown = current.ConsoleHintShown,
+        AutostartConfigured = current.AutostartConfigured,
+        Theme = current.Theme,
+        Transparency = current.Transparency,
+        ColorScheme = current.ColorScheme,
+        CompactCards = current.CompactCards,
+        ShowControllerImages = current.ShowControllerImages,
+        Language = current.Language,
+    };
 
     private void ResetAll()
     {
         if (Tr.Show(this, "Alle Einstellungen und Tastenbelegungen auf Standard zurücksetzen?", Text,
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             return;
-        var defaults = new Settings();
-        bool outputChanged = _settings.OutputMode != defaults.OutputMode;
-        // Bekannte Controller, Freigaben und gemessene Werte bleiben erhalten.
-        defaults.KnownControllers = _settings.KnownControllers;
-        defaults.AllowedControllers = _settings.AllowedControllers;
-        defaults.SingleJoyCons = _settings.SingleJoyCons;
-        defaults.UprightJoyCons = _settings.UprightJoyCons;
-        defaults.GyroCalibration = _settings.GyroCalibration;
-        defaults.HiddenDevices = _settings.HiddenDevices;
-        defaults.ConsoleHintShown = _settings.ConsoleHintShown;
-        defaults.AutostartConfigured = _settings.AutostartConfigured;
-        defaults.Theme = _settings.Theme;
-        defaults.Transparency = _settings.Transparency;
-        defaults.ColorScheme = _settings.ColorScheme;
-        defaults.CompactCards = _settings.CompactCards;
-        defaults.ShowControllerImages = _settings.ShowControllerImages;
-        defaults.Language = _settings.Language;
-        _settings.CopyFrom(defaults);
+        _settings.CopyFrom(DefaultsKeeping(_settings));
+        _programs.Modified = false;
         _mapping.SelectProfile(null);
-        LoadValues();
-        _mapping.Refresh();
-        _changed(outputChanged);
+        ReloadValues();
+        _changed(true); // auch eigene Ausgabearten je Controller sind zurückgesetzt – nur Abweichende werden neu angelegt
     }
 
 
