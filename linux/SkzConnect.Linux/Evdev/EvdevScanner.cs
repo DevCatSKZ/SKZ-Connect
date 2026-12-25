@@ -51,7 +51,15 @@ internal sealed class EvdevScanner
     }
 
     /// <summary>Verknüpfungen in jedem Teil des Pfads auflösen; null, wenn es ihn nicht gibt.</summary>
-    internal static string? RealPath(string path)
+    private static string? RealPath(string path) => RealPath(path, p =>
+    {
+        var info = new DirectoryInfo(p);
+        return (info.Exists, info.LinkTarget);
+    });
+
+    /// <param name="path">Absoluter Pfad mit „/“.</param>
+    /// <param name="lookup">Gibt es den Pfad, und wohin zeigt er, wenn er eine Verknüpfung ist?</param>
+    internal static string? RealPath(string path, Func<string, (bool Exists, string? Target)> lookup)
     {
         string result = "/";
         var rest = new Stack<string>(path.Split('/', StringSplitOptions.RemoveEmptyEntries).Reverse());
@@ -62,12 +70,12 @@ internal sealed class EvdevScanner
                 continue;
             if (part == "..")
             {
-                result = Path.GetDirectoryName(result) ?? "/";
+                result = result[..Math.Max(1, result.LastIndexOf('/'))];
                 continue;
             }
-            string next = Path.Combine(result, part);
-            var info = new DirectoryInfo(next);
-            if (info.LinkTarget is { } target)
+            string next = result == "/" ? "/" + part : $"{result}/{part}";
+            var (exists, link) = lookup(next);
+            if (link is { } target)
             {
                 if (++links > 32)
                     return null;
@@ -77,7 +85,7 @@ internal sealed class EvdevScanner
                     rest.Push(p);
                 continue;
             }
-            if (!info.Exists)
+            if (!exists)
                 return null;
             result = next;
         }

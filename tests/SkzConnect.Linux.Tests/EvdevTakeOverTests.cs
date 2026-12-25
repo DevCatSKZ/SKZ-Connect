@@ -131,14 +131,20 @@ public class EvdevTakeOverTests
     [Fact]
     public void SysPfad_LoestVerknuepfungenInDerMitteAuf()
     {
-        using var data = new TempData();
-        string real = Path.Combine(data.Dir, "devices", "0005:054C:0CE6.0001", "input", "input7");
-        Directory.CreateDirectory(real);
-        Directory.CreateDirectory(Path.Combine(data.Dir, "class"));
-        Directory.CreateSymbolicLink(Path.Combine(data.Dir, "class", "event3"), Path.Combine("..", "devices", "0005:054C:0CE6.0001", "input", "input7"));
-        Directory.CreateSymbolicLink(Path.Combine(real, "device"), Path.Combine("..", ".."));
+        const string pad = "/sys/devices/0005:054C:0CE6.0001";
+        var links = new Dictionary<string, string>
+        {
+            ["/sys/class/input/event3"] = "../../devices/0005:054C:0CE6.0001/input/input7/event3",
+            [$"{pad}/input/input7/event3/device"] = "../../input7",
+            [$"{pad}/input/input7/device"] = "../..",
+            ["/sys/class/input/event5"] = "/sys/class/input/event5",
+        };
+        string[] folders = ["/sys", "/sys/class", "/sys/class/input", "/sys/devices", pad, $"{pad}/input", $"{pad}/input/input7", $"{pad}/input/input7/event3"];
+        string? Resolve(string path) => EvdevScanner.RealPath(path, p => (folders.Contains(p) || links.ContainsKey(p), links.GetValueOrDefault(p)));
 
-        Assert.EndsWith("/devices/0005:054C:0CE6.0001", EvdevScanner.RealPath(Path.Combine(data.Dir, "class", "event3", "device")));
-        Assert.Null(EvdevScanner.RealPath(Path.Combine(data.Dir, "class", "event4", "device")));
+        Assert.Equal($"{pad}/input/input7", Resolve("/sys/class/input/event3/device"));
+        Assert.Equal(pad, Resolve("/sys/class/input/event3/device/device"));
+        Assert.Null(Resolve("/sys/class/input/event4/device"));
+        Assert.Null(Resolve("/sys/class/input/event5/device")); // Verknüpfung auf sich selbst
     }
 }
