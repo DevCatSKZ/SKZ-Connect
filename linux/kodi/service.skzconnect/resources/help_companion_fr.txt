@@ -5,7 +5,7 @@ Sur ce système, ce n'est pas l'add-on qui connecte les manettes, mais l'applica
 Installez et démarrez SKZ Connect pour Windows (github.com/DevCatSKZ/SKZ-Connect). L'application connecte les manettes comme manettes Xbox : Kodi les reconnaît sans configuration. Elle écrit son état dans le dossier de données de Kodi ; si elle n'est pas lancée, « L'application SKZ Connect n'est pas lancée » s'affiche ici. Kodi installé après SKZ Connect : redémarrez SKZ Connect une fois.
 
 [B]Android[/B]
-Installez et démarrez SKZ Connect pour Android 0.9.1 ou plus récent. L'application enregistre son état dans le dossier Documents/SKZ Connect, où l'add-on le lit. Si Kodi n'affiche toujours rien, Android bloque peut-être l'accès : autorisez Kodi à accéder aux fichiers (stockage) dans les paramètres Android. Kodi installé après SKZ Connect : redémarrez SKZ Connect une fois.
+Installez et démarrez SKZ Connect pour Android 0.9.3 ou plus récent. L'application enregistre son état dans le dossier Documents/SKZ-Connect, où l'add-on le lit. Si Kodi n'affiche toujours rien, Android bloque peut-être l'accès : autorisez Kodi à accéder aux fichiers (stockage) dans les paramètres Android. Kodi installé après SKZ Connect : redémarrez SKZ Connect une fois.
 
 [B]macOS[/B]
 SKZ Connect n'existe pas pour macOS : ici, l'add-on peut seulement afficher et reste vide.

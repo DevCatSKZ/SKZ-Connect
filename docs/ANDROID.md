@@ -71,7 +71,7 @@ android/SkzConnect.Android/
   Profiles/GameProfileWatcher.Pick.cs  Auswahl der Vordergrund-App (ohne SKZ-Connect/Startbildschirm, getestet)
   Profiles/ProfileEdit.cs   Profile anlegen (Kopie der Standardbelegung), Tasten/Makros ändern, umbenennen, löschen
   Kodi/KodiRepository.cs    DevCatSKZ Repository herunterladen oder per Shell direkt in Kodi legen
-  Kodi/KodiStatusWriter.cs  status.json für das Kodi-Add-on (Documents/SKZ Connect über MediaStore)
+  Kodi/KodiStatusWriter.cs  status.json für das Kodi-Add-on (Documents/SKZ-Connect über MediaStore)
   Kodi/KodiStatusWriter.Contract.cs  status.json-Vertrag: "bluetooth", "platform", Änderungsprüfung (getestet)
   Output/PrivilegedShell.cs Root (su) und Shizuku (Reflection) – starten Befehle mit Shell-Rechten
   Output/VirtualPads.cs     UhidPad (hid-Prozess je Spieler), CompositePad
@@ -198,8 +198,9 @@ Einstellungen › Profile › **Profile je Spiel verwalten** (braucht einmal „
   anhalten (solange gehalten) und **Makros** (Tastenfolge wie unter Windows, z. B. `A 80, Pause 60, A 80`, Prüfung
   über `MacroScript`; Tastatur-Schritte `Key:` gibt es unter Android nicht und werden abgelehnt). „Alles auf Standard“
   setzt eine Controller-Art zurück. Gespeichert wird in `NamedProfile.Buttons` der gemeinsamen `Settings`.
-- **Erkennung** (`GameProfileWatcher.Poll`, alle 5 s im Wartungstakt des Dienstes): letzte ActivityResumed-App der
-  letzten 15 s, **ohne SKZ Connect und ohne Startbildschirme** – wer kurz in SKZ Connect oder auf den Startbildschirm
+- **Erkennung** (`GameProfileWatcher.Poll`, alle 5 s im Wartungstakt des Dienstes): letzte ActivityResumed-App seit
+  der vorigen Abfrage (bei der ersten bis zu 6 Stunden zurück), **ohne SKZ Connect und ohne Startbildschirme** – wer
+  kurz in SKZ Connect oder auf den Startbildschirm
   wechselt, behält sein Profil. „Aktives Profil“ wählt ein Profil auch fest. Umbenennen/Löschen ziehen das fest
   gewählte bzw. erkannte Profil mit; „Belegung zurücksetzen“ lässt Profile und Farbschema stehen.
 - Auf Android 8/9 prüft `HasAccess` mit `CheckOpNoThrow` (`UnsafeCheckOpNoThrow` gibt es erst ab API 29 – vorher

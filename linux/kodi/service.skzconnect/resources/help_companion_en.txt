@@ -5,7 +5,7 @@ On this system the add-on does not connect the controllers – the SKZ Connect a
 Install and start SKZ Connect for Windows (github.com/DevCatSKZ/SKZ-Connect). The app connects the controllers as Xbox controllers – Kodi recognises them without setup. It writes its status into Kodi's data folder; if it is not running, "SKZ Connect app is not running" is shown here. Kodi installed after SKZ Connect: restart SKZ Connect once.
 
 [B]Android[/B]
-Install and start SKZ Connect for Android 0.9.1 or newer. The app stores its status in the Documents/SKZ Connect folder, where the add-on reads it. If Kodi still shows nothing, Android may block the access: allow Kodi access to files (storage) in the Android settings. Kodi installed after SKZ Connect: restart SKZ Connect once.
+Install and start SKZ Connect for Android 0.9.3 or newer. The app stores its status in the Documents/SKZ-Connect folder, where the add-on reads it. If Kodi still shows nothing, Android may block the access: allow Kodi access to files (storage) in the Android settings. Kodi installed after SKZ Connect: restart SKZ Connect once.
 
 [B]macOS[/B]
 SKZ Connect is not available for macOS – the add-on can only display here and stays empty.
