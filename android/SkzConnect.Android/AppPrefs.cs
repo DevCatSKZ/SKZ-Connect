@@ -28,6 +28,52 @@ public static class AppPrefs
     private static ISharedPreferences OpenPrefs() =>
         global::Android.App.Application.Context.GetSharedPreferences("skzconnect", FileCreationMode.Private)!;
 
+    private static ISharedPreferences? _device;
+
+    /// <summary>
+    /// Werte, die nur für dieses Gerät gelten – eigene Datei, weil Android nur ganze Dateien von Sicherung und
+    /// Gerätewechsel ausnehmen kann (Resources/xml/backup_rules.xml und data_extraction_rules.xml).
+    /// </summary>
+    private static ISharedPreferences Device => _device ??= OpenDevicePrefs();
+
+    private static ISharedPreferences OpenDevicePrefs()
+    {
+        var context = global::Android.App.Application.Context;
+        var device = context.GetSharedPreferences("skzconnect_device", FileCreationMode.Private)!;
+        // Bis 0.9.6 stand die Adresse in der gesicherten Datei. Bei einem Update übernehmen; auf einer frischen
+        // Installation stammt sie aus der Sicherung eines anderen Geräts oder Stands – dann neu auslesen lassen.
+        if (P.GetString("host_address", null) is { } old)
+        {
+            if (!device.Contains("host_address") && WasUpdated(context))
+                device.Edit()!.PutString("host_address", old)!.Commit();
+            P.Edit()!.Remove("host_address")!.Apply();
+        }
+        return device;
+    }
+
+    private static bool WasUpdated(Context context)
+    {
+        try
+        {
+            var info = context.PackageManager!.GetPackageInfo(context.PackageName!, (global::Android.Content.PM.PackageInfoFlags)0)!;
+            return info.LastUpdateTime > info.FirstInstallTime;
+        }
+        catch (global::Android.Content.PM.PackageManager.NameNotFoundException)
+        {
+            return true; // im Zweifel nichts verlieren
+        }
+    }
+
+    /// <summary>
+    /// Root wurde zuletzt gewährt. Vorgabe für Installationen bis 0.9.6, die das noch nicht gespeichert haben: Wer den
+    /// Root-Weg eingerichtet hat, hatte die Freigabe.
+    /// </summary>
+    public static bool RootGranted
+    {
+        get => Device.GetBoolean("root_granted", Mode == OutputPath.Root && SetupDone);
+        set => Device.Edit()!.PutBoolean("root_granted", value)!.Apply();
+    }
+
     /// <summary>Einrichtungs-Assistent abgeschlossen.</summary>
     public static bool SetupDone
     {
@@ -61,8 +107,8 @@ public static class AppPrefs
     /// </summary>
     public static string? HostAddress
     {
-        get => P.GetString("host_address", null);
-        set => P.Edit()!.PutString("host_address", value)!.Apply();
+        get => Device.GetString("host_address", null);
+        set => Device.Edit()!.PutString("host_address", value)!.Apply();
     }
 
     /// <summary>Beim Öffnen der App automatisch nach Controllern suchen.</summary>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sicherung bis Android 11: alles außer Daten, die nur für dieses Gerät gelten (gleicher Stand wie data_extraction_rules.xml). -->
+<full-backup-content>
+  <exclude domain="sharedpref" path="skzconnect_device.xml" />
+  <exclude domain="file" path="known_controllers.json" />
+</full-backup-content>

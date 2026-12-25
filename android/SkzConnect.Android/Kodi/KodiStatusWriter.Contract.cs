@@ -11,6 +11,9 @@ public sealed partial class KodiStatusWriter
     /// <summary>Feld „platform“: das Add-on wählt danach den Hinweistext (hier: Bluetooth in Android einschalten).</summary>
     internal const string Platform = "android";
 
+    /// <summary>Ordner im gemeinsamen Speicher ab Android 10 – das Add-on liest genau dort, die Hilfe nennt ihn.</summary>
+    internal const string DocumentsDir = "Documents/SKZ-Connect/";
+
     /// <summary>
     /// Feld „bluetooth“: "missing" (kein Adapter), "no_le" (Adapter ohne Bluetooth LE – Switch-2-Controller gehen nicht,
     /// klassische schon), sonst "on" bzw. "off".

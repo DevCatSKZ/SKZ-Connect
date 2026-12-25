@@ -37,34 +37,45 @@ public sealed class RootShell : IPrivilegedShell
         ["/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su", "/data/adb/ksu/bin/su", "/data/adb/ap/bin/su",
          "/system/sbin/su", "/vendor/bin/su"];
 
-    private bool _granted;
+    private readonly RootGrant _grant = new(() => AppPrefs.RootGranted, on => AppPrefs.RootGranted = on, () =>
+    {
+        var p = Runtime.GetRuntime()!.Exec(["su", "-c", "id"])!;
+        string output = ReadAll(p.InputStream!);
+        p.WaitFor();
+        return output;
+    });
 
     public string Name => "Root";
 
     public bool IsAvailable() => SuPaths.Any(File.Exists) || CanRun("su", "-v");
 
-    public bool HasPermission() => _granted;
+    public bool HasPermission() => _grant.Granted;
 
-    public Task<bool> RequestPermissionAsync(CancellationToken ct = default) => Task.Run(() =>
+    public Task<bool> RequestPermissionAsync(CancellationToken ct = default) => Task.Run(() => Check(_grant.Request), ct);
+
+    /// <summary>
+    /// Früher erteilte Freigabe übernehmen (einmal je Dienststart, im Hintergrund). Wurde Root nie erteilt oder zuletzt
+    /// abgelehnt, passiert nichts – dann fragt nur der Assistent.
+    /// </summary>
+    public Task<bool> RestorePermissionAsync() => Task.Run(() => HasPermission() || (AppPrefs.RootGranted && Check(_grant.Restore)));
+
+    private static bool Check(Func<bool> su)
     {
         try
         {
-            var p = Runtime.GetRuntime()!.Exec(["su", "-c", "id"])!;
-            string output = ReadAll(p.InputStream!);
-            p.WaitFor();
-            _granted = output.Contains("uid=0");
-            Log.Info($"Root: {(_granted ? "gewährt" : "abgelehnt")} ({output.Trim()})");
+            bool granted = su();
+            Log.Info($"Root: {(granted ? "gewährt" : "abgelehnt")}");
+            return granted;
         }
         catch (Exception e)
         {
             Log.Warn($"Root nicht verfügbar: {Log.Reason(e)}");
-            _granted = false;
+            return false;
         }
-        return _granted;
-    }, ct);
+    }
 
     public Process Start(params string[] command) =>
-        Runtime.GetRuntime()!.Exec(["su", "-c", string.Join(' ', command)])!;
+        Runtime.GetRuntime()!.Exec(["su", "-c", ShellCommand.Join(command)])!;
 
     private static bool CanRun(params string[] command)
     {

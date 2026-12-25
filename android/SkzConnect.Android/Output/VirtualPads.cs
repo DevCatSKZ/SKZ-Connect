@@ -6,15 +6,6 @@ using Process = Java.Lang.Process;
 
 namespace SkzConnect.Android.Output;
 
-/// <summary>Ein Ausgabeweg für einen Spieler (virtueller Controller und/oder Touch).</summary>
-public interface IVirtualPad : IDisposable
-{
-    void Update(GamepadState state);
-
-    /// <summary>Spiel lässt vibrieren: große/kleine Amplitude 0…255.</summary>
-    event Action<byte, byte>? Rumble;
-}
-
 /// <summary>
 /// Virtueller Xbox-One-S-Controller über den Android-Shell-Befehl <c>hid</c> (eine Instanz je Spieler; beendet
 /// man den Prozess, verschwindet das Gerät). Spiele sehen einen ganz normalen Bluetooth-Xbox-Controller.
@@ -28,10 +19,11 @@ public sealed partial class UhidPad : IVirtualPad
     private readonly byte[] _report = new byte[XboxBtReport.Length];
     private readonly byte[] _line;
     private bool _sent;
-    private int _disposed;
+    private int _disposed, _broken;
 
     public event Action<byte, byte>? Rumble;
     public string Name { get; }
+    public bool Broken => Volatile.Read(ref _broken) != 0;
 
     private UhidPad(Process process, int id, string name)
     {
@@ -40,7 +32,7 @@ public sealed partial class UhidPad : IVirtualPad
         _id = id;
         _line = new byte[UhidCommand.ReportLineCapacity(XboxBtReport.Length)];
         Name = name;
-        StartReader(process.InputStream!, ReadOutputLine);
+        StartReader(process.InputStream!, ReadOutputLine, () => MarkBroken("hid-Prozess beendet"));
         StartReader(process.ErrorStream!, line => Log.Warn($"hid ({Name}): {line}"));
     }
 
@@ -85,7 +77,7 @@ public sealed partial class UhidPad : IVirtualPad
 
     private void WriteCore(byte[] bytes, int length)
     {
-        if (Volatile.Read(ref _disposed) != 0)
+        if (Volatile.Read(ref _disposed) != 0 || Broken)
             return;
         try
         {
@@ -94,8 +86,21 @@ public sealed partial class UhidPad : IVirtualPad
         }
         catch (Exception e)
         {
-            Log.Error($"Virtueller Controller „{Name}“", e);
+            MarkBroken($"{e.GetType().Name}: {e.Message}");
         }
+    }
+
+    /// <summary>
+    /// Der Prozess ist weg (z. B. Shizuku neu gestartet): einmal protokollieren, nichts mehr schreiben – sonst käme bei
+    /// jedem Eingabebericht eine Fehlerzeile – und den Dienst das Pad neu anlegen lassen.
+    /// </summary>
+    private void MarkBroken(string reason)
+    {
+        if (Volatile.Read(ref _disposed) != 0 || Interlocked.Exchange(ref _broken, 1) != 0)
+            return;
+        Log.Warn($"Virtueller Controller „{Name}“ ausgefallen: {reason}");
+        Rumble?.Invoke(0, 0); // das Spiel kann die Vibration nicht mehr beenden
+        OutputRouter.ReportBroken();
     }
 
     /// <summary>
@@ -119,7 +124,7 @@ public sealed partial class UhidPad : IVirtualPad
         }
     }
 
-    private static void StartReader(Stream stream, Action<string> onLine)
+    private static void StartReader(Stream stream, Action<string> onLine, Action? onEnd = null)
     {
         var t = new Thread(() =>
         {
@@ -133,6 +138,7 @@ public sealed partial class UhidPad : IVirtualPad
             {
                 // Prozess beendet
             }
+            onEnd?.Invoke();
         }) { IsBackground = true, Name = "hid-Leser" };
         t.Start();
     }
@@ -165,6 +171,8 @@ public sealed class CompositePad(IReadOnlyList<IVirtualPad> pads) : IVirtualPad
         remove { foreach (var p in pads) p.Rumble -= value; }
     }
 
+    public bool Broken => pads.Any(p => p.Broken);
+
     public void Update(GamepadState state)
     {
         foreach (var p in pads)
@@ -175,5 +183,23 @@ public sealed class CompositePad(IReadOnlyList<IVirtualPad> pads) : IVirtualPad
     {
         foreach (var p in pads)
             p.Dispose();
+    }
+}
+
+/// <summary>
+/// Platzhalter, wenn der virtuelle Controller nicht angelegt werden konnte (z. B. Shizuku startet gerade neu) – gilt als
+/// ausgefallen, damit der Dienst es erneut versucht.
+/// </summary>
+public sealed class FailedPad : IVirtualPad
+{
+    public event Action<byte, byte>? Rumble { add { } remove { } }
+    public bool Broken => true;
+
+    public void Update(GamepadState state)
+    {
+    }
+
+    public void Dispose()
+    {
     }
 }
