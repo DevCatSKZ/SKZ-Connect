@@ -907,4 +907,28 @@ public class DsuTests
         Assert.Equal(ExtraButtonTarget.Back, Mapping.ActionFor(ProButtons.C, ControllerKind.GameCube2, s).Target);
         Assert.Equal(ExtraButtonTarget.None, Mapping.ActionFor(ProButtons.C, ControllerKind.Pro2, s).Target);
     }
+
+    [Fact]
+    public void TurboStartsOnWithEveryPress()
+    {
+        var s = new Settings
+        {
+            TurboRate = 10, // Halbperiode 50 ms
+            Profiles = new() { [ControllerKind.Pro2] = new() { [ProButtons.A] = "Turbo:A", [ProButtons.B] = "Turbo:B" } },
+            Layout = FaceButtonLayout.Switch2,
+        };
+        var turbo = new TurboClock();
+        XButtons At(long ms, ProButtons held) =>
+            Mapping.Evaluate(new PadInput { Kind = ControllerKind.Pro2, Buttons = held }, s, ms, turbo).Gamepad.Buttons;
+
+        for (long start = 1000; start < 3000; start += 137) // unabhängig davon, wann gedrückt wird
+        {
+            Assert.Equal(XButtons.A, At(start, ProButtons.A));
+            Assert.Equal(XButtons.A, At(start + 49, ProButtons.A));
+            Assert.Equal(XButtons.None, At(start + 50, ProButtons.A));
+            Assert.Equal(XButtons.B, At(start + 60, ProButtons.A | ProButtons.B)); // eigener Takt je Taste
+            Assert.Equal(XButtons.A | XButtons.B, At(start + 100, ProButtons.A | ProButtons.B));
+            Assert.Equal(XButtons.None, At(start + 120, ProButtons.None));
+        }
+    }
 }

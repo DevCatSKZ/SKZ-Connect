@@ -11,6 +11,8 @@ namespace SkzConnect.Android.Core;
 public sealed class Player : IDisposable
 {
     private readonly object _lock = new();
+    /// <summary>Druckzeiten für Turbo (beginnt bei jedem Drücken mit „an“).</summary>
+    private readonly TurboClock _turbo = new();
     private readonly Dictionary<Switch2Device, ControllerState> _states = [];
     private IVirtualPad? _pad;
 
@@ -141,7 +143,7 @@ public sealed class Player : IDisposable
             }
         }
 
-        var output = Mapping.Evaluate(input, settings);
+        var output = Mapping.Evaluate(input, settings, turbo: _turbo);
         GamepadState gamepad;
         lock (_macros)
             gamepad = ApplyMacros(output.Gamepad, output.Macros);

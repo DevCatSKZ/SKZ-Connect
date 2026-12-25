@@ -11,6 +11,8 @@ namespace SkzConnect.Linux.Core;
 public sealed class Player : IAsyncDisposable
 {
     private readonly object _lock = new();
+    /// <summary>Druckzeiten für Turbo (beginnt bei jedem Drücken mit „an“).</summary>
+    private readonly TurboClock _turbo = new();
     private readonly Dictionary<Switch2Device, ControllerState> _states = [];
     private readonly Func<Settings> _settings;
     private UInputPad? _pad;
@@ -111,7 +113,7 @@ public sealed class Player : IAsyncDisposable
                 if (pressed.HasFlag(b))
                     KodiButtonPressed?.Invoke(this, b);
 
-        var output = Mapping.Evaluate(input, settings);
+        var output = Mapping.Evaluate(input, settings, turbo: _turbo);
         var gamepad = output.Gamepad;
         bool gyroStick = settings.GyroStick == GyroStickMode.Always
                          || settings.GyroStick == GyroStickMode.WhileAiming && gamepad.LeftTrigger > 40

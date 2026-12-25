@@ -283,4 +283,76 @@ public class PlayStationPadTests
             Bit(b);
         return ~crc;
     }
+
+    // ---------- L2/R2: Analogwert folgt der Belegung der Taste ----------
+
+    private static PadInput Ds4Input(byte b1, byte lt = 0, byte rt = 0)
+    {
+        Assert.True(PlayStationPad.TryParseDualShock4(Ds4Usb(b1: b1, lt: lt, rt: rt), out var s));
+        return Mapping.Normalize(s, PlayStationPad.Calibration);
+    }
+
+    private static Settings Ps(string action, ProButtons button = ProButtons.ZL) => new()
+    {
+        TriggerDeadzone = 0f,
+        Profiles = new() { [ControllerKind.DualShock4] = new() { [button] = action } },
+    };
+
+    [Theory]
+    [InlineData(10)]
+    [InlineData(128)]
+    [InlineData(255)]
+    public void Trigger_BleibenAnalog_AuchMitDigitalbit(byte value)
+    {
+        var settings = new Settings { TriggerDeadzone = 0f };
+        var input = Ds4Input(0x0C, lt: value, rt: value); // L2 + R2 digital gesetzt
+        var g = Mapping.Evaluate(input, settings).Gamepad;
+        Assert.Equal(value, g.LeftTrigger);
+        Assert.Equal(value, g.RightTrigger);
+
+        byte touch = 0;
+        var report = Mapping.ToDs4Report(g, input, 0, ref touch);
+        Assert.Equal(value, report[7]);
+        Assert.Equal(value, report[8]);
+        Assert.Equal(0x0C, report[5] & 0x0C); // Digitalbits weiterhin gesetzt
+
+        var ds5 = input with { Kind = ControllerKind.DualSense };
+        Assert.Equal(value, Mapping.Evaluate(ds5, settings).Gamepad.LeftTrigger);
+    }
+
+    [Fact]
+    public void Trigger_Umbelegt_LiefertNurDasNeueZiel()
+    {
+        var input = Ds4Input(0x04, lt: 200);
+        var a = Mapping.Evaluate(input, Ps("A")).Gamepad;
+        Assert.Equal((XButtons.A, 0, 0), (a.Buttons, (int)a.LeftTrigger, (int)a.RightTrigger));
+        var none = Mapping.Evaluate(input, Ps("None")).Gamepad;
+        Assert.Equal((XButtons.None, 0, 0), (none.Buttons, (int)none.LeftTrigger, (int)none.RightTrigger));
+        var swapped = Mapping.Evaluate(input, Ps("RT")).Gamepad;
+        Assert.Equal((0, 200), ((int)swapped.LeftTrigger, (int)swapped.RightTrigger));
+        Assert.Equal(255, Mapping.Evaluate(Ds4Input(0x01), Ps("LT", ProButtons.L)).Gamepad.LeftTrigger); // L1 → LT: ganz
+    }
+
+    [Fact]
+    public void Trigger_FolgtDerShiftEbene_UndTurboSchaltetGanz()
+    {
+        var s = Ps("Shift", ProButtons.L);
+        s.ShiftProfiles = new() { [ControllerKind.DualShock4] = new() { [ProButtons.ZL] = "X" } };
+        Assert.Equal(90, Mapping.Evaluate(Ds4Input(0x04, lt: 90), s).Gamepad.LeftTrigger);
+        var shifted = Mapping.Evaluate(Ds4Input(0x05, lt: 90), s).Gamepad;
+        Assert.Equal((XButtons.X, 0), (shifted.Buttons, (int)shifted.LeftTrigger));
+
+        var turbo = Ps("Turbo:LT");
+        turbo.TurboRate = 10;
+        Assert.Equal(255, Mapping.Evaluate(Ds4Input(0x04, lt: 90), turbo, 1000).Gamepad.LeftTrigger);
+        Assert.Equal(0, Mapping.Evaluate(Ds4Input(0x04, lt: 90), turbo, 1060).Gamepad.LeftTrigger);
+    }
+
+    [Fact]
+    public void Trigger_GameCube_BleibtUnabhaengigVonDenTasten()
+    {
+        var input = new PadInput { Kind = ControllerKind.GameCube2, Buttons = ProButtons.ZL, LeftTrigger = 1f, RightTrigger = 0f };
+        var g = Mapping.Evaluate(input, new Settings()).Gamepad;
+        Assert.Equal((XButtons.LB, 255), (g.Buttons, (int)g.LeftTrigger));
+    }
 }

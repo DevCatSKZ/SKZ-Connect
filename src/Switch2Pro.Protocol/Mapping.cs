@@ -279,15 +279,15 @@ public static class Mapping
     /// <summary>
     /// Wendet die Belegung an: geltendes Profil (Standard oder benannt), Shift-Ebene (solange eine Taste mit der
     /// Aktion „Shift“ gehalten wird), Turbo (im Takt von <see cref="Settings.TurboRate"/>), Totzone und Kennlinie
-    /// der Sticks, Schwelle der analogen Trigger. <paramref name="nowMs"/> = Uhrzeit für den Turbo-Takt.
+    /// der Sticks, Schwelle der analogen Trigger. <paramref name="nowMs"/> = Uhrzeit für den Turbo-Takt,
+    /// <paramref name="turbo"/> = Druckzeiten des Spielers (eine Instanz je Spieler): Damit beginnt Turbo bei jedem
+    /// Drücken mit „an“. Ohne sie (z. B. Vorschau) läuft der Takt frei nach der Uhr.
     /// </summary>
-    public static Output Evaluate(PadInput p, Settings settings, long nowMs = -1)
+    public static Output Evaluate(PadInput p, Settings settings, long nowMs = -1, TurboClock? turbo = null)
     {
         if (nowMs < 0)
             nowMs = Environment.TickCount64;
-        // Turbo: abwechselnd an/aus, beginnend mit „an“ (Halbperiode = 1000 / (2 × Rate) ms).
-        // In double rechnen: float (24 Bit) wird bei Tagen Laufzeit zu ungenau, der Takt bliebe stehen.
-        bool turboOn = (long)(nowMs * (double)settings.TurboRate * 2 / 1000) % 2 == 0;
+        turbo?.Update(p.Buttons, nowMs);
         var macros = new List<string>();
         var profile = settings.CurrentProfile();
         bool shift = false;
@@ -304,9 +304,38 @@ public static class Mapping
         bool lt = false, rt = false, touchpad = false;
         var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var specials = SpecialAction.None;
+
+        // PlayStation meldet L2/R2 zugleich als Analogwert und als Taste (ZL/ZR), die Taste schon bei leichtem Druck.
+        // Der Analogwert folgt deshalb der Aktion der Taste: LT/RT bekommt ihn dosiert, jedes andere Ziel gar nicht.
+        // Alle anderen Arten: Analogwert unabhängig von den Tasten (GameCube: ZL/ZR sind eigene Tasten).
+        float? analogLeft = p.LeftTrigger, analogRight = p.RightTrigger;
+        var analogButtons = ProButtons.None; // Taste steckt schon im Analogwert – nicht zusätzlich „voll gedrückt“
+        if (p.Kind.IsPlayStation())
+        {
+            analogLeft = analogRight = null;
+            RouteAnalog(ProButtons.ZL, p.LeftTrigger);
+            RouteAnalog(ProButtons.ZR, p.RightTrigger);
+        }
+
+        void RouteAnalog(ProButtons button, float? value)
+        {
+            if (value is not { } v)
+                return;
+            var action = ActionFor(button, p.Kind, settings, profile, shift);
+            if (action.Turbo)
+                return; // Dauerfeuer schaltet ganz an/aus (über die Taste)
+            if (action.Target == ExtraButtonTarget.LT)
+                analogLeft = Math.Max(analogLeft ?? 0f, v);
+            else if (action.Target == ExtraButtonTarget.RT)
+                analogRight = Math.Max(analogRight ?? 0f, v);
+            else
+                return;
+            analogButtons |= button;
+        }
+
         foreach (var button in AllButtons)
         {
-            if (!p.Has(button))
+            if (!p.Has(button) || (analogButtons & button) != 0)
                 continue;
             var action = ActionFor(button, p.Kind, settings, profile, shift);
             if (action.IsMacro)
@@ -314,7 +343,7 @@ public static class Mapping
                 macros.Add(action.Macro!);
                 continue;
             }
-            if (action.Turbo && !turboOn)
+            if (action.Turbo && !TurboClock.IsOn(nowMs - (turbo?.PressedAt(button) ?? 0), settings.TurboRate))
                 continue; // Dauerfeuer: in der „aus“-Hälfte gilt die Taste als losgelassen
             if (action.IsKeyboard)
                 keys.Add(action.Keys!);
@@ -335,7 +364,7 @@ public static class Mapping
         float deadzone = settings.DeadzoneFor(p.Kind);
         var (lx, ly) = Stick(p.LeftX, p.LeftY, deadzone, settings.StickCurveFor(p.Kind));
         var (rx, ry) = Stick(p.RightX, p.RightY, deadzone, settings.StickCurveFor(p.Kind));
-        var gamepad = new GamepadState(b, TriggerByte(lt, p.LeftTrigger), TriggerByte(rt, p.RightTrigger), lx, ly, rx, ry, touchpad);
+        var gamepad = new GamepadState(b, TriggerByte(lt, analogLeft), TriggerByte(rt, analogRight), lx, ly, rx, ry, touchpad);
         return new Output(gamepad, keys, specials, shift, macros);
     }
 
