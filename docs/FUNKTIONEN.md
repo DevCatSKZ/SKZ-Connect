@@ -442,14 +442,14 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   Controller, 5-%-Stufen) und im Tooltip/Menü.
 - **Warnung** einmal bei 15 % und einmal bei 5 %; wieder scharf ab 25 % oder beim Laden (`Player.CheckBattery`).
 - **Switch 2** meldet nur die Spannung (`BatteryEstimator`):
-  - Kennlinie Pro/GameCube 3,30 V = 0 % … 4,15 V = 100 % (Stützpunkte 3600/10, 3700/25, 3800/45, 3900/65, 4000/82);
+  - Kennlinie Pro/GameCube 2,95 V = 0 % … 3,70 V = 100 % (Stützpunkte 3215/10, 3305/25, 3390/45, 3480/65, 3570/82);
     Joy-Con 2 3,05 V … 3,36 V (geschätzt). Kaufmännisch gerundet.
   - Glättung (Zeitkonstante 4 s), Toleranz ±3 mV gegen Flackern an Prozentgrenzen.
   - **Laden**: Spannung liegt höher als die Ruhespannung. Der Sprung wird beim Anstecken nach 10 s gemessen und
     je Controller gespeichert (`battery.json`), es gilt der größte gemessene Wert, mindestens 20 mV (Joy-Con 2: 10).
     Beim Laden steigt die Anzeige nur, ohne Kabel sinkt sie nur (deutlich höher nur nach Laden/Akkuwechsel).
   - **Abziehen/Ladepause**: 10 s abwarten (Spannung klingt ab), dann den echten Stand übernehmen.
-  - Gemessen am Pro Controller 2: Ruhe 3704 mV ≈ 26 %, beim Laden +20 mV; Lade-Byte `2C/3C/34` = lädt, `20` =
+  - Gemessen am Pro Controller 2: voll geladen in Ruhe 3704 mV, beim Laden +20 mV; Lade-Byte `2C/3C/34` = lädt, `20` =
     Kabel steckt/Pause, `00` = kein Kabel. Alle 30 s Spannung und Rohbytes im Protokoll.
 - **Switch 1/NSO**: Stufe 0–8 → 0–100 %; **Wii**: 0–200 → 0–100 %; **Wii U Pro**: Stufe 0–4.
 

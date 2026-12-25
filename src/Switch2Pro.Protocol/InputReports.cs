@@ -93,21 +93,22 @@ public static class InputReports
     }
 
     /// <summary>
-    /// Akkustand aus der gemeldeten Spannung. Pro Controller 2/GameCube: Li-Ion-Kennlinie (3,30 V leer … 4,15 V voll).
+    /// Akkustand aus der gemeldeten Spannung. Pro Controller 2/GameCube melden weniger als die übliche
+    /// Zellspannung (voll geladen 3,70 V statt 4,15 V, leer etwa 2,95 V); dazwischen eine Li-Ion-Kennlinie, geschätzt.
     /// Joy-Con 2 melden deutlich niedrigere Werte (gemessen: geladen ~3,3 V); Schwellen wie die Referenz
     /// Switch2Connect (über 3,25 V „hoch“, über 3,125 V „mittel“) – Prozentwerte daher nur geschätzt.
     /// </summary>
     public static int BatteryPercentFromMillivolts(int mv, ControllerKind kind = ControllerKind.Pro2)
     {
         bool joyCon = kind is ControllerKind.JoyCon2Left or ControllerKind.JoyCon2Right;
-        ReadOnlySpan<int> volts = joyCon ? [3050, 3125, 3200, 3250, 3300, 3360] : [3300, 3600, 3700, 3800, 3900, 4000, 4150];
+        ReadOnlySpan<int> volts = joyCon ? [3050, 3125, 3200, 3250, 3300, 3360] : [2950, 3215, 3305, 3390, 3480, 3570, 3700];
         ReadOnlySpan<int> pct = joyCon ? [0, 10, 35, 60, 85, 100] : [0, 10, 25, 45, 65, 82, 100];
         if (mv <= volts[0]) return 0;
         for (int i = 1; i < volts.Length; i++)
         {
             if (mv <= volts[i])
             {
-                // Kaufmännisch gerundet (3707 mV ≈ 26,4 % → 26, 3704 mV ≈ 25,8 % → 26 statt abgeschnitten 25)
+                // Kaufmännisch gerundet (3500 mV ≈ 68,8 % → 69 statt abgeschnitten 68)
                 int num = (mv - volts[i - 1]) * (pct[i] - pct[i - 1]), den = volts[i] - volts[i - 1];
                 return pct[i - 1] + (2 * num + den) / (2 * den);
             }

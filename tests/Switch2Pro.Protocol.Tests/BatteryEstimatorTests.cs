@@ -11,7 +11,7 @@ public class BatteryEstimatorTests
     public void ErsterWert_WieKennlinie()
     {
         var e = new BatteryEstimator();
-        Assert.Equal(InputReports.BatteryPercentFromMillivolts(3800, Pro), e.Update(3800, false, Pro, 1000));
+        Assert.Equal(InputReports.BatteryPercentFromMillivolts(3500, Pro), e.Update(3500, false, Pro, 1000));
     }
 
     [Fact]
@@ -24,9 +24,9 @@ public class BatteryEstimatorTests
     public void Anstecken_ZeigtNichtSofortVoll()
     {
         var e = new BatteryEstimator();
-        int before = e.Update(3700, false, Pro, 1000);
+        int before = e.Update(3300, false, Pro, 1000);
         // Am Kabel springt die Spannung um die Ladespannung nach oben.
-        int plugged = e.Update(3700 + BatteryEstimator.DefaultChargeOffsetMillivolts(Pro), true, Pro, 1100);
+        int plugged = e.Update(3300 + BatteryEstimator.DefaultChargeOffsetMillivolts(Pro), true, Pro, 1100);
         Assert.Equal(before, plugged);
         Assert.True(plugged < 50);
     }
@@ -35,12 +35,12 @@ public class BatteryEstimatorTests
     public void Laden_StandSteigtLaufendMit()
     {
         var e = new BatteryEstimator();
-        e.Update(3700, false, Pro, 1000);
+        e.Update(3300, false, Pro, 1000);
         int offset = BatteryEstimator.DefaultChargeOffsetMillivolts(Pro);
         long t = 2000;
-        int last = e.Update(3700 + offset, true, Pro, t);
+        int last = e.Update(3300 + offset, true, Pro, t);
         int first = last;
-        for (int mv = 3700; mv <= 4000; mv += 10)
+        for (int mv = 3300; mv <= 3700; mv += 10)
         {
             t += 10_000;
             int now = e.Update(mv + offset, true, Pro, t);
@@ -55,8 +55,8 @@ public class BatteryEstimatorTests
     {
         var e = new BatteryEstimator();
         int offset = BatteryEstimator.DefaultChargeOffsetMillivolts(Pro);
-        int a = e.Update(3850 + offset, true, Pro, 1000);
-        int b = e.Update(3800 + offset, true, Pro, 30_000);
+        int a = e.Update(3500 + offset, true, Pro, 1000);
+        int b = e.Update(3450 + offset, true, Pro, 30_000);
         Assert.Equal(a, b);
     }
 
@@ -64,10 +64,10 @@ public class BatteryEstimatorTests
     public void Entladen_Schwankungen_ZeigenKeinenAnstieg()
     {
         var e = new BatteryEstimator();
-        int a = e.Update(3800, false, Pro, 1000);
-        int b = e.Update(3815, false, Pro, 30_000); // Messrauschen nach oben
+        int a = e.Update(3500, false, Pro, 1000);
+        int b = e.Update(3515, false, Pro, 30_000); // Messrauschen nach oben
         Assert.Equal(a, b);
-        int c = e.Update(3700, false, Pro, 120_000);
+        int c = e.Update(3300, false, Pro, 120_000);
         Assert.True(c < a);
     }
 
@@ -75,36 +75,36 @@ public class BatteryEstimatorTests
     public void Glättung_EinzelnerAusreißerSpringtNicht()
     {
         var e = new BatteryEstimator();
-        int a = e.Update(3800, false, Pro, 1000);
-        int b = e.Update(3500, false, Pro, 1016); // ein einzelner Bericht 16 ms später
+        int a = e.Update(3500, false, Pro, 1000);
+        int b = e.Update(3200, false, Pro, 1016); // ein einzelner Bericht 16 ms später
         Assert.True(a - b <= 1);
     }
 
     [Fact]
     public void Anstecken_MisstSpannungssprung_GemessenAmProController()
     {
-        // Gemessen: ohne Kabel 3704 mV (≈ 26 %), mit Kabel 3724 mV.
+        // Der Sprung beim Anstecken beträgt am Pro Controller 2 etwa 20 mV.
         var e = new BatteryEstimator();
         int? measured = null;
         e.ChargeOffsetMeasured += o => measured = o;
-        int before = e.Update(3704, false, Pro, 1000);
-        e.Update(3724, true, Pro, 2000);
-        int after = e.Update(3724, true, Pro, 13_000);
+        int before = e.Update(3304, false, Pro, 1000);
+        e.Update(3324, true, Pro, 2000);
+        int after = e.Update(3324, true, Pro, 13_000);
         Assert.Equal(20, measured);
         Assert.Equal(before, after);
     }
 
     [Fact]
-    public void KleinererMesswert_SenktSprungNicht_KeinSprungAuf27()
+    public void KleinererMesswert_SenktSprungNicht()
     {
-        // Gemessen: zweites Anstecken ergab nur 10 mV (Ladespannung schwankt 3710–3724 mV); Anzeige sprang auf 27 %.
+        // Beim zweiten Anstecken nur 10 mV Sprung (die Ladespannung schwankt): die Anzeige darf nicht steigen.
         var e = new BatteryEstimator(chargeOffsetMillivolts: 10); // so bereits gespeichert
         int? measured = null;
         e.ChargeOffsetMeasured += o => measured = o;
-        int before = e.Update(3704, false, Pro, 1000);
-        e.Update(3714, true, Pro, 2000);
-        int charging = e.Update(3724, true, Pro, 13_000);
-        Assert.True(charging <= InputReports.BatteryPercentFromMillivolts(3705, Pro));
+        int before = e.Update(3304, false, Pro, 1000);
+        e.Update(3314, true, Pro, 2000);
+        int charging = e.Update(3324, true, Pro, 13_000);
+        Assert.True(charging <= InputReports.BatteryPercentFromMillivolts(3305, Pro));
         Assert.True(measured is null or >= 20);
         Assert.True(charging >= before);
     }
@@ -113,29 +113,29 @@ public class BatteryEstimatorTests
     public void GespeicherterSprung_StimmtAuchNachNeustartMitKabel()
     {
         var e = new BatteryEstimator(chargeOffsetMillivolts: 20);
-        Assert.Equal(InputReports.BatteryPercentFromMillivolts(3704, Pro), e.Update(3724, true, Pro, 1000));
+        Assert.Equal(InputReports.BatteryPercentFromMillivolts(3304, Pro), e.Update(3324, true, Pro, 1000));
     }
 
     [Fact]
     public void LadenEnde_ÜbernimmtHöherenEchtenStand()
     {
-        // Gemessen: mit Kabel 3724 mV (Anzeige 24 % bei zu großem Abzug), danach ohne Laden 3705 mV ≈ 26 %.
+        // Mit Kabel 3324 mV (Anzeige zu niedrig bei zu großem Abzug), danach ohne Laden 3305 mV.
         var e = new BatteryEstimator(chargeOffsetMillivolts: 30);
-        int charging = e.Update(3724, true, Pro, 1000);
-        e.Update(3705, false, Pro, 31_000);
-        int after = e.Update(3705, false, Pro, 42_000); // nach dem Abklingen
+        int charging = e.Update(3324, true, Pro, 1000);
+        e.Update(3305, false, Pro, 31_000);
+        int after = e.Update(3305, false, Pro, 42_000); // nach dem Abklingen
         Assert.True(after > charging);
-        Assert.Equal(InputReports.BatteryPercentFromMillivolts(3705, Pro), after);
+        Assert.Equal(InputReports.BatteryPercentFromMillivolts(3305, Pro), after);
     }
 
     [Fact]
     public void Prozentgrenze_KeinFlackern()
     {
-        // Gemessen: Ladepausen mit 3705 mV (26 %) und 3704 mV (25 %) im Wechsel mit Laden bei 3724 mV.
+        // Ladepausen mit 3305 mV und 3304 mV im Wechsel mit Laden bei 3324 mV.
         var e = new BatteryEstimator(chargeOffsetMillivolts: 20);
         long t = 1000;
-        int first = e.Update(3705, false, Pro, t);
-        foreach (var (mv, charging) in new[] { (3724, true), (3704, false), (3712, true), (3705, false), (3704, false), (3724, true) })
+        int first = e.Update(3305, false, Pro, t);
+        foreach (var (mv, charging) in new[] { (3324, true), (3304, false), (3312, true), (3305, false), (3304, false), (3324, true) })
         {
             t += 30_000;
             Assert.Equal(first, e.Update(mv, charging, Pro, t));
@@ -143,23 +143,54 @@ public class BatteryEstimatorTests
     }
 
     [Fact]
-    public void LadenUndAbziehen_ZeigenDenselbenStand_GemessenAmProController()
+    public void LadenUndAbziehen_ZeigenDenselbenStand()
     {
-        // Gemessen: mit Kabel 3724 mV, Ruhespannung 3704–3707 mV, direkt nach dem Abziehen kurz höher (Anzeige 27 %).
+        // Mit Kabel 3324 mV, Ruhespannung 3304–3307 mV, direkt nach dem Abziehen kurz höher.
         var e = new BatteryEstimator(chargeOffsetMillivolts: 20);
-        int charging = e.Update(3724, true, Pro, 1000);
-        int spike = e.Update(3716, false, Pro, 31_000);   // direkt nach dem Abziehen
-        int settled = e.Update(3707, false, Pro, 61_000); // abgeklungen
-        Assert.Equal(26, charging);
-        Assert.Equal(26, spike);
-        Assert.Equal(26, settled);
+        int charging = e.Update(3324, true, Pro, 1000);
+        int spike = e.Update(3316, false, Pro, 31_000);   // direkt nach dem Abziehen
+        int settled = e.Update(3307, false, Pro, 61_000); // abgeklungen
+        Assert.Equal(25, charging);
+        Assert.Equal(25, spike);
+        Assert.Equal(25, settled);
     }
 
     [Fact]
     public void Umrechnung_Rundet()
     {
-        Assert.Equal(26, InputReports.BatteryPercentFromMillivolts(3704, Pro)); // 25,8 %
-        Assert.Equal(26, InputReports.BatteryPercentFromMillivolts(3707, Pro)); // 26,4 %
+        Assert.Equal(69, InputReports.BatteryPercentFromMillivolts(3500, Pro)); // 68,8 %
+        Assert.Equal(25, InputReports.BatteryPercentFromMillivolts(3307, Pro)); // 25,47 %
+    }
+
+    [Theory]
+    [InlineData(3704, 0x00)] // voll, ohne Kabel
+    [InlineData(3704, 0x20)] // voll, am Kabel
+    [InlineData(3724, 0x34)] // lädt noch, Ladespannung liegt 20 mV höher
+    public void ProController2_VollGeladen_ZeigtHundertProzent(int millivolts, byte charge)
+    {
+        var r = new byte[63];
+        r[0x1F] = (byte)millivolts;
+        r[0x20] = (byte)(millivolts >> 8);
+        r[0x21] = charge;
+        Assert.True(InputReports.TryParseReport05(r, out var s));
+        Assert.Equal(100, s.BatteryPercent);
+        Assert.Equal(100, new BatteryEstimator().Update(s.BatteryMillivolts, s.Charging, s.Kind, 1000));
+    }
+
+    [Theory]
+    [InlineData(ControllerKind.Pro2)]
+    [InlineData(ControllerKind.GameCube2)]
+    public void Kennlinie_SteigtVonLeerBisVoll(ControllerKind kind)
+    {
+        Assert.Equal(0, InputReports.BatteryPercentFromMillivolts(2950, kind));
+        Assert.Equal(100, InputReports.BatteryPercentFromMillivolts(3700, kind));
+        int last = 0;
+        for (int mv = 2950; mv <= 3700; mv++)
+        {
+            int now = InputReports.BatteryPercentFromMillivolts(mv, kind);
+            Assert.InRange(now, last, last + 1);
+            last = now;
+        }
     }
 
     [Fact]
@@ -167,8 +198,8 @@ public class BatteryEstimatorTests
     {
         var e = new BatteryEstimator();
         int offset = BatteryEstimator.DefaultChargeOffsetMillivolts(Pro);
-        e.Update(3900 + offset, true, Pro, 1000);
-        int unplugged = e.Update(3900, false, Pro, 2000);
-        Assert.Equal(InputReports.BatteryPercentFromMillivolts(3900, Pro), unplugged);
+        e.Update(3500 + offset, true, Pro, 1000);
+        int unplugged = e.Update(3500, false, Pro, 2000);
+        Assert.Equal(InputReports.BatteryPercentFromMillivolts(3500, Pro), unplugged);
     }
 }
