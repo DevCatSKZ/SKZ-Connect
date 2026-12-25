@@ -12,6 +12,24 @@ namespace Switch2Pro.Bridge;
 /// </summary>
 internal sealed class ControllerOverview : Panel
 {
+    /// <summary>Kann der Original-Controller versteckt werden, und ist er es schon?</summary>
+    internal enum HideState { NotPossible, Visible, Hidden }
+
+    /// <summary>Versteckt erst, wenn alle Controller des Spielers versteckt sind (Joy-Con-Paar).</summary>
+    internal static HideState HideStateOf(IEnumerable<IControllerLink> links, Settings settings)
+    {
+        var state = HideState.NotPossible;
+        foreach (var link in links)
+        {
+            if (link.HidInstanceId is not { } id)
+                continue;
+            if (!settings.IsHidden(id))
+                return HideState.Visible;
+            state = HideState.Hidden;
+        }
+        return state;
+    }
+
     internal static Color Background => Theme.Backdrop;
     internal static Color CardColor => Theme.GlassSurface;
     internal static Color TextColor => Theme.Current.Text;
@@ -766,29 +784,41 @@ internal sealed class ControllerOverview : Panel
                     IrCameraForm.ShowFor(ir, FindForm());
             };
             _hide = new GlyphButton("Verstecken", Glyph.Eye);
-            _hide.Click += async (_, _) => await HideAsync();
+            _hide.Click += async (_, _) =>
+            {
+                if (Extras(CurrentSettings).Hide == HideState.Hidden)
+                    await MakeVisibleAsync();
+                else
+                    await HideAsync();
+            };
             _amiiboRow = Row("amiibo lesen", "amiibo an den NFC-Leser halten und als Datei (.bin) speichern – z. B. für Emulatoren.", _amiibo, Glyph.Nfc);
             _ringRow = Row("Ring-Con", "Zusammendrücken = rechter Trigger, auseinanderziehen = linker Trigger. Beim Einschalten nicht berühren.", _ringCon, Glyph.Ring);
             _irRow = Row("IR-Kamera", "Live-Bild der Infrarotkamera im rechten Joy-Con.", _irCamera, Glyph.Video);
-            _hideRow = Row("Doppelt angezeigt?", "Versteckt den Original-Controller vor Steam und Spielen (HidHide) – sie sehen dann nur den virtuellen Controller.", _hide, Glyph.Eye);
+            _hideRow = Row(VisibleTitle, VisibleText, _hide, Glyph.Eye);
             _extrasGroup = Group(_amiiboRow, _ringRow, _irRow, _hideRow);
             UpdateExtras(CurrentSettings);
             return Column(_extrasGroup);
         }
 
+        private const string VisibleTitle = "Doppelt angezeigt?", HiddenTitle = "Original-Controller versteckt";
+        private const string VisibleText =
+            "Versteckt den Original-Controller vor Steam und Spielen (HidHide) – sie sehen dann nur den virtuellen Controller.";
+        private const string HiddenText =
+            "Andere Programme sehen nur den virtuellen Controller. Wieder sichtbar gemacht, bleibt der Original-Controller auch beim nächsten Verbinden sichtbar.";
+
         /// <summary>Welche Extras gerade möglich sind (Ring-Con-Zustand, USB …) – günstig, läuft mit der Live-Anzeige.</summary>
-        private (bool Amiibo, Switch1HidLink? Ring, bool Hide) Extras(Settings settings)
+        private (bool Amiibo, Switch1HidLink? Ring, HideState Hide) Extras(Settings settings)
         {
             var links = _player?.Links ?? [];
             return (links.OfType<Switch1HidLink>().Any(l => l.HasNfc),
                 links.OfType<Switch1HidLink>().FirstOrDefault(l => l.Kind == ControllerKind.JoyCon1Right),
-                links.Any(l => l.HidInstanceId is { } id && !settings.IsHidden(id)));
+                HideStateOf(links, settings));
         }
 
         private bool ExtrasAvailable(Settings settings)
         {
             var (amiibo, ring, hide) = Extras(settings);
-            return amiibo || ring is not null || hide;
+            return amiibo || ring is not null || hide != HideState.NotPossible;
         }
 
         private void UpdateExtras(Settings settings)
@@ -796,13 +826,22 @@ internal sealed class ControllerOverview : Panel
             if (_player is null)
                 return;
             var (amiibo, ring, hide) = Extras(settings);
-            _tabs.SetShown(TabExtras, amiibo || ring is not null || hide);
+            _tabs.SetShown(TabExtras, amiibo || ring is not null || hide != HideState.NotPossible);
             if (_extrasGroup is null)
                 return;
             Show(_extrasGroup, _amiiboRow!, amiibo);
             Show(_extrasGroup, _ringRow!, ring is not null);
             Show(_extrasGroup, _irRow!, ring is { HasIrCamera: true });
-            Show(_extrasGroup, _hideRow!, hide);
+            Show(_extrasGroup, _hideRow!, hide != HideState.NotPossible);
+            bool hidden = hide == HideState.Hidden;
+            string description = hidden ? HiddenText : VisibleText;
+            if (_hideRow!.Description != description)
+            {
+                SetText(_hideRow, hidden ? HiddenTitle : VisibleTitle);
+                SetText(_hide!, hidden ? "Wieder sichtbar machen" : "Verstecken");
+                _hideRow.Description = description;
+                _extrasGroup.PerformLayout(); // der längere Text kann eine Zeile mehr brauchen
+            }
             if (ring is not null && _ringCon!.Enabled)
                 SetText(_ringCon, ring.RingConActive ? "Ausschalten" : "Einschalten");
 
@@ -1300,6 +1339,7 @@ internal sealed class ControllerOverview : Panel
                 {
                     var s = CurrentSettings;
                     s.HiddenDevices = HidHide.OwnAfterHiding(s.HiddenDevices, ids, before);
+                    s.SetKeptVisible(ids, visible: false);
                     Manager.RequestSave();
                 }
                 else if (!IsDisposed)
@@ -1313,6 +1353,22 @@ internal sealed class ControllerOverview : Panel
                 if (!IsDisposed)
                     _hide.Enabled = true;
             }
+        }
+
+        /// <summary>Den Original-Controller wieder für alle Programme freigeben – auch für künftige Verbindungen.</summary>
+        private async Task MakeVisibleAsync()
+        {
+            var ids = _player?.Links.Select(l => l.HidInstanceId).OfType<string>().ToList() ?? [];
+            if (ids.Count == 0 || _hide is null)
+                return;
+            _hide.Enabled = false;
+            bool ok = await Manager.MakeVisibleAsync(ids);
+            if (IsDisposed)
+                return;
+            _hide.Enabled = true;
+            if (!ok)
+                Tr.Show(FindForm(), "Der Original-Controller bleibt versteckt (abgebrochen oder Fehler, Details im Protokoll).",
+                    HiddenTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
         private async Task CalibrateAsync()

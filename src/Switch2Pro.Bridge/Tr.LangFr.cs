@@ -642,6 +642,14 @@ internal static partial class Tr
         ["Zusammendrücken = rechter Trigger, auseinanderziehen = linker Trigger. Beim Einschalten nicht berühren."] =
             "Presser = gâchette droite, écarter = gâchette gauche. Ne pas le toucher en l'activant.",
         ["Live-Bild der Infrarotkamera im rechten Joy-Con."] = "Image en direct de la caméra infrarouge du Joy-Con droit.",
+        ["Wieder sichtbar machen"] =
+            "Rendre à nouveau visible",
+        ["Original-Controller versteckt"] =
+            "Manette d’origine masquée",
+        ["Andere Programme sehen nur den virtuellen Controller. Wieder sichtbar gemacht, bleibt der Original-Controller auch beim nächsten Verbinden sichtbar."] =
+            "Les autres programmes ne voient que la manette virtuelle. Une fois rendue visible, la manette d’origine le reste aussi à la prochaine connexion.",
+        ["Der Original-Controller bleibt versteckt (abgebrochen oder Fehler, Details im Protokoll)."] =
+            "La manette d’origine reste masquée (annulé ou erreur, détails dans le journal).",
         ["Doppelt angezeigt?"] = "Affiché en double ?",
         ["Versteckt den Original-Controller vor Steam und Spielen (HidHide) – sie sehen dann nur den virtuellen Controller."] =
             "Masque la manette d'origine à Steam et aux jeux (HidHide) – ils ne voient alors que la manette virtuelle.",

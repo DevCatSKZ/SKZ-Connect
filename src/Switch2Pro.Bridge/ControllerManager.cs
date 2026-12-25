@@ -867,7 +867,7 @@ internal sealed class ControllerManager : IAsyncDisposable
     {
         // Ob er schon versteckt ist, entscheidet HideSoonAsync an HidHides eigener Liste – die Einstellungen können
         // veraltet sein (HidHide neu installiert, Haken dort entfernt).
-        if (!_settings().HideFromGames || link.HidInstanceId is not { } id || _disposed)
+        if (!_settings().HideFromGames || link.HidInstanceId is not { } id || _disposed || _settings().IsKeptVisible(id))
             return;
         // Doppelter Schutz: ein virtuelles Pad (eigenes ViGEm-Pad o. Ä.) nie verstecken – sonst sähen Spiele
         // die eigene Ausgabe von SKZ Connect nicht mehr.
@@ -949,6 +949,44 @@ internal sealed class ControllerManager : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// Einzelne Controller wieder sichtbar machen (Knopf auf der Karte) und das merken – sonst würden sie beim nächsten
+    /// Verbinden gleich wieder versteckt. Freigegeben wird nur, was SKZ Connect selbst versteckt hat. false = nicht gelungen.
+    /// </summary>
+    public async Task<bool> MakeVisibleAsync(IReadOnlyList<string> ids)
+    {
+        try
+        {
+            await _hideGate.WaitAsync(_cts.Token);
+            try
+            {
+                var own = HidHide.StillHidden(_settings().HiddenDevices, HidHide.IsInstalled ? await HidHide.ReadStateAsync() : null);
+                var release = own.Where(id => ids.Contains(id, StringComparer.OrdinalIgnoreCase) && HidHide.IsReleasable(id)).ToList();
+                if (release.Count > 0 && HidHide.IsInstalled && await HidHide.ReleaseAsync(release) != HidHide.Outcome.Done)
+                    return false;
+                var settings = _settings();
+                settings.HiddenDevices = [.. own.Where(id => !ids.Contains(id, StringComparer.OrdinalIgnoreCase))];
+                settings.SetKeptVisible(ids, visible: true);
+                RequestSave();
+                Log.Info($"HidHide: {string.Join(' ', ids)} wieder sichtbar");
+                return true;
+            }
+            finally
+            {
+                _hideGate.Release();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            Log.Error("HidHide: Freigeben fehlgeschlagen", e);
+            return false;
+        }
+    }
+
     private async Task HideSoonAsync()
     {
         List<string> ids = [];
@@ -969,6 +1007,7 @@ internal sealed class ControllerManager : IAsyncDisposable
             gate = true;
             if (!_settings().HideFromGames)
                 return; // inzwischen ausgeschaltet
+            ids.RemoveAll(_settings().IsKeptVisible); // inzwischen einzeln sichtbar gemacht
             var before = await HidHide.ReadStateAsync();
             var own = HidHide.StillHidden(_settings().HiddenDevices, before);
             if (own.Count != _settings().HiddenDevices.Count)

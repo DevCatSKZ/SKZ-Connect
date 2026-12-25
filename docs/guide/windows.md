@@ -124,6 +124,7 @@ would otherwise see them twice.
   works without a prompt via the scheduled task; in the portable version Windows asks once for administrator rights.
   If Steam is already running, restart Steam once.
 - Turning it off makes the controllers hidden by SKZ Connect visible again. They stay hidden when you exit the program.
+- To release a single controller: *card › Settings › Extras › Make visible again*.
 - To do this later for one controller: card › Settings › Extras › *Shown twice?*.
 - Xbox controllers and virtual controllers are never hidden.
 - *General › Advanced › Keep HidHide up to date* reports new HidHide versions; it only installs one after you confirm.

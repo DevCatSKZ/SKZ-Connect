@@ -484,6 +484,7 @@ public class SettingsHandEditTests
         var s = LoadJson("""
             {
               "HiddenDevices": [ "HID\\VID_057E&PID_2009\\1", null ],
+              "KeepVisible": [ "HID\\VID_057E&PID_2009\\2", null ],
               "AllowedControllers": [ null ],
               "KnownControllers": [ null, "AA:BB:CC:DD:EE:FF" ],
               "SingleJoyCons": [ null ],
@@ -497,6 +498,9 @@ public class SettingsHandEditTests
         Assert.True(s.IsHidden("HID\\VID_057E&PID_2009\\1"));
         Assert.False(s.IsHidden("HID\\VID_057E&PID_2006\\2")); // früher NullReferenceException beim Verbinden
         Assert.DoesNotContain(s.HiddenDevices, d => d is null);
+        Assert.True(s.IsKeptVisible(@"hid\vid_057e&pid_2009\2"));
+        s.SetKeptVisible([@"HID\VID_057E&PID_2009\2"], visible: false);
+        Assert.Empty(s.KeepVisible);
         Assert.True(s.IsAllowed("11:22:33:44:55:66"));         // leere Liste = alle erlaubt
         Assert.True(s.IsKnown("aa:bb:cc:dd:ee:ff"));
         Assert.False(s.IsSingleJoyCon("AA:BB:CC:DD:EE:FF"));

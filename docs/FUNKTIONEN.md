@@ -137,6 +137,9 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   SKZ Connect als erlaubtes Programm ein und schaltet das Verstecken ein (`--app-reg … --cloak-on`; schlägt das vor dem
   Neustart fehl, holt die App es beim ersten Verstecken nach). Deinstallieren trägt die Freigabe wieder aus
   (`--app-unreg`), HidHide selbst bleibt.
+- **Einzeln wieder sichtbar machen:** Ist der Controller versteckt, bietet Karte → Extras statt „Doppelt angezeigt?“
+  den Knopf „Wieder sichtbar machen“ (`ControllerManager.MakeVisibleAsync`). Die Instanz-ID kommt in `KeepVisible` und
+  wird beim Verbinden nicht mehr automatisch versteckt, bis man dort wieder auf „Verstecken“ klickt.
 - **Freigeben:** Option ausschalten (`ControllerManager.ReleaseHidden`, Aufgabe mit `unhide|…`, sonst eine UAC-Abfrage) oder
   Deinstallieren (`SKZ-Connect.exe --hidhide-release`, liest `HiddenDevices` aller Benutzerprofile) nimmt genau die
   Geräte von HidHides Liste, die SKZ Connect selbst versteckt hat. Was vor dem Verstecken schon auf der Liste stand,

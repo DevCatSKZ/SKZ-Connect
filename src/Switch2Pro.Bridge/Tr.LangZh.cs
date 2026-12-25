@@ -642,6 +642,14 @@ internal static partial class Tr
         ["Zusammendrücken = rechter Trigger, auseinanderziehen = linker Trigger. Beim Einschalten nicht berühren."] =
             "挤压 = 右扳机，拉伸 = 左扳机。开启时请勿触碰。",
         ["Live-Bild der Infrarotkamera im rechten Joy-Con."] = "右 Joy-Con 红外摄像头的实时画面。",
+        ["Wieder sichtbar machen"] =
+            "重新显示",
+        ["Original-Controller versteckt"] =
+            "原始手柄已隐藏",
+        ["Andere Programme sehen nur den virtuellen Controller. Wieder sichtbar gemacht, bleibt der Original-Controller auch beim nächsten Verbinden sichtbar."] =
+            "其他程序只能看到虚拟手柄。重新显示后，原始手柄在下次连接时也会保持可见。",
+        ["Der Original-Controller bleibt versteckt (abgebrochen oder Fehler, Details im Protokoll)."] =
+            "原始手柄仍处于隐藏状态（已取消或出错，详情见日志）。",
         ["Doppelt angezeigt?"] = "显示重复？",
         ["Versteckt den Original-Controller vor Steam und Spielen (HidHide) – sie sehen dann nur den virtuellen Controller."] =
             "对 Steam 和游戏隐藏原始控制器（HidHide）– 它们只能看到虚拟控制器。",

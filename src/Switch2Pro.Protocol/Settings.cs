@@ -331,6 +331,21 @@ public sealed class Settings
     public bool IsHidden(string instanceId) => Contains(HiddenDevices, instanceId);
 
     /// <summary>
+    /// Controller (HID-Instanz-IDs), die der Benutzer einzeln wieder sichtbar gemacht hat – trotz
+    /// <see cref="HideFromGames"/> nicht mehr von selbst verstecken.
+    /// </summary>
+    public List<string> KeepVisible { get; set; } = [];
+
+    public bool IsKeptVisible(string instanceId) => Contains(KeepVisible, instanceId);
+
+    public void SetKeptVisible(IEnumerable<string> instanceIds, bool visible)
+    {
+        foreach (var id in instanceIds)
+            if (visible != IsKeptVisible(id))
+                KeepVisible = Toggled(KeepVisible, id, visible);
+    }
+
+    /// <summary>
     /// Original-Controller automatisch per HidHide vor Spielen und Steam verstecken (Switch 1, NSO, USB, Kabel-Pads) –
     /// sonst sehen Steam und viele Spiele sie doppelt (Original + virtueller Controller).
     /// </summary>
@@ -653,6 +668,7 @@ public sealed class Settings
         Language = other.Language;
         UprightJoyCons = [.. other.UprightJoyCons];
         HiddenDevices = [.. other.HiddenDevices];
+        KeepVisible = [.. other.KeepVisible];
         HideFromGames = other.HideFromGames;
         ControllerOutputs = new Dictionary<string, OutputMode>(other.ControllerOutputs, StringComparer.OrdinalIgnoreCase);
         JoyConMouse = other.JoyConMouse;
@@ -813,6 +829,7 @@ public sealed class Settings
         SingleJoyCons ??= [];
         UprightJoyCons ??= [];
         HiddenDevices ??= [];
+        KeepVisible ??= [];
         ImportedPairings = ImportedPairings?.Where(p => p?.Address is not null).ToList() ?? [];
         // Unbekannte Tasten oder Ziele (neuere Version, Tippfehler) kommen als ungültiger Wert an: nur sie weglassen.
         Remap = Remap?.Where(r => Enum.IsDefined(r.Key) && Enum.IsDefined(r.Value)).ToDictionary(r => r.Key, r => r.Value) ?? [];
@@ -866,6 +883,7 @@ public sealed class Settings
         KnownControllers.RemoveAll(a => a is null);
         SingleJoyCons.RemoveAll(a => a is null);
         HiddenDevices.RemoveAll(a => a is null);
+        KeepVisible.RemoveAll(a => a is null);
         Profiles = Clean(Profiles);
         // Adress-Wörterbücher: Groß-/Kleinschreibungs-Dubletten zusammenführen (siehe IgnoreCase).
         ControllerNames = IgnoreCase(ControllerNames?.Where(n => !string.IsNullOrWhiteSpace(n.Value))

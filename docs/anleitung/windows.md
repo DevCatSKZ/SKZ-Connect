@@ -122,6 +122,7 @@ sähen sie sonst doppelt.
   das ohne Rückfrage über die geplante Aufgabe, in der Portable-Version fragt Windows einmal nach Adminrechten. Läuft
   Steam schon, Steam einmal neu starten.
 - Ausschalten macht die von SKZ Connect versteckten Controller wieder sichtbar. Beim Beenden bleiben sie versteckt.
+- Nur einen Controller freigeben: *Karte › Einstellungen › Extras › Wieder sichtbar machen*.
 - Nachholen für einen Controller: Karte › Einstellungen › Extras › *Doppelt angezeigt?*.
 - Xbox-Controller und virtuelle Controller werden nie versteckt.
 - *Allgemein › Erweitert › HidHide aktuell halten* meldet neue HidHide-Versionen; installiert wird nur nach Rückfrage.

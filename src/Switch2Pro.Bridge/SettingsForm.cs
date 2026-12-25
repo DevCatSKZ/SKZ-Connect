@@ -1346,6 +1346,7 @@ internal sealed class SettingsForm : UiForm
         GyroCalibration = current.GyroCalibration,
         StickCalibrations = current.StickCalibrations,
         HiddenDevices = current.HiddenDevices,
+        KeepVisible = current.KeepVisible,
         HidHideVersion = current.HidHideVersion,
         ConsoleHintShown = current.ConsoleHintShown,
         AutostartConfigured = current.AutostartConfigured,

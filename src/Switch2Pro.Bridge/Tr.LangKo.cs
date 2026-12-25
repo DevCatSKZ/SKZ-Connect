@@ -642,6 +642,14 @@ internal static partial class Tr
         ["Zusammendrücken = rechter Trigger, auseinanderziehen = linker Trigger. Beim Einschalten nicht berühren."] =
             "누르면 = 오른쪽 트리거, 당기면 = 왼쪽 트리거. 켤 때는 만지지 마세요.",
         ["Live-Bild der Infrarotkamera im rechten Joy-Con."] = "오른쪽 Joy-Con의 적외선 카메라 라이브 화면.",
+        ["Wieder sichtbar machen"] =
+            "다시 표시",
+        ["Original-Controller versteckt"] =
+            "원본 컨트롤러 숨김",
+        ["Andere Programme sehen nur den virtuellen Controller. Wieder sichtbar gemacht, bleibt der Original-Controller auch beim nächsten Verbinden sichtbar."] =
+            "다른 프로그램은 가상 컨트롤러만 인식합니다. 다시 표시하면 다음에 연결할 때도 원본 컨트롤러가 계속 표시됩니다.",
+        ["Der Original-Controller bleibt versteckt (abgebrochen oder Fehler, Details im Protokoll)."] =
+            "원본 컨트롤러가 계속 숨겨져 있습니다(취소 또는 오류, 자세한 내용은 로그 참조).",
         ["Doppelt angezeigt?"] = "중복 표시?",
         ["Versteckt den Original-Controller vor Steam und Spielen (HidHide) – sie sehen dann nur den virtuellen Controller."] =
             "원본 컨트롤러를 Steam과 게임에서 숨깁니다(HidHide) – 가상 컨트롤러만 보게 됩니다.",

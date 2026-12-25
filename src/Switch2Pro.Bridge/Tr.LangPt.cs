@@ -642,6 +642,14 @@ internal static partial class Tr
         ["Zusammendrücken = rechter Trigger, auseinanderziehen = linker Trigger. Beim Einschalten nicht berühren."] =
             "Apertar = gatilho direito, afastar = gatilho esquerdo. Não o toque ao ativar.",
         ["Live-Bild der Infrarotkamera im rechten Joy-Con."] = "Imagem em direto da câmara de infravermelhos do Joy-Con direito.",
+        ["Wieder sichtbar machen"] =
+            "Tornar visível novamente",
+        ["Original-Controller versteckt"] =
+            "Comando original oculto",
+        ["Andere Programme sehen nur den virtuellen Controller. Wieder sichtbar gemacht, bleibt der Original-Controller auch beim nächsten Verbinden sichtbar."] =
+            "Os outros programas só veem o comando virtual. Depois de voltar a ficar visível, o comando original continua visível também na próxima ligação.",
+        ["Der Original-Controller bleibt versteckt (abgebrochen oder Fehler, Details im Protokoll)."] =
+            "O comando original continua oculto (cancelado ou erro, detalhes no registo).",
         ["Doppelt angezeigt?"] = "Aparece em duplicado?",
         ["Versteckt den Original-Controller vor Steam und Spielen (HidHide) – sie sehen dann nur den virtuellen Controller."] =
             "Oculta o comando original do Steam e dos jogos (HidHide) – passam a ver apenas o comando virtual.",
