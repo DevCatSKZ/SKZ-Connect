@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SKZ Connect auf SteamOS (oder jedem Linux mit systemd + BlueZ) einrichten.
 # Liegt das Programm „skzconnect“ neben diesem Skript, wird es installiert;
-# andernfalls lädt das Skript das Paket von GitHub herunter:
+# andernfalls (und immer mit --version) lädt das Skript das Paket von GitHub herunter:
 #   sudo ./install.sh                – Paket neben dem Skript verwenden oder herunterladen (neueste Version)
 #   sudo ./install.sh --version 0.4.11 – bestimmte Version herunterladen
 set -euo pipefail
@@ -31,13 +31,16 @@ fi
 # --- Programm beschaffen -----------------------------------------------------
 SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
 TMP=""
-if [ ! -f "$SELF_DIR/skzconnect" ]; then
-    command -v curl >/dev/null || { echo "curl fehlt und keine Datei 'skzconnect' liegt hier." >&2; exit 1; }
-    # Die Download-Adresse des passenden Pakets aus den Release-Dateien lesen (neuestes Release zuerst).
+# Eine ausdrücklich verlangte Version nie durch das Programm neben dem Skript ersetzen.
+if [ -n "$VERSION" ] || [ ! -f "$SELF_DIR/skzconnect" ]; then
+    command -v curl >/dev/null || { echo "curl fehlt – zum Herunterladen nötig." >&2; exit 1; }
+    # Die Download-Adresse des passenden Pakets aus den Release-Dateien lesen (neuestes Release zuerst). „|| true“:
+    # Ohne Treffer endete das Skript wegen set -e/pipefail sonst hier, ohne die Meldung darunter.
     URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases" \
         | grep -o "\"https://github.com/$REPO/releases/download/[^\"]*SKZ-Connect-Linux-[0-9.]*-x86_64.tar.gz\"" \
         | tr -d '"' \
-        | { [ -z "$VERSION" ] && head -1 || grep "SKZ-Connect-Linux-$VERSION-x86_64" || true; })
+        | grep -F -- "SKZ-Connect-Linux-${VERSION:+$VERSION-x86_64.tar.gz}" \
+        | head -n 1) || true
     [ -n "$URL" ] || { echo "Kein Linux-Paket am Release gefunden – das Skript zusammen mit dem Paket entpacken." >&2; exit 1; }
     TMP=$(mktemp -d)
     echo "Lade $(basename "$URL") …"
@@ -61,6 +64,7 @@ fi
 systemctl stop "$UNIT" 2>/dev/null || true
 mkdir -p "$DIR"
 install -m 755 "$SELF_DIR/skzconnect" "$DIR/skzconnect"
+[ ! -f "$SELF_DIR/uninstall.sh" ] || install -m 755 "$SELF_DIR/uninstall.sh" "$DIR/uninstall.sh"
 install -m 644 "$SELF_DIR/$UNIT" /etc/systemd/system/$UNIT
 systemctl daemon-reload
 systemctl enable --now "$UNIT"
@@ -69,7 +73,7 @@ rm -rf "${TMP:-/nonexistent}" 2>/dev/null || true
 
 cat <<EOF
 
-Fertig. SKZ Connect läuft jetzt als Dienst 'skzconnect'.
+Fertig. SKZ Connect $("$DIR/skzconnect" --version --data "$DIR" 2>/dev/null || true) läuft jetzt als Dienst 'skzconnect'.
 
   Koppeln:   SYNC-Taste am Controller drücken (klein, an der Oberkante) –
              danach verbindet ein Tastendruck wieder.
@@ -77,5 +81,6 @@ Fertig. SKZ Connect läuft jetzt als Dienst 'skzconnect'.
   Protokoll: $DIR/skzconnect.log
   Selbsttest: sudo $DIR/skzconnect --selftest --data $DIR
   Stoppen:   sudo systemctl stop skzconnect
-  Update:    Skript erneut mit dem neuen Paket ausführen
+  Update:    install.sh aus dem neuen Paket ausführen
+  Entfernen: sudo $DIR/uninstall.sh
 EOF

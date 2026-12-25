@@ -20,7 +20,9 @@ service runs on any Linux distribution with systemd and BlueZ.
    [release](https://github.com/DevCatSKZ/SKZ-Connect/releases) and unpack it – or just save `install.sh`, which
    downloads the package itself.
 2. Run `sudo ./install.sh`. The script installs the binary and a systemd unit, enables Bluetooth and starts the
-   `skzconnect` service. Running it again updates to the new version.
+   `skzconnect` service.
+   To update, run `install.sh` from the new package. If `install.sh` is on its own, it always downloads the latest
+   version; with `--version <version>` it downloads exactly that one, even if another package sits next to it.
 
 ## Pairing
 
@@ -38,7 +40,7 @@ reboot. For Joy-Con 2, pair one controller per side; SKZ Connect combines pairs 
 
 ## Removing
 
-`sudo ./uninstall.sh` (add `--all` to delete settings and logs too).
+`sudo /var/lib/skzconnect/uninstall.sh` (also in the package; add `--all` to delete settings and logs too).
 
 ## Notes
 

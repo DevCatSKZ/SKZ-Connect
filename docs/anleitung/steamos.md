@@ -20,7 +20,9 @@ Auf anderen Linux-Distributionen mit systemd und BlueZ läuft derselbe Dienst ge
    [Release](https://github.com/DevCatSKZ/SKZ-Connect/releases) laden und entpacken – oder nur `install.sh`
    speichern, dann lädt das Skript das Paket selbst.
 2. `sudo ./install.sh` ausführen. Das Skript legt Programm und systemd-Einheit an, schaltet Bluetooth ein und
-   startet den Dienst `skzconnect`. Erneut ausführen = Update auf die neue Version.
+   startet den Dienst `skzconnect`.
+   Update: `install.sh` aus dem neuen Paket ausführen. Liegt `install.sh` allein, lädt es immer die neueste Version;
+   mit `--version <Version>` lädt es genau diese, auch wenn ein anderes Paket danebenliegt.
 
 ## Koppeln
 
@@ -38,7 +40,7 @@ Bei Joy-Con 2 einen Controller je Seite koppeln; SKZ Connect fasst Paare automat
 
 ## Entfernen
 
-`sudo ./uninstall.sh` (mit `--all` auch Einstellungen und Protokolle löschen).
+`sudo /var/lib/skzconnect/uninstall.sh` (liegt auch im Paket; mit `--all` auch Einstellungen und Protokolle löschen).
 
 ## Hinweise
 
