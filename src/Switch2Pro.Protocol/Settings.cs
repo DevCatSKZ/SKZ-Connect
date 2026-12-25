@@ -482,7 +482,25 @@ public sealed class Settings
                 defaults._unreadable.Add(backup); // ebenfalls unlesbar – sonst wäre sie oben geladen worden
             return defaults;
         }
+        // Datei fehlt, aber die Sicherung ist da (z. B. Austausch beim Speichern unterbrochen): Sicherung nehmen, statt mit
+        // Standardwerten anzufangen und sie beim übernächsten Speichern zu überschreiben.
         var fresh = new Settings();
+        string leftBackup = Path.GetFullPath(BackupPath(path));
+        try
+        {
+            if (File.Exists(leftBackup))
+            {
+                var restored = Parse(File.ReadAllText(leftBackup));
+                restored.RestoredFromBackup = true;
+                return restored;
+            }
+        }
+        catch (Exception e) when (IsReadError(e))
+        {
+            fresh.LoadError = e.Message;
+            fresh._unreadable.Add(leftBackup); // vor dem Überschreiben aufheben
+            return fresh;
+        }
         try
         {
             fresh.Save(path);
@@ -532,7 +550,9 @@ public sealed class Settings
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or PlatformNotSupportedException)
             {
                 // Manche Laufwerke (z. B. Netzwerk) können Replace nicht: Sicherung kopieren, dann ersetzen.
-                File.Copy(path, BackupPath(path), overwrite: true);
+                // Bricht Replace mittendrin ab, kann die alte Datei schon umbenannt sein – dann ist sie bereits die Sicherung.
+                if (File.Exists(path))
+                    File.Copy(path, BackupPath(path), overwrite: true);
             }
         }
         File.Move(temp, path, overwrite: true);
@@ -674,7 +694,7 @@ public sealed class Settings
     public string? LoadError { get; private set; }
 
     /// <summary>
-    /// settings.json war unlesbar, geladen wurde die Sicherung <see cref="BackupPath"/> – die Fassung vor dem letzten
+    /// settings.json war unlesbar oder fehlte, geladen wurde die Sicherung <see cref="BackupPath"/> – die Fassung vor dem letzten
     /// Speichern; was zuletzt gespeichert wurde, fehlt also. Die Apps sollten beim Start darauf hinweisen. Beim Neuladen
     /// im Betrieb ist der laufende Stand neuer als die Sicherung: dann besser wie bei <see cref="LoadError"/> verwerfen
     /// (<see cref="KeepUnreadableOf"/>), statt per <see cref="CopyFrom"/> auf die Sicherung zurückzufallen.
@@ -851,8 +871,9 @@ public sealed class Settings
         ControllerOutputs = IgnoreCase(ControllerOutputs?.Where(o => Enum.IsDefined(o.Value)));
         if (!Enum.IsDefined(OutputMode))
             OutputMode = OutputMode.Xbox360;
-        // Nur plausible Kalibrierungen (Mitte im 12-Bit-Bereich, Ausschlag 200–2047) – sonst lieber die Werkswerte.
-        static bool Plausible(AxisCalibration a) => a.Neutral is > 0 and < 4095 && a.Max is >= 200 and <= 2047 && a.Min is >= 200 and <= 2047;
+        // Nur plausible Kalibrierungen (Mitte und Ausschlag im 12-Bit-Bereich) – sonst lieber die Werkswerte. Bei
+        // verschobener Mitte ist der Ausschlag zu einer Seite größer als 2047.
+        static bool Plausible(AxisCalibration a) => a.Neutral is > 0 and < 4095 && a.Max is >= 200 and <= 4095 && a.Min is >= 200 and <= 4095;
         StickCalibrations = IgnoreCase(StickCalibrations?.Where(c => Plausible(c.Value.X) && Plausible(c.Value.Y)));
         return this;
     }

@@ -552,7 +552,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 - **Protokoll**: `%LOCALAPPDATA%\SKZ-Connect\bridge.log` (ab 1 MB einmal rotiert). Einstellungen:
   `%APPDATA%\SKZ-Connect\settings.json` (bei Änderung von außen neu geladen, 300 ms entprellt).
 - **Einstellungsdatei unlesbar** (`Settings.Load`/`Save`): Gespeichert wird über eine Zwischendatei, die vorige Fassung
-  bleibt als `settings.json.bak`. Ist `settings.json` beim Start unlesbar, lädt SKZ Connect die `.bak`
+  bleibt als `settings.json.bak`. Ist `settings.json` beim Start unlesbar oder fehlt sie, lädt SKZ Connect die `.bak`
   (`RestoredFromBackup`, Meldung „Einstellungen wiederhergestellt“) oder die Standardwerte (`LoadError`, Meldung
   „Einstellungen fehlerhaft“); ein Klick auf die Meldung zeigt die Datei im Explorer. Vor dem ersten Überschreiben
   wird die unlesbare Datei einmalig als `settings.json.unlesbar-<yyyyMMdd-HHmmss>` aufbewahrt (`UnreadableCopy`), eine

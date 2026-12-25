@@ -277,6 +277,74 @@ public class SettingsFileTests
             Directory.Delete(dir, recursive: true);
         }
     }
+
+    [Fact]
+    public void Laden_NimmtSicherung_WennDateiFehlt()
+    {
+        string dir = NewFolder();
+        try
+        {
+            string path = Path.Combine(dir, "settings.json");
+            new Settings { InactivityMinutes = 15 }.Save(path);
+            new Settings { InactivityMinutes = 30 }.Save(path);
+            File.Delete(path);
+
+            var loaded = Settings.Load(path);
+            Assert.True(loaded.RestoredFromBackup);
+            Assert.Null(loaded.LoadError);
+            Assert.Equal(15, loaded.InactivityMinutes);
+
+            loaded.Save(path);
+            loaded.Save(path);
+            Assert.Equal(15, Settings.Load(path).InactivityMinutes);
+            Assert.False(Settings.Load(path).RestoredFromBackup);
+            Assert.Equal(15, Settings.Load(Settings.BackupPath(path)).InactivityMinutes);
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Laden_HebtUnlesbareSicherungAuf_WennDateiFehlt()
+    {
+        string dir = NewFolder();
+        try
+        {
+            string path = Path.Combine(dir, "settings.json");
+            File.WriteAllText(Settings.BackupPath(path), "{ kaputt");
+
+            var loaded = Settings.Load(path);
+            Assert.NotNull(loaded.LoadError);
+            loaded.Save(path);
+            loaded.Save(path);
+            Assert.Equal("{ kaputt", File.ReadAllText(Assert.Single(Unreadable(dir, "settings.json.bak"))));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Stick_Kalibrierung_mit_verschobener_Mitte_bleibt_nach_dem_Laden()
+    {
+        string dir = NewFolder();
+        try
+        {
+            string path = Path.Combine(dir, "settings.json");
+            var calibration = new StickCalibration(new AxisCalibration(1880, 2097, 1778), new AxisCalibration(2200, 1800, 2090));
+            var s = new Settings();
+            s.SetStickCalibration("AA:BB:CC:DD:EE:FF", left: true, calibration);
+            s.Save(path);
+            Assert.Equal(calibration, Settings.Load(path).StickCalibrationFor("AA:BB:CC:DD:EE:FF", left: true));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
 }
 
 /// <summary>Von Hand bearbeitete oder von einer anderen Version stammende settings.json.</summary>
