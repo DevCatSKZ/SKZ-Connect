@@ -272,6 +272,57 @@ public static class Wii
     }
 }
 
+/// <summary>Was sich am Anschluss des aktiven MotionPlus getan hat.</summary>
+public enum MotionPlusPortChange
+{
+    None,
+    /// <summary>Nunchuk/Classic Controller abgezogen.</summary>
+    Removed,
+    /// <summary>Etwas eingesteckt, das noch nicht erkannt ist.</summary>
+    Added,
+}
+
+/// <summary>
+/// Überwacht den Anschluss am aktiven MotionPlus. Solange es aktiv ist, schickt die Fernbedienung beim An- und Abstecken
+/// keinen Statusbericht; nur ein Bit in den Datenberichten verrät es (<see cref="WiiParser.PortConnected"/>).
+/// </summary>
+public sealed class MotionPlusPortWatch
+{
+    /// <summary>So lange muss ein neuer Zustand anliegen (direkt nach dem Einschalten ist das Bit kurz falsch).</summary>
+    public const int StableMs = 500;
+    /// <summary>Höchstens so oft neu erkennen, solange das Teil steckt – Unbekanntes soll keine Endlosschleife auslösen.</summary>
+    public const int MaxAttempts = 3;
+
+    private long _since = -1;
+    private int _attempts;
+
+    /// <summary>Während der Erkennung sagt das Bit nichts aus: Wartezeit neu beginnen.</summary>
+    public void Pause() => _since = -1;
+
+    public MotionPlusPortChange Update(WiiExtension ext, bool? connected, long nowMs)
+    {
+        bool known = ext.HasNunchuk() || ext.HasClassic();
+        if (!ext.HasMotionPlus() || connected is not { } plugged || plugged == known)
+        {
+            _since = -1;
+            if (ext.HasMotionPlus() && connected is not null)
+                _attempts = 0; // Zustand und Erkennung stimmen überein
+            return MotionPlusPortChange.None;
+        }
+        if (plugged && _attempts >= MaxAttempts)
+            return MotionPlusPortChange.None;
+        if (_since < 0)
+            _since = nowMs;
+        if (nowMs - _since < StableMs)
+            return MotionPlusPortChange.None;
+        _since = -1;
+        if (!plugged)
+            return MotionPlusPortChange.Removed;
+        _attempts++;
+        return MotionPlusPortChange.Added;
+    }
+}
+
 /// <summary>
 /// Datenberichte der Wii-Fernbedienung mit Gedächtnis: Beim Durchreichen (MotionPlus + Nunchuk/Classic) wechseln
 /// sich Gyro- und Erweiterungsdaten ab – die jeweils andere Hälfte wird vom letzten Bericht übernommen. Außerdem
@@ -284,6 +335,9 @@ public sealed class WiiParser
     private int _lx = 2048, _ly = 2048, _rx = 2048, _ry = 2048;
     private (float Yaw, float Roll, float Pitch)? _gyro;
     private readonly GyroZero _zero = new();
+
+    /// <summary>Steckt laut letztem Bericht etwas im aktiven MotionPlus? null, solange es nichts dazu gemeldet hat.</summary>
+    public bool? PortConnected { get; private set; }
 
     public bool TryParse(ReadOnlySpan<byte> r, WiiExtension ext, int battery, out ControllerState state)
     {
@@ -329,6 +383,12 @@ public sealed class WiiParser
             if ((b1 & 0x80) != 0) b |= ProButtons.Home;
         }
 
+        if (!ext.HasMotionPlus())
+        {
+            // Ohne MotionPlus gibt es keine Drehung – der letzte Wert würde sonst weiterlaufen.
+            _gyro = null;
+            PortConnected = null;
+        }
         if (e.Length >= 6)
             ParseExtension(e, ext);
         if (ext.HasNunchuk() || ext.HasClassic())
@@ -381,6 +441,7 @@ public sealed class WiiParser
             case WiiExtension.MotionPlus:
             case WiiExtension.MotionPlusNunchuk:
             case WiiExtension.MotionPlusClassic:
+                PortConnected = (e[4] & 0x01) != 0; // in allen drei Datenformaten an derselben Stelle
                 if ((e[5] & 0x02) != 0)
                 {
                     // MotionPlus-Daten: 14 Bit je Achse, Mitte 8192; „langsam“-Bit → ±440 °/s, sonst ±2000 °/s.

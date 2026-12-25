@@ -926,6 +926,48 @@ public class DsuTests
     }
 
     [Fact]
+    public void Wii_AnschlussAmMotionPlus_MeldetAnUndAbstecken()
+    {
+        var parser = new WiiParser();
+        var watch = new MotionPlusPortWatch();
+        var r = new byte[22];
+        r[0] = 0x35; r[3] = r[4] = r[5] = 0x80;
+        r[11] = 0x02; // MotionPlus-Daten
+        MotionPlusPortChange At(long ms, WiiExtension ext, bool plugged)
+        {
+            r[10] = (byte)(plugged ? 0x01 : 0x00);
+            Assert.True(parser.TryParse(r, ext, 50, out _));
+            Assert.Equal(plugged, parser.PortConnected);
+            return watch.Update(ext, parser.PortConnected, ms);
+        }
+        // Nunchuk steckt; ein kurzer Aussetzer zählt nicht, dauerhaftes Fehlen schon.
+        Assert.Equal(MotionPlusPortChange.None, At(0, WiiExtension.MotionPlusNunchuk, true));
+        Assert.Equal(MotionPlusPortChange.None, At(100, WiiExtension.MotionPlusNunchuk, false));
+        Assert.Equal(MotionPlusPortChange.None, At(200, WiiExtension.MotionPlusNunchuk, true));
+        Assert.Equal(MotionPlusPortChange.None, At(1000, WiiExtension.MotionPlusNunchuk, false));
+        Assert.Equal(MotionPlusPortChange.Removed, At(1500, WiiExtension.MotionPlusNunchuk, false));
+        // Wieder angesteckt (auch wenn beim Verbinden noch nichts steckte): neu erkennen.
+        Assert.Equal(MotionPlusPortChange.None, At(2000, WiiExtension.MotionPlus, false));
+        Assert.Equal(MotionPlusPortChange.None, At(3000, WiiExtension.MotionPlus, true));
+        Assert.Equal(MotionPlusPortChange.Added, At(3500, WiiExtension.MotionPlus, true));
+        Assert.Equal(MotionPlusPortChange.None, At(4000, WiiExtension.MotionPlusNunchuk, true));
+    }
+
+    [Fact]
+    public void Wii_UnbekanntesAmMotionPlus_WirdNichtEndlosErkannt()
+    {
+        var watch = new MotionPlusPortWatch();
+        int Attempts(long from) => Enumerable.Range(0, 100)
+            .Count(i => watch.Update(WiiExtension.MotionPlus, true, from + i * 100) == MotionPlusPortChange.Added);
+        Assert.Equal(MotionPlusPortWatch.MaxAttempts, Attempts(0));
+        Assert.Equal(0, Attempts(20_000));
+        watch.Update(WiiExtension.MotionPlus, false, 40_000); // abgezogen: danach wieder versuchen
+        Assert.Equal(MotionPlusPortWatch.MaxAttempts, Attempts(50_000));
+        // Ohne MotionPlus gibt es hier nichts zu überwachen.
+        Assert.Equal(MotionPlusPortChange.None, watch.Update(WiiExtension.Nunchuk, null, 90_000));
+    }
+
+    [Fact]
     public void GameCubeIgnoresLegacyRemap()
     {
         var s = new Settings(); // Standard-Remap enthält C = None (Pro Controller)

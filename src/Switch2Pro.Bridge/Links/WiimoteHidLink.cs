@@ -50,6 +50,7 @@ internal sealed class WiimoteHidLink : IControllerLink
 
     private readonly Func<Settings> _settings;
     private readonly WiiParser _parser = new();
+    private readonly MotionPlusPortWatch _portWatch = new();
 
     private WiimoteHidLink(string path, HidChannel hid, ControllerKind kind, Func<Settings> settings)
     {
@@ -112,7 +113,9 @@ internal sealed class WiimoteHidLink : IControllerLink
     /// Erweiterung initialisieren und erkennen (auch MotionPlus, ggf. mit Nunchuk/Classic dahinter), IR-Kamera für den
     /// Zeiger ein-/ausschalten und das passende Datenformat einstellen.
     /// </summary>
-    private async Task SetupExtensionAsync(CancellationToken ct)
+    /// <param name="behindMotionPlus">Am aktiven MotionPlus wurde etwas eingesteckt: MotionPlus kurz ausschalten (nur dann
+    /// ist die Kennung des Teils lesbar), erkennen und im passenden Durchreich-Modus wieder einschalten.</param>
+    private async Task SetupExtensionAsync(CancellationToken ct, bool behindMotionPlus = false)
     {
         await _setupLock.WaitAsync(ct);
         try
@@ -120,7 +123,7 @@ internal sealed class WiimoteHidLink : IControllerLink
             var ext = WiiExtension.None;
             bool unanswered = false; // steckt eine Erweiterung, aber die Kennung kam nicht an (Funk überlastet)
             // 1) Ist schon ein MotionPlus aktiv? Dann steht seine Kennung im Erweiterungsregister – nichts neu einschalten.
-            var current = _extensionPlugged ? await ReadAsync(Wii.RegExtensionId, 6, ct) : null;
+            var current = _extensionPlugged && !behindMotionPlus ? await ReadAsync(Wii.RegExtensionId, 6, ct) : null;
             if (current is { Length: >= 6 } && Wii.ExtensionFromId(current).HasMotionPlus())
             {
                 ext = Wii.ExtensionFromId(current);
@@ -128,16 +131,22 @@ internal sealed class WiimoteHidLink : IControllerLink
             else
             {
                 // 2) Gewöhnliche Erweiterung: unverschlüsselt initialisieren (0x55 → F0, 0x00 → FB) und erkennen.
-                if (_extensionPlugged)
+                if (_extensionPlugged || behindMotionPlus)
                 {
+                    if (behindMotionPlus)
+                        _extension = WiiExtension.None; // bis zur Erkennung sind die Erweiterungsdaten nicht deutbar
                     await SendAsync(Wii.WriteRegister(Wii.RegExtensionInit1, [0x55], _rumble), ct);
-                    await Task.Delay(30, ct);
+                    await Task.Delay(behindMotionPlus ? 150 : 30, ct); // MotionPlus braucht zum Ausschalten etwas Zeit
                     await SendAsync(Wii.WriteRegister(Wii.RegExtensionInit2, [0x00], _rumble), ct);
                     await Task.Delay(30, ct);
-                    if (await ReadAsync(Wii.RegExtensionId, 6, ct) is { Length: >= 6 } id)
+                    var id = await ReadAsync(Wii.RegExtensionId, 6, ct);
+                    if (id is { Length: >= 6 })
                         ext = Wii.ExtensionFromId(id);
-                    else
+                    else if (!behindMotionPlus || id is null)
                         unanswered = true;
+                    // sonst Lesefehler nach dem Ausschalten: schon wieder abgezogen – nur das MotionPlus einschalten.
+                    if (behindMotionPlus && unanswered)
+                        _extensionPlugged = true; // damit der neue Versuch (oder der nächste Statusbericht) weitermacht
                 }
                 if (unanswered)
                 {
@@ -209,7 +218,7 @@ internal sealed class WiimoteHidLink : IControllerLink
             return behind; // keine Antwort (Funk überlastet): beim nächsten Mal wieder suchen
         if (id.Length < 6 || !Wii.IsInactiveMotionPlus(id))
         {
-            _motionPlus = false;
+            _motionPlus ??= false; // schon einmal gefunden: weiter danach suchen, es war nur gerade nicht erreichbar
             return behind;
         }
         _motionPlus = true;
@@ -222,6 +231,42 @@ internal sealed class WiimoteHidLink : IControllerLink
         }
         Log.Info($"{Id}: MotionPlus gefunden, ließ sich aber nicht einschalten");
         return behind;
+    }
+
+    /// <summary>Nunchuk/Classic Controller vom aktiven MotionPlus abgezogen: ab jetzt wieder Fernbedienung allein.</summary>
+    private async Task DetachBehindMotionPlusAsync(CancellationToken ct)
+    {
+        await _setupLock.WaitAsync(ct);
+        try
+        {
+            if (!_extension.HasMotionPlus() || _extension == WiiExtension.MotionPlus)
+                return;
+            Log.Info($"{Id}: Erweiterung {_extension} → {WiiExtension.MotionPlus}");
+            _extension = WiiExtension.MotionPlus;
+        }
+        finally
+        {
+            _setupLock.Release();
+        }
+    }
+
+    /// <summary>Am aktiven MotionPlus an- oder abgesteckt? Darüber gibt es keinen Statusbericht.</summary>
+    private void WatchMotionPlusPort()
+    {
+        if (_setupLock.CurrentCount == 0)
+        {
+            _portWatch.Pause();
+            return;
+        }
+        switch (_portWatch.Update(_extension, _parser.PortConnected, Environment.TickCount64))
+        {
+            case MotionPlusPortChange.Removed:
+                DetachBehindMotionPlusAsync(_cts.Token).Forget($"{Id}: Erweiterung abgezogen");
+                break;
+            case MotionPlusPortChange.Added:
+                SetupExtensionAsync(_cts.Token, behindMotionPlus: true).Forget($"{Id}: Erweiterung am MotionPlus erkennen");
+                break;
+        }
     }
 
     /// <summary>
@@ -332,6 +377,7 @@ internal sealed class WiimoteHidLink : IControllerLink
         }
         if (!_parser.TryParse(r, _extension, _battery, out var state))
             return;
+        WatchMotionPlusPort();
         _rate.Tick();
         LastState = state;
         try
