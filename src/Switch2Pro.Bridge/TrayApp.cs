@@ -60,6 +60,13 @@ internal sealed class TrayApp : ApplicationContext
                 ShowSettings();
         };
 
+        // Vor der Treiberprüfung: Auch ohne ViGEmBus muss ein zweiter Start das Fenster zeigen, und nach einem Sprach- oder
+        // Farbwechsel öffnet sich das Einstellungsfenster über dieses Signal wieder.
+        if (Program.ShowSignal is { } signal)
+        {
+            ThreadPool.RegisterWaitForSingleObject(signal, (_, _) => _ui.Post(_ => ShowSettings(), null), null, -1, executeOnlyOnce: false);
+        }
+
         // Treiberstände ins Protokoll: ViGEmBus ist seit 2023 archiviert – Probleme nach Windows-Updates so schnell zuordnen.
         Log.Info($"ViGEmBus {PadFactory.DriverVersion ?? "fehlt"} · HidHide {HidHideUpdate.Installed?.ToString() ?? "fehlt"}");
         _factory = PadFactory.TryCreate();
@@ -176,10 +183,6 @@ internal sealed class TrayApp : ApplicationContext
         _icon.BalloonTipClosed += (_, _) => { _balloonUrl = null; _balloonAction = null; };
         CheckForUpdateAsync().Forget("Update-Prüfung");
 
-        if (Program.ShowSignal is { } signal)
-        {
-            ThreadPool.RegisterWaitForSingleObject(signal, (_, _) => _ui.Post(_ => ShowSettings(), null), null, -1, executeOnlyOnce: false);
-        }
         // Bluetooth-/WinRT-Initialisierung kann auf diesem Thread einen DPI-unaware-Kontext hinterlassen
         // (Fenster skalieren dann falsch); den UI-Thread zurück auf PerMonitorV2 setzen.
         Dpi.BeginPerMonitorV2();
@@ -346,6 +349,7 @@ internal sealed class TrayApp : ApplicationContext
         {
             SaveSettings();
             SyncWidget();
+            ApplyConnectNotify();
             if (outputChanged)
                 _manager?.ApplyOutputMode();
         }, _manager, ShowWiiPairing, () => ShowPairingData(null));
@@ -437,8 +441,32 @@ internal sealed class TrayApp : ApplicationContext
     /// Einstellung „Meldung bei Verbinden“ anwenden: Meldet SKZ Connect (Standard) oder gar niemand,
     /// werden die Gerätemeldungen von Windows stummgeschaltet; bei „Windows“ bzw. „Beide“ kommen sie wieder.
     /// </summary>
-    private void ApplyConnectNotify() =>
-        ToastSenders.Apply(_settings.ConnectNotify is ConnectNotifications.SkzConnect or ConnectNotifications.None);
+    private void ApplyConnectNotify()
+    {
+        bool suppress = ToastSenders.Suppress(_settings.ConnectNotify);
+        // Ohne ViGEmBus meldet SKZ Connect nichts. Nur bei einer Änderung in die Registry schreiben: Der Aufruf kommt
+        // nach jeder Änderung im Einstellungsfenster, auch bei jedem Schritt eines Reglers.
+        if (_manager is null || suppress == _toastsSuppressed)
+            return;
+        _toastsSuppressed = suppress;
+        ToastSenders.Apply(suppress);
+    }
+
+    /// <summary>Zuletzt angewandter Stand von <see cref="ApplyConnectNotify"/>; null = noch keiner.</summary>
+    private bool? _toastsSuppressed;
+
+    /// <summary>Im Tray-Menü geändert: speichern und das offene Einstellungsfenster auffrischen.</summary>
+    private void SaveFromMenu()
+    {
+        SaveSettings();
+        RefreshSettingsForm();
+    }
+
+    private void RefreshSettingsForm()
+    {
+        if (_settingsForm is { IsDisposed: false } form)
+            form.ReloadValues();
+    }
 
     private void UpdateTooltip()
     {
@@ -800,9 +828,9 @@ internal sealed class TrayApp : ApplicationContext
 
         var layout = new ToolStripMenuItem("Tastenbelegung");
         layout.DropDownItems.Add(Radio("Xbox-Belegung (untere Taste = A)", _settings.Layout == FaceButtonLayout.Xbox,
-            () => { _settings.Layout = FaceButtonLayout.Xbox; SaveSettings(); }));
+            () => { _settings.Layout = FaceButtonLayout.Xbox; SaveFromMenu(); }));
         layout.DropDownItems.Add(Radio("Switch-2-Pro-Belegung (A bleibt A)", _settings.Layout == FaceButtonLayout.Switch2,
-            () => { _settings.Layout = FaceButtonLayout.Switch2; SaveSettings(); }));
+            () => { _settings.Layout = FaceButtonLayout.Switch2; SaveFromMenu(); }));
         menu.Items.Add(layout);
 
         if (_settings.NamedProfiles.Count > 0)
@@ -821,9 +849,9 @@ internal sealed class TrayApp : ApplicationContext
             menu.Items.Add(profiles);
         }
 
-        menu.Items.Add(new ToolStripMenuItem("Vibration", null, (_, _) => { _settings.RumbleEnabled = !_settings.RumbleEnabled; SaveSettings(); })
+        menu.Items.Add(new ToolStripMenuItem("Vibration", null, (_, _) => { _settings.RumbleEnabled = !_settings.RumbleEnabled; SaveFromMenu(); })
             { Checked = _settings.RumbleEnabled });
-        menu.Items.Add(new ToolStripMenuItem("Mit Windows starten", null, (_, _) => Autostart.Set(!Autostart.IsEnabled))
+        menu.Items.Add(new ToolStripMenuItem("Mit Windows starten", null, (_, _) => { Autostart.Set(!Autostart.IsEnabled); RefreshSettingsForm(); })
         {
             Checked = Autostart.IsEnabled || Autostart.IsEnabledForAllUsers,
             Enabled = !Autostart.IsEnabledForAllUsers, // vom Installer für alle Benutzer eingetragen
@@ -905,7 +933,7 @@ internal sealed class TrayApp : ApplicationContext
         if (_settings.OutputMode == mode)
             return;
         _settings.OutputMode = mode;
-        SaveSettings();
+        SaveFromMenu();
         _manager?.ApplyOutputMode();
     }
 
@@ -1019,6 +1047,10 @@ internal sealed class TrayApp : ApplicationContext
             // Der Manager wartet laufende Verbindungsversuche ab; erst danach den ViGEm-Client freigeben.
             Task.Run(async () => await _manager.DisposeAsync()).Wait(TimeSpan.FromSeconds(8));
         }
+        // Beendet meldet SKZ Connect nichts mehr: Gerätemeldungen von Windows wieder einschalten (nur unsere Abschaltung;
+        // der nächste Start schaltet sie nach Einstellung erneut ab).
+        if (_toastsSuppressed == true)
+            ToastSenders.Apply(false);
         _dsu?.Dispose();
         _factory?.Dispose();
         _icon.Dispose();

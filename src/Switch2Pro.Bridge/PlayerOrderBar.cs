@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using Switch2Pro.Protocol;
@@ -45,13 +46,30 @@ internal sealed class PlayerOrderBar : Control, ISelfTranslating, IExtraTexts
     {
         var list = players.OrderBy(p => p.Index).Select(p => (p, Tr.T(p.DisplayName(settings)))).ToList();
         string signature = string.Join("|", list.Select(x => $"{x.Item1.Index}:{x.Item2}"));
-        if (signature == _signature)
+        // Auch die Spieler selbst vergleichen: Zwei gleichnamige Controller ergeben nach dem Tausch dieselbe Signatur.
+        if (signature == _signature && list.Select(x => x.p).SequenceEqual(_players.Select(x => x.Player)))
             return;
         _signature = signature;
         _players = list;
         UpdateHeight();
         Invalidate();
     }
+
+    /// <summary>Einzelansicht eines Controllers: Leiste ausblenden, solange nur eine Karte gezeigt wird.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool Filtered
+    {
+        get => _filtered;
+        set
+        {
+            if (_filtered == value)
+                return;
+            _filtered = value;
+            UpdateHeight();
+        }
+    }
+
+    private bool _filtered;
 
     protected override void OnResize(EventArgs e)
     {
@@ -86,7 +104,7 @@ internal sealed class PlayerOrderBar : Control, ISelfTranslating, IExtraTexts
 
     private void UpdateHeight()
     {
-        if (_players.Count < 2)
+        if (_players.Count < 2 || _filtered)
         {
             Visible = false;
             return;
