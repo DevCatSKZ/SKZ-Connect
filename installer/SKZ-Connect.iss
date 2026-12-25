@@ -203,7 +203,7 @@ Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""{#HidHideTask}"" /F";
 Filename: "{code:HidHideCli}"; Parameters: "--app-unreg ""{app}\{#AppExe}"""; Flags: runhidden skipifdoesntexist; RunOnceId: "HidHideUnreg"
 ; Den Autostart der Benutzer entfernt nicht ein „reg delete HKCU …“ (das träfe im Admin-Kontext ggf. das falsche
 ; Konto), sondern RemoveAutostartEntries beim Deinstallieren (CurUninstallStepChanged). Installationen bis 1.0.21
-; haben den alten Eintrag (RunOnceId „RemoveAutostart“) noch im Deinstallationsprotokoll – er läuft dann zusätzlich, ist
+; haben noch einen eigenen Eintrag (RunOnceId „RemoveAutostart“) im Deinstallationsprotokoll – er läuft dann zusätzlich, ist
 ; aber harmlos.
 
 [Code]

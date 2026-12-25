@@ -4,7 +4,7 @@ namespace Switch2Pro.Protocol.Tests;
 
 /// <summary>
 /// Bluetooth-Save der Switch (8000000000000050.bin) mit synthetischen Daten – keine echten Adressen oder Schlüssel.
-/// Hält das jetzige Verhalten fest (Arbeitsstand „Switch-Identität“, siehe docs/SWITCH-IDENTITAET.md).
+/// Format: docs/SWITCH-IDENTITAET.md.
 /// </summary>
 public class SwitchBtSaveTests
 {
@@ -77,7 +77,7 @@ public class SwitchBtSaveTests
     [Fact]
     public void Current_waehlt_je_Adresse_den_ersten_Eintrag()
     {
-        // Aufbau wie im echten Save vom 04.10.2026: aktuelle Kopplung vorne, ältere derselben Adresse dahinter, die
+        // Aufbau wie in einem echten Save: aktuelle Kopplung vorne, ältere derselben Adresse dahinter, die
         // Journal-Kopie gleich.
         var save = new byte[SaveSize];
         foreach (int table in new[] { Table, Copy })

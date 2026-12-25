@@ -126,8 +126,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   Nintendo-/Sony-Controller und Kabel-Pads und gibt nur sich selbst frei, schreibt keine Dateien). Fehlt die Aufgabe
   (portable Variante, Registrierung im Setup gescheitert – die Aufgabenplanung meldet das als `FileNotFoundException`
   0x80070002), ist sie nicht lesbar oder gehört sie zu einer anderen EXE (Entwicklerversion): **eine** UAC-Abfrage.
-  Jeder andere Fehler der Aufgabenplanung führt ebenfalls zur UAC-Abfrage statt still abzubrechen (bis 1.0.21 blieb das
-  Verstecken dann ohne Meldung aus, Issue #1). Erfolg → `HiddenDevices`, Meldung
+  Jeder andere Fehler der Aufgabenplanung führt ebenfalls zur UAC-Abfrage statt still abzubrechen. Erfolg → `HiddenDevices`, Meldung
   (läuft Steam: „Steam einmal neu starten“ – Steam hält sein schon geöffnetes Handle). Abgebrochen oder fehlgeschlagen →
   protokolliert, Meldung, in dieser Sitzung nicht erneut fragen; die Meldung sagt „Abfrage abgebrochen“ nur, wenn die
   UAC-Abfrage abgelehnt wurde (Win32-Fehler 1223, `HidHide.Outcome.Declined`), sonst „Fehler, Details im Protokoll“
@@ -207,8 +206,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   die ganze Vorfahrenkette bis zur Wurzel: virtuell, wenn ein Knoten zum ViGEmBus gehört (Dienst oder Hardware-ID) oder
   über der USB-Kette zuerst ein Software-Knoten (`ROOT\`, `SWD\`) bzw. die Wurzel kommt; echt nur, wenn vorher ein
   USB-Host/Hub (`USB\ROOT_HUB…`, `PCI\…`) oder der Bluetooth-Stack (`BTH…`) erreicht wird. Ein `ROOT\`-Vorfahre allein
-  sagt nichts (echte Geräte haben oben `ROOT\ACPI_HAL\0000`). Bis 1.0.21 genügte ein `USB\`-Vorfahre – mit Ausgabeart
-  DualShock 4 entstanden so bis zu 8 Geister-Spieler (Issue #1). Zusätzlich schreibt `PlayStationHidLink` in ein als
+  sagt nichts (echte Geräte haben oben `ROOT\ACPI_HAL\0000`). Ein `USB\`-Vorfahre allein ebenso wenig. Zusätzlich schreibt `PlayStationHidLink` in ein als
   virtuell erkanntes Gerät keine Vibration und Lichtleiste.
 - **Berichte:** DualShock 4 USB (0x01) und Bluetooth (0x11, CRC32), DualSense USB voll (0x01), einfach (0x01 BT)
   und Bluetooth erweitert (0x31, CRC32) – jeweils Tasten, D-Pad, analoge Trigger, Sticks, Touchpad-Klick, PS-Taste,
@@ -350,7 +348,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 - **Switch 1/NSO** (`Switch1HidLink.RumbleLoopAsync`, Bericht 0x10 alle 30 ms, wie SDL): Für die Fehlersuche steht je
   Verbindung einmal im Protokoll, wann der erste Vibrationswunsch ankommt (Werte, Stärke) und wann der erste Bericht
   0x10 gesendet wurde; wünscht ein Spiel Vibration, obwohl sie in den Einstellungen aus ist, ebenfalls einmal je
-  Spieler. Einzelne Schreibfehler (kurzer Funkaussetzer) beenden die Vibration nicht mehr – erst 50 in Folge (~1,5 s).
+  Spieler. Einzelne Schreibfehler (kurzer Funkaussetzer) beenden die Vibration nicht – erst 50 in Folge (~1,5 s).
 - **Stick-Kalibrierung** (geführt, je Controller und Stick): 1. Stick loslassen, bis 1,5 s ruhig (Streuung ≤ 60
   Rohschritte); 2. am Rand kreisen, bis 24 Richtungen (≥ 700 Rohschritte von der Mitte) erfasst sind. Ergebnis:
   Mitte und Ausschlag je Richtung × 0,95 (Rand sicher erreichbar), mindestens 400 je Richtung. Anzeige der
@@ -442,8 +440,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 
 - **Anzeige** auf der Karte (mit Spannung bei Switch 2, „⚡ lädt“), im Infobereich-Symbol (niedrigster Stand aller
   Controller, 5-%-Stufen) und im Tooltip/Menü.
-- **Warnung** einmal bei 15 % und einmal bei 5 %; wieder scharf ab 25 % oder beim Laden (nur `Player.CheckBattery`;
-  die doppelte zweite Warnung aus `ControllerManager` ist entfernt).
+- **Warnung** einmal bei 15 % und einmal bei 5 %; wieder scharf ab 25 % oder beim Laden (`Player.CheckBattery`).
 - **Switch 2** meldet nur die Spannung (`BatteryEstimator`):
   - Kennlinie Pro/GameCube 3,30 V = 0 % … 4,15 V = 100 % (Stützpunkte 3600/10, 3700/25, 3800/45, 3900/65, 4000/82);
     Joy-Con 2 3,05 V … 3,36 V (geschätzt). Kaufmännisch gerundet.
@@ -515,12 +512,8 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 - Fenster `PairingDataForm` im Windows-11-Stil (Gruppen „Übernehmen“, „Inhalt“, „Weitergeben und sichern“, Fußleiste
   mit Akzent-Knopf „Übernehmen“); Inhalt wird selbst gezeichnet (`Report`: Zeilen mit „:“ am Ende = Zwischenüberschrift,
   „  •  “ = Aufzählung). Passwort-Dialog (`PasswordDialog`) ebenso, Eingabefelder als `TextField`.
-- **Entfernt: Export für ESP32 / nRF52840 und Funkadapter.** Der Weg über eine eigene Funkplatine ist verworfen
-  (10.10.2026). Der Export war seit 1.0.19 ausgeblendet; in 1.0.22 sind auch der Code (`Esp32Export`,
-  `AdapterProtocol`, `AdapterConnection`/`AdapterLink`, `WindowsBtDevices`), das Paket System.IO.Ports und die
-  Einstellungen `UseAdapter`/`AdapterPort` entfernt – alte settings.json mit diesen Feldern laden weiter (unbekannte
-  Felder werden überlesen). Die gemerkte Art je Controller (`Settings.ControllerKinds`, `RememberKind`) bleibt: Sie
-  dient der Kodi-Anzeige getrennter Controller (Abschnitt 14).
+- **Gemerkte Art je Controller** (`Settings.ControllerKinds`, `RememberKind`): dient der Kodi-Anzeige getrennter
+  Controller (Abschnitt 14).
 
 ## 14. Programm
 
@@ -548,10 +541,10 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 - **Animationen** (`Anim`): weiche Übergänge für Hover, Schalter (Knopf gleitet), Segmente (Marke gleitet),
   Akkubalken, Aufleuchten/Glühen der Karten. Ein gemeinsamer Takt läuft nur, solange sich etwas bewegt. Aus, wenn
   Windows-Animationseffekte abgeschaltet sind und bei den Prüfhilfen `--render…` (Endzustände).
-- **Logo/Icon**: Vektor in der DevCat-Bildsprache (`Branding.DrawLogo`), wie SKZ Monitor und SKZ Remote: Gamepad mit
+- **Logo/Icon**: Vektor (`Branding.DrawLogo`): Gamepad mit
   offenen Katzenohren und kleinen leuchtenden Cyan-Mandelaugen (Schlitzpupille), dünne Kontur im Iris-Verlauf
   (Teal→Blau→Violett) nur um die Gesamtform, dunkles Gesicht, Amber-Nase, Tasten als Raute, Wi-Fi-Signal zwischen den
-  Ohren als Connect-Signatur. Grund überall derselbe Navy-Verlauf wie bei den SKZ-Icons (`TileTop`/`TileBottom`);
+  Ohren als Connect-Signatur. Grund überall derselbe Navy-Verlauf (`TileTop`/`TileBottom`);
   Motiv mit Abstand zum Rand (~65 % Breite). Vereinfacht sich bei kleinen Größen (ab 24 px Steuerkreuz/Tasten, ab
   32 px Augen-Leuchten, ab 40 px Signal).
   Fenstersymbol aus der eingebetteten ICO-Datei mit allen Größen (nicht `ExtractAssociatedIcon` – nur 32 px).
@@ -568,7 +561,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   zusammengesetzte Meldungen Satz für Satz. Fehlt ein Text, gilt Englisch, dann Deutsch. Die Kurzanleitung
   (`WelcomeForm`, beim ersten Start und im Infobereich) wird absatzweise übersetzt, das Fenster wächst mit dem Text.
   Vollständigkeit sichern die Unit-Tests `TranslationTests` (`tests/Switch2Pro.Bridge.Tests`): alle Tabellen mit
-  denselben Schlüsseln, keine doppelten, gleiche Muster, Zahlen/Namen bleiben erhalten, Stichproben bisheriger Lücken.
+  denselben Schlüsseln, keine doppelten, gleiche Muster, Zahlen/Namen bleiben erhalten, Stichproben.
 - **Installer → App** (`installer/SKZ-Connect.iss`, `InstallerChoices`): Das Setup läuft mit Adminrechten und schreibt
   deshalb keine Benutzereinstellungen (kein HKCU). Es startet SKZ Connect nach der Installation als angemeldeter Benutzer
   mit `--setup-theme=dark|light|system` und `--setup-lang=xx` – die Sprache nur, wenn sie im Setup bewusst gewählt

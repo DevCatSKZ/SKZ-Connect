@@ -9,8 +9,8 @@ internal sealed partial class InputView
     private bool _artworkVisible;
     private static readonly Dictionary<string, Image> ArtworkCache = [];
 
-    // Die Vorlagen wurden bei 580 × 410 gerendert. Die Zeichenfläche ist 580 × 430;
-    // diese inverse Abbildung erhält die ursprünglichen Tastenkoordinaten exakt.
+    // Die Bilder haben das Seitenverhältnis 580 × 410. Die Zeichenfläche ist 580 × 430;
+    // diese inverse Abbildung erhält die Tastenkoordinaten exakt.
     private static readonly RectangleF ArtworkCanvas = new((W - W * H / 410f) / 2, 0, W * H / 410f, H);
 
     internal static string ArtworkName(ControllerKind kind, WiiExtension extension = WiiExtension.None) =>

@@ -59,7 +59,7 @@ internal static class HiddenDesktop
 
     /// <summary>
     /// Diesen Aufruf auf dem unsichtbaren Desktop wiederholen und dessen Exitcode liefern; null, wenn das nicht ging
-    /// (dann läuft die Prüfhilfe wie bisher im eigenen Prozess, mit gesperrtem Fokuswechsel).
+    /// (dann läuft die Prüfhilfe im eigenen Prozess, mit gesperrtem Fokuswechsel).
     /// </summary>
     public static int? RunIsolated()
     {

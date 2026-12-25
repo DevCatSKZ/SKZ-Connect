@@ -2,8 +2,8 @@ namespace Switch2Pro.BtIdentityProbe;
 
 /// <summary>
 /// Bekannte Herstellerbefehle zum Setzen der Bluetooth-Adresse. Quellen: Linux-Treiber (drivers/bluetooth/btbcm.c,
-/// BlueZ tools/bccmd.c und csr.c). Unter Windows sind sie über IOCTL_BTH_HCI_VENDOR_COMMAND noch nicht erprobt –
-/// genau das prüft dieses Werkzeug.
+/// BlueZ tools/bccmd.c und csr.c). Unter Windows sind sie über IOCTL_BTH_HCI_VENDOR_COMMAND nicht garantiert –
+/// ob sie wirken, zeigt dieses Werkzeug.
 /// </summary>
 internal static class ChipCommands
 {

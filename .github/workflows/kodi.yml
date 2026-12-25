@@ -4,7 +4,7 @@
 # - Tag „v1.2.3“: Die service.skzconnect-ZIPs zusätzlich ans GitHub-Release.
 # Das DevCatSKZ Repository (github.com/DevCatSKZ/kodi-repo) pflegt die CI bewusst nicht – Deploy-Keys sind in der
 # Organisation abgeschaltet. Beim Release von Hand (siehe docs/LINUX-KODI.md):
-#   powershell -File linux/build-kodi-addon.ps1 -Repo -RepoDir <kodi-repo>, dort committen (devcatskz) und pushen.
+#   powershell -File linux/build-kodi-addon.ps1 -Repo -RepoDir <kodi-repo>, dort committen und pushen.
 # Eine Version, die im kodi-repo schon liegt, überschreibt das Skript nie (dann vorher in der addon.xml hochzählen).
 name: SKZ Connect – Kodi-Plugin
 on:

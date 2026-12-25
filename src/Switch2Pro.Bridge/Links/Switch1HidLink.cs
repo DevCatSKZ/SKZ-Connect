@@ -31,7 +31,7 @@ internal sealed class Switch1HidLink : IControllerLink
     private long _lastInputTicks = Environment.TickCount64;
     private volatile int _rumbleLarge, _rumbleSmall;
     private float _rumbleStrength = 1f;
-    /// <summary>Fehlersuche (Issue #1): erster Vibrationswunsch bzw. erster gesendeter Bericht 0x10 schon protokolliert?</summary>
+    /// <summary>Fürs Protokoll: erster Vibrationswunsch bzw. erster gesendeter Bericht 0x10 schon protokolliert?</summary>
     private int _rumbleWishLogged, _rumbleSentLogged;
     private int _closed, _lostRaised;
     private Task? _reader;

@@ -41,7 +41,7 @@ public static class AppPrefs
     {
         var context = global::Android.App.Application.Context;
         var device = context.GetSharedPreferences("skzconnect_device", FileCreationMode.Private)!;
-        // Bis 0.9.6 stand die Adresse in der gesicherten Datei. Bei einem Update übernehmen; auf einer frischen
+        // Installationen bis 0.9.6 haben die Adresse in der gesicherten Datei. Bei einem Update übernehmen; auf einer frischen
         // Installation stammt sie aus der Sicherung eines anderen Geräts oder Stands – dann neu auslesen lassen.
         if (P.GetString("host_address", null) is { } old)
         {

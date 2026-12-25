@@ -577,9 +577,9 @@ internal sealed class Player : IDisposable
 
     /// <summary>
     /// Joy-Con aus dem Paar lösen – nur, wenn er quer gehalten wird und SL oder SR gedrückt wird (so hält man einen
-    /// einzelnen Joy-Con). Im Paar trennt kein Tastendruck: früher löste auch „SL + SR eine Sekunde halten“ aus, das
-    /// passierte beim Anstecken/Halten versehentlich – der Joy-Con lief dann einzeln mit gedrehter Belegung.
-    /// Bewusst trennen geht weiterhin über das Fenster.
+    /// einzelnen Joy-Con). Im Paar trennt kein Tastendruck: SL + SR werden beim Anstecken und Halten leicht
+    /// versehentlich gedrückt, und der Joy-Con liefe dann einzeln mit gedrehter Belegung. Bewusst trennen geht über das
+    /// Fenster.
     /// </summary>
     private void CheckSplitGesture(IControllerLink source, ControllerState state)
     {

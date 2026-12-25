@@ -6,10 +6,9 @@ using SkzConnect.Android.Core;
 namespace SkzConnect.Android.Tests;
 
 /// <summary>
-/// Netzteil der Update-Prüfung mit einem nachgebauten HttpMessageHandler. Vorher meldete die App ohne Netz, bei 403
-/// (Rate-Limit) und bei 5xx „SKZ Connect ist auf dem neuesten Stand“; eine System.Net.WebException (so verpackt
-/// AndroidMessageHandler Java-IOExceptions nach dem Verbinden) ließ die Prüfung still abbrechen und beim Download den nicht
-/// schließbaren Fortschrittsdialog stehen. Jetzt: jeder Fehler ist ein Ergebnis, nie eine Ausnahme.
+/// Netzteil der Update-Prüfung mit einem nachgebauten HttpMessageHandler: Kein Netz, 403 (Rate-Limit), 5xx und
+/// System.Net.WebException (so verpackt AndroidMessageHandler Java-IOExceptions nach dem Verbinden) sind ein Ergebnis,
+/// nie eine Ausnahme und nie „auf dem neuesten Stand“.
 /// </summary>
 public sealed class UpdateCheckNetworkTests : IDisposable
 {
@@ -213,7 +212,7 @@ public sealed class UpdateCheckNetworkTests : IDisposable
         Assert.False(File.Exists(Target));
     }
 
-    /// <summary>Verbindung steht, aber es kommen keine Daten mehr (vorher hing der nicht schließbare Fortschrittsdialog).</summary>
+    /// <summary>Verbindung steht, aber es kommen keine Daten mehr – der Download bricht mit einem Fehler ab.</summary>
     [Fact]
     public async Task Download_KeineDatenMehr_IstFehlschlag()
     {

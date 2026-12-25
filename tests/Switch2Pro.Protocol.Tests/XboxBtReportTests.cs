@@ -124,9 +124,9 @@ public class XboxBtReportTests
     [InlineData(256)]
     [InlineData(999)]
     [InlineData(1000)]
-    [InlineData(1234)]                // früher als „234“ geschrieben
+    [InlineData(1234)]
     [InlineData(int.MaxValue)]
-    [InlineData(-1)]                  // früher ein falsches Zeichen
+    [InlineData(-1)]
     [InlineData(int.MinValue)]
     public void WriteReportLine_schreibt_jede_ID_wie_Report(int id)
     {

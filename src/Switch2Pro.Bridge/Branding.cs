@@ -6,7 +6,7 @@ using System.Drawing.Text;
 namespace Switch2Pro.Bridge;
 
 /// <summary>
-/// Logo von SKZ Connect in der DevCat-Bildsprache (wie SKZ Monitor und SKZ Remote): Gamepad mit Katzenohren und
+/// Logo von SKZ Connect: Gamepad mit Katzenohren und
 /// leuchtenden Cyan-Augen auf dunkler Navy-Kachel, Iris-Verlauf (Teal-Blau-Violett) am Rahmen, amber Nase und
 /// Wi-Fi-Bögen als Connect-Signatur. Wird als Vektor gezeichnet (Fenster, Infobereich) und per
 /// <c>--render-brand</c> als Programm-Icon und Installer-Grafiken gespeichert (ohne Fenster).
@@ -38,8 +38,8 @@ internal static class Branding
         return (Icon)temp.Clone();
     }
 
-    // Farben des App-Icons: Navy-Kachel wie bei SKZ Monitor/Remote, Iris-Verlauf und DevCat-Akzente.
-    // Navy-Verlauf identisch zu den SKZ-Icons (oben dunkler, unten minimal heller).
+    // Farben des App-Icons: Navy-Kachel, Iris-Verlauf und Akzente.
+    // Navy-Verlauf (oben dunkler, unten minimal heller).
     private static readonly Color TileTop = Color.FromArgb(0x06, 0x0D, 0x14);
     private static readonly Color TileBottom = Color.FromArgb(0x0A, 0x12, 0x1B);
     private static readonly Color IrisTeal = Color.FromArgb(45, 225, 194);
@@ -97,7 +97,7 @@ internal static class Branding
     }
 
     /// <summary>
-    /// App-Icon: Gamepad-Katze im DevCat-Stil wie SKZ Monitor (Monitor-Katze) und SKZ Remote (Handy-Katze): dünne
+    /// App-Icon: Gamepad mit Katzenohren, dünne
     /// Iris-Kontur, offene Ohren, dunkles Gesicht mit kleinen leuchtenden Augen. Vektor – in jeder Größe scharf; kleine
     /// Größen lassen Details weg (ab 24 px Steuerkreuz und Tasten, ab 32 px Augen-Leuchten, ab 40 px Wi-Fi-Signal).
     /// <paramref name="tile"/> false = nur das Glyph, etwas größer, damit es im Infobereich die Fläche füllt.
@@ -232,10 +232,10 @@ internal static class Branding
     public static void RenderAll(string folder)
     {
         Directory.CreateDirectory(folder);
-        // ICO: nur das Glyph mit transparentem Grund – wie bei SKZ, im Tray soll kein Kasten kleben.
+        // ICO: nur das Glyph mit transparentem Grund – im Infobereich ohne Kachel.
         WriteIco(Path.Combine(folder, "SKZ-Connect.ico"), [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]);
-        // PNG-Master (Kodi, Website, Android-Altform): volle Navy-Fläche wie bei SKZ Monitor/Remote, das Glyph mit
-        // demselben Abstand zum Rand (~65 % Breite).
+        // PNG-Master (Kodi, Website, Android-Altform): volle Navy-Fläche, das Glyph mit
+        // Abstand zum Rand (~65 % Breite).
         using (var png = new Bitmap(512, 512, PixelFormat.Format32bppArgb))
         {
             using (var g = Graphics.FromImage(png))

@@ -100,7 +100,7 @@ Die Touch-Steuerung ist auf dem Gerät erst teilweise geprüft.
 
 ## Neu seit 0.9.1
 
-Diese Funktionen sind in der aktuellen Version enthalten und per Unit-Test geprüft, liefen aber noch auf keinem Gerät.
+Diese Funktionen sind noch nicht auf einem Gerät geprüft.
 
 - **Profile je Spiel:** *Einstellungen › Profile je Spiel verwalten*. Einmal „Zugriff auf Nutzungsdaten“ erlauben
   (SKZ Connect erkennt daran nur, welche App im Vordergrund ist). *Neues Profil* › Spiel wählen; das Profil startet als

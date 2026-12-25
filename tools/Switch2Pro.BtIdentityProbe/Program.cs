@@ -206,7 +206,7 @@ int BcmSet(string address)
     using var radio = OpenForCommands();
     var info = radio.GetInfo();
     // Nur an echte Broadcom-Chips: ein fremder Chip antwortet evtl. nicht, und der Windows-Stack hält den Adapter
-    // nach einer Zeitüberschreitung für hängend (Vorfall 04.10.2026, siehe docs/SWITCH-IDENTITAET.md).
+    // nach einer Zeitüberschreitung für hängend.
     if (info.Manufacturer != ChipCommands.Broadcom)
     {
         Console.WriteLine($"Abgebrochen: Adapter ist kein Broadcom-Chip (Hersteller 0x{info.Manufacturer:X4}).");

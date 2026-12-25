@@ -13,7 +13,7 @@ public class ForegroundAndStatusTests
     [Fact]
     public void Vordergrund_IgnoriertEigeneAppUndStartbildschirm()
     {
-        // Spiel → SKZ Connect → Startbildschirm: das Spiel bleibt die erkannte App (vorher sprang das Profil um).
+        // Spiel → SKZ Connect → Startbildschirm: das Spiel bleibt die erkannte App.
         (long, string)[] events = [(1000, "com.mojang.minecraftpe"), (2000, Own), (3000, "com.google.android.apps.nexuslauncher")];
         Assert.Equal("com.mojang.minecraftpe", GameProfileWatcher.Pick(events, Own, Launchers));
     }
@@ -32,7 +32,7 @@ public class ForegroundAndStatusTests
         Assert.Null(GameProfileWatcher.Pick([], Own, Launchers));
     }
 
-    /// <summary>Startet der Dienst erst nach dem Spiel, muss die erste Abfrage weit zurückreichen (vorher immer 15 s).</summary>
+    /// <summary>Startet der Dienst erst nach dem Spiel, muss die erste Abfrage weit zurückreichen.</summary>
     [Theory]
     [InlineData(0, 21_600_000)] // erste Abfrage
     [InlineData(99_995_000, 15_000)] // normaler Takt

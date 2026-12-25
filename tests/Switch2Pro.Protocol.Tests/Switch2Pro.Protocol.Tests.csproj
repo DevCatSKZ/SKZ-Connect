@@ -13,6 +13,6 @@
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
-    <EmbeddedResource Include="Fixtures\monitor-themes.json" LogicalName="MonitorThemes.json" />
+    <EmbeddedResource Include="Fixtures\themes.json" LogicalName="Themes.json" />
   </ItemGroup>
 </Project>

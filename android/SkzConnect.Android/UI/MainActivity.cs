@@ -68,7 +68,7 @@ public sealed class MainActivity : AppCompatActivity
         _nav.Menu.Add(0, TabSettings, 1, L.T("Einstellungen"))!.SetIcon(Resource.Drawable.ic_nav_settings);
         _nav.Menu.Add(0, TabHelp, 2, L.T("Hilfe"))!.SetIcon(Resource.Drawable.ic_nav_help);
         // Antippen eines Reiters: nur die Seite wechseln – NICHT SelectedItemId setzen. Das löst die Auswahl erneut aus
-        // (die Leiste hat sich in diesem Moment noch nicht umgestellt) und führte zu einer Endlosschleife: App hing.
+        // (die Leiste hat sich in diesem Moment noch nicht umgestellt) und führt in eine Endlosschleife.
         _nav.ItemSelected += (_, e) => { ShowPage(e.Item.ItemId); e.Handled = true; };
         root.AddView(_nav, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
         SetContentView(root);

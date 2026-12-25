@@ -188,7 +188,7 @@ if ($Repo) {
         $new[$i.Id] = -not (Test-Path $i.Target)
     }
     # Das Bundle enthält service.skzconnect und das Plugin. Sind die neu, das Bundle aber nicht, bliebe im Repository ein
-    # Bundle mit veralteten ZIPs liegen (so hing es bis 1.0.1 bei service.skzconnect 0.4.2).
+    # Bundle mit veralteten ZIPs liegen.
     if (($new['service.skzconnect'] -or $new['plugin.skzconnect.status']) -and -not $new['script.skzconnect.bundle']) {
         throw ("script.skzconnect.bundle $bundleVersion liegt schon im Repository, enthält aber nicht service.skzconnect $version " +
                "bzw. plugin.skzconnect.status $pluginVersion – Version in linux/kodi/script.skzconnect.bundle/addon.xml erhöhen.")

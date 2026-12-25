@@ -23,7 +23,7 @@ public sealed partial class KodiStatusWriter : IDisposable
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(3);
 
     private const string FileName = "status.json";
-    /// <summary>Zwischendatei früherer Entwicklungsstände (Schreiben über Umbenennen) – wird entfernt.</summary>
+    /// <summary>Zwischendatei älterer Versionen – wird entfernt.</summary>
     private const string OldTempName = "status.json.app.tmp";
 
     private readonly Context _context;
@@ -126,7 +126,7 @@ public sealed partial class KodiStatusWriter : IDisposable
         };
     }
 
-    /// <summary>App-Version einmal beim Start lesen (vorher bei jedem Takt ein Binder-Aufruf).</summary>
+    /// <summary>App-Version einmal beim Start lesen, das spart einen Binder-Aufruf je Takt.</summary>
     private static string? AppVersion(Context context)
     {
         try

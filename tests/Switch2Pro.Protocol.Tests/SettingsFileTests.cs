@@ -97,7 +97,7 @@ public class SettingsFileTests
             Assert.Empty(Unreadable(dir, "settings.json")); // Laden allein legt nichts an
             loaded.InactivityMinutes = 20;
             loaded.Save(path);   // z. B. HidHide-Version beim Start
-            loaded.Save(path);   // z. B. beim ersten Controller – früher war die Originaldatei spätestens jetzt weg
+            loaded.Save(path);   // z. B. beim ersten Controller – die Originaldatei bleibt erhalten
 
             string copy = Assert.Single(Unreadable(dir, "settings.json"));
             Assert.Equal(broken, File.ReadAllText(copy));
@@ -496,7 +496,7 @@ public class SettingsHandEditTests
             """);
 
         Assert.True(s.IsHidden("HID\\VID_057E&PID_2009\\1"));
-        Assert.False(s.IsHidden("HID\\VID_057E&PID_2006\\2")); // früher NullReferenceException beim Verbinden
+        Assert.False(s.IsHidden("HID\\VID_057E&PID_2006\\2")); // auch ohne Liste keine Ausnahme
         Assert.DoesNotContain(s.HiddenDevices, d => d is null);
         Assert.True(s.IsKeptVisible(@"hid\vid_057e&pid_2009\2"));
         s.SetKeptVisible([@"HID\VID_057E&PID_2009\2"], visible: false);

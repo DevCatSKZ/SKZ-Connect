@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Erzeugt die Android-App-Icons aus den Dateien von --render-brand (installer/art), damit alle Versionen gleich aussehen.
-Adaptives Icon wie bei SKZ Monitor und SKZ Remote: der Hintergrund ist nur der Navy-Verlauf, das Glyph liegt als
+Adaptives Icon: der Hintergrund ist nur der Navy-Verlauf, das Glyph liegt als
 eigener Vordergrund in der sicheren Zone. Die Altform (appicon.png) ist das PNG-Master-Icon.
 Aufruf: python android/make_icons.py
 """
@@ -13,9 +13,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ART = ROOT / 'installer' / 'art'
 RES = ROOT / 'android' / 'SkzConnect.Android' / 'Resources'
 DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
-# Navy-Verlauf identisch zu Branding.TileTop/TileBottom und den SKZ-Icons.
+# Navy-Verlauf identisch zu Branding.TileTop/TileBottom.
 TOP, BOTTOM = (6, 13, 20), (10, 18, 27)
-GLYPH_WIDTH = 0.46  # Anteil der 108-dp-Fläche – wie das Monitor-Glyph (~43 %), auch unter der Kreismaske ganz sichtbar
+GLYPH_WIDTH = 0.46  # Anteil der 108-dp-Fläche – auch unter der Kreismaske ganz sichtbar
 
 
 def navy(size):

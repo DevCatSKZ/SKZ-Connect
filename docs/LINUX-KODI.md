@@ -1,6 +1,6 @@
 # SKZ Connect für Linux / LibreELEC (Kodi-Add-ons)
 
-Stand: 25.12.2026 – `service.skzconnect` 0.4.12 (Programm `skzconnect` 0.4.12), `plugin.skzconnect.status` 1.1.6,
+Stand: `service.skzconnect` 0.4.12 (Programm `skzconnect` 0.4.12), `plugin.skzconnect.status` 1.1.6,
 `script.skzconnect.bundle` 1.0.10, `repository.devcatskz` 1.0.10.
 
 **Auf echter Hardware geprüft:** Raspberry Pi 4 mit LibreELEC 12.2.1 (Kodi 21.3, eingebautes Bluetooth).
@@ -10,7 +10,7 @@ Stand: 25.12.2026 – `service.skzconnect` 0.4.12 (Programm `skzconnect` 0.4.12)
 
 **Nicht auf echter Hardware geprüft:** alle übrigen Geräte (Pi 2/3 mit `linux-arm`, Pi 5, 64-Bit-Boxen, PCs),
 Batocera, Desktop-Linux, die Kopplung von Xbox-, PlayStation-, Switch-1- und Wii-Controllern, Vibration im Spiel,
-Kodi unter Android (Begleitmodus) und die Änderungen seit 0.4.4 (siehe [Offen](#offen)).
+Kodi unter Android (Begleitmodus) und die Änderungen ab 0.4.4.
 
 ## Überblick
 
@@ -42,10 +42,10 @@ Xbox/PlayStation/Switch 1/Wii ──► BlueZ (bluetoothd, D-Bus) ◄───�
 - **BlueZ-GATT funktioniert mit Switch-2-Controllern nicht.** Nach dem Verbinden fragt BlueZ auch „Secondary
   Services“ (0x2801) ab, und darauf antworten die Controller **nie**. Die Diensteabfrage hängt, `ServicesResolved` wird
   nie true. Lösung: [AttClient.cs](../linux/SkzConnect.Linux/Ble/AttClient.cs) ist ein eigener ATT-Client über einen
-  L2CAP-Socket (Kanal 4). Er hat beim Kernel Vorrang vor bluetoothd, so wie früher gatttool.
+  L2CAP-Socket (Kanal 4). Er hat beim Kernel Vorrang vor bluetoothd.
 - **Verbindungsintervall:** BlueZ wählt 48,75 ms, also nur ca. 20 Eingaben/s. Der ATT-Client schickt deshalb nach dem
-  Verbinden `HCI LE Connection Update` (6–9 × 1,25 ms) über einen raw-HCI-Socket (root). Ergebnis: ca. 89/s. Der alte
-  debugfs-Weg ist entfernt, denn auf dem Pi-Kernel gibt es diese Dateien gar nicht.
+  Verbinden `HCI LE Connection Update` (6–9 × 1,25 ms) über einen raw-HCI-Socket (root). Ergebnis: ca. 89/s. Über debugfs
+  geht es nicht, auf dem Pi-Kernel fehlen diese Dateien.
 - **Suche nach dem Verbinden neu starten:** Für den eigenen Verbindungsaufbau pausiert der Kernel die Suche und nimmt
   sie nicht wieder auf, während BlueZ weiter `Discovering = true` meldet. Deshalb startet der Daemon die Suche nach
   jedem Verbinden/Trennen neu (`KickScan`) und zusätzlich jede Minute.
@@ -216,8 +216,8 @@ Xbox/PlayStation/Switch 1/Wii ──► BlueZ (bluetoothd, D-Bus) ◄───�
 
 ## Weitere Add-ons
 
-- **`plugin.skzconnect.status`:** frühere eigenständige Widget-Quelle; seit 1.1.0 nur noch eine Weiterleitung an
-  `plugin.py` von `service.skzconnect`, damit Skins mit dem alten Pfad `plugin://plugin.skzconnect.status/` weiter
+- **`plugin.skzconnect.status`:** Weiterleitung an
+  `plugin.py` von `service.skzconnect`, damit Skins mit dem Pfad `plugin://plugin.skzconnect.status/`
   funktionieren. Braucht `service.skzconnect` ≥ 0.3.4.
 - **`script.skzconnect.bundle`:** installiert beim ersten Kodi-Start (und auf Aufruf) fehlende, ältere und unvollständige
   Add-ons aus `resources/data/<id>-<version>.zip`, schaltet neue ein (ein von Hand abgeschaltetes bleibt bei der
@@ -289,7 +289,7 @@ Kodi aktualisiert nur Installationen aus dem Repository und nur, wenn die Versio
      byteweise dieselben ZIPs wie am GitHub-Release liegen: das CI-Artefakt „Kodi-Plugin“ in einen Ordner entpacken
      und `-Repo -NoBuild -Out <Ordner> -RepoDir <kodi-repo>` nehmen.
   3. In `<kodi-repo>` mit `git status` prüfen (nur neue Versionen, `addons.xml*`, `index.html`, `downloads/`),
-     committen als `devcatskz <300056969+DevCat-SKZ@users.noreply.github.com>` und pushen. Kodi holt die neuen Versionen dann selbst.
+     committen und pushen. Kodi holt die neuen Versionen dann selbst.
   - Liegt eine Version schon im kodi-repo, bleibt sie unverändert („schon veröffentlicht“) – für ein Update die
     Version in der `addon.xml` erhöhen.
 
@@ -322,54 +322,3 @@ Bluetooth, uinput oder libc).
 - **Wenn aus:** Gesucht wird nur nach dem Menüpunkt „Jetzt nach Controllern suchen“, dann 2 Minuten lang (Befehl `scan`).
 - **Gekoppelte klassische Gamepads** verbinden sich trotzdem selbst. **Switch-2-Controller** brauchen zum Wiederverbinden
   die Suche.
-
-## Test in der VM (ohne Admin-Rechte, ohne Fenster)
-
-- **QEMU:** Den Installer mit 7-Zip nach `vm/qemu/` entpacken; eine Installation ist nicht nötig. WHPX ist auf dem
-  Rechner nicht aktiv, deshalb läuft QEMU mit TCG (langsam, Start ca. 2–3 min).
-- **Image:** `vm/LibreELEC-Generic-legacy.x86_64-12.2.1.img`, die Kopie `le-test.img` auf 4 GB vergrößert.
-- **Boot:**
-  - Direkt mit `-kernel boot/KERNEL` (aus der FAT-Partition extrahiert) und
-    `-append "boot=UUID=0111-0850 disk=UUID=d0d23ada-… portable ssh console=ttyS0"`. So ist SSH an, ohne das Image zu
-    verändern.
-  - Netzwerk: `-nic user,hostfwd=tcp:127.0.0.1:2222-:22`. Zugang über plink/pscp mit Passwort `libreelec`.
-  - Bildschirm: `-display none` und `-monitor telnet:127.0.0.1:4444`; Bildschirmfotos mit `screendump`.
-- **Kodi-Oberfläche in der VM: nicht möglich ohne Host-OpenGL.** Mesa hat dort keinen Software-Renderer, und
-  virtio-vga ohne virgl stürzt ab. Dafür bräuchte es ein sichtbares QEMU-Fenster (`-device virtio-vga-gl -display
-  sdl,gl=on`). Im Test war Kodi deshalb per `/storage/.config/system.d/kodi.service` stillgelegt.
-
-Damals (0.1/0.2) geprüft und bestanden:
-
-1. `skzconnect --selftest`: uinput, BlueZ über D-Bus und Einstellungen OK; Adapter fehlt, weil die VM keinen hat.
-2. `--test-pad` und ein evdev-Prüfskript (wie ein Spiel):
-   - Name, Kennung, 11 Tasten, 8 Achsen, Wertebereiche, Rauschen und Totzone stimmen; der Kernel legt zusätzlich
-     `js0` an.
-   - Die Eingaben kommen an.
-   - Ein `FF_RUMBLE`-Upload liefert ID 0; Abspielen kommt als Vibration 192/64 an, Stopp als 0/0, Erase beim Schließen.
-3. Add-on mit Kodi-Nachbau (xbmc-Module) gegen das echte Programm:
-   - `settings.json` wird geschrieben, und eine Einstellungsänderung lädt der Dienst live neu.
-   - Die Kodi-Belegung wird installiert.
-   - Befehle kommen an.
-   - Nach `kill -9` startet das Programm automatisch neu.
-   - Das Menü zeigt „startet …“ bzw. „Kein Bluetooth-Adapter“; Diagnose und Hilfe funktionieren auf Deutsch und
-     Englisch.
-   - Beim Schließen von Kodi endet das Programm sauber (`state: stopped`).
-
-## Offen
-
-- **Hardwaretest der Änderungen seit 0.4.4** auf dem Pi 4 (ohne Gerät nur gebaut und mit den [Tests](#tests) geprüft):
-  `--kodi` (Ende mit Kodi, auch nach `kill -9` von Kodi), PID-Datei und Beenden eines Rests, Neustart über das Menü
-  (DSU-Port danach wieder offen), `no_le`-Erkennung über `Roles` (ältere BlueZ ohne `Roles` gelten als LE-fähig),
-  poll-Leser des virtuellen Controllers samt Vibration, Trennen während laufender Vibration (ATT-`shutdown` ohne
-  Sperre), Speicherverlauf bei langer Laufzeit (vorher/nachher).
-- **Ungetestete Geräte und Controller:** Pi 2/3 (`linux-arm`), Pi 5, 64-Bit-Boxen, PCs; Kopplung von Xbox-, PlayStation-,
-  Switch-1- und Wii-Controllern, Vibration im Spiel; Klone wie der ShanWan-Pro-Controller (Issue #1, nur klassisches
-  Bluetooth) laufen unter Linux vermutlich über `hid-nintendo` – ungeprüft.
-- **Batocera** auf echter Hardware prüfen.
-- **Desktop-Linux:** systemd-Dienst oder udev-Regel, damit `skzconnect` ohne root-Kodi läuft.
-- **Kodi unter Android:** prüfen, ob Kodi ab Android 11 `/sdcard/Documents/SKZ-Connect/status.json` lesen darf
-  (Scoped Storage), mit SKZ Connect für Android ab 0.9.3.
-- **Settings im Begleitmodus:** Die Sperre nutzt InfoBool-Bedingungen in `settings.xml`; auf Kodi für Windows/Android
-  einmal ansehen, ob Sperre und Hinweis-Knopf wie gedacht erscheinen.
-- **Kodi-Repository per Dateimanager:** Weg über GitHub Pages (`https://devcatskz.github.io/kodi-repo/`) einmal in Kodi
-  durchspielen.

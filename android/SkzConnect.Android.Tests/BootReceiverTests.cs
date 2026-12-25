@@ -3,8 +3,8 @@ using SkzConnect.Android.Core;
 namespace SkzConnect.Android.Tests;
 
 /// <summary>
-/// Autostart: Nur die beiden System-Broadcasts starten den Controller-Dienst. Vorher war der Receiver exportiert und wertete
-/// die Action nicht aus – jede App konnte den Dienst mit einem expliziten Intent (auch ohne Action) starten.
+/// Autostart: Nur die beiden System-Broadcasts starten den Controller-Dienst, nicht ein expliziter
+/// Intent einer anderen App (auch nicht ohne Action).
 /// </summary>
 public class BootReceiverTests
 {

@@ -22,14 +22,14 @@ tests/Switch2Pro.Bridge.Tests     xUnit-Tests der Windows-App (net10.0-windows):
 tests/SkzConnect.Linux.Tests        xUnit-Tests des Linux-Dienstes (net10.0, laufen auch unter Windows)
 tools/Switch2Pro.BleProbe         Diagnose: Switch-2-Controller per BLE suchen, verbinden, Berichte ausgeben
 tools/Switch2Pro.UsbProbe         Diagnose: Switch-2-Controller am USB-Kabel (bindet Usb/UsbNative.cs der App ein)
-tools/Switch2Pro.BtIdentityProbe  Diagnose zum ruhenden Vorhaben „Switch-Identität“ (Herstellerbefehle nur mit Freigabe)
+tools/Switch2Pro.BtIdentityProbe  Diagnose: Kopplungsdaten einer Switch-SD-Karte, Adapter (Herstellerbefehle nur mit --ja)
 installer/SKZ-Connect.iss           Inno Setup 6: installiert ViGEmBus und HidHide, gibt SKZ Connect in HidHide frei, legt die
                                   Aufgabe „SKZ Connect HidHide“ an (Verstecken ohne UAC), übergibt Sprache/Darstellung
 .github/workflows/build.yml       Windows: alle Projekte der Projektmappe bauen und testen, Oberfläche rendern, Setup und
                                   Portable-ZIP; Job „Android kompilieren“; Tag „v*“ → GitHub-Release
 .github/workflows/kodi.yml        Linux-Dienst und Kodi-Add-ons: Tests, ZIPs als Artefakt, bei Tags am Release
 winget/                           Manifeste für den Windows Package Manager
-docs/                             Entwicklerdoku (Übersicht: README.md), docs/archiv/ für verworfene Wege
+docs/                             Entwicklerdoku (Übersicht: README.md)
 ```
 
 `Switch2Pro.sln` enthält alle Projekte außer der Android-App selbst; `dotnet build`/`dotnet test` der Projektmappe
@@ -58,14 +58,11 @@ braucht deshalb keine Android-Workload.
 | `FlickStick.cs` | Flick-Stick nach JoyShockMapper |
 | `Profiles.cs`, `Macro.cs` | Tastenaktionen, Tastenlisten und -namen je Controller, Makros |
 | `Settings.cs` | Alle Einstellungen (JSON), Aufräumen beim Laden, Sicherung (`.bak`, unlesbare Datei als `.unlesbar-<Zeit>`), toleranter Enum-Konverter |
-| `ColorSchemes.cs` | Die fünf Farbschemata, gemeinsame Quelle für Windows und Android |
+| `ColorSchemes.cs` | Die 14 Farbschemata, gemeinsame Quelle für Windows und Android |
 | `BatteryEstimator.cs`, `StickCalibrator.cs` | Akku aus Spannung, geführte Stick-Kalibrierung |
 | `Dsu.cs`, `DsuServer.cs` | Cemuhook/DSU-Pakete und der UDP-Server (Port 26760, nur lokal oder im Heimnetz) für alle drei Apps |
 | `SwitchPairingData.cs`, `PairingTransfer.cs` | Kopplungsdaten von der Switch-SD-Karte, `.skzpair`-Datei |
-| `SwitchBtSave.cs` | Bluetooth-Speicher der Switch (`8000000000000050.bin`) – ruhendes Vorhaben „Switch-Identität“ |
-| `WindowsBtDevice.cs` | In Windows gekoppelte Geräte und Art aus dem Namen; seit dem Entfernen des ESP32-Exports nur noch von Tests genutzt |
-
-Entfernt in 1.0.22: `AdapterProtocol.cs` und `Esp32Export.cs` (verworfener Funkadapter).
+| `SwitchBtSave.cs` | Bluetooth-Speicher der Switch (`8000000000000050.bin`) für das Diagnosewerkzeug, siehe SWITCH-IDENTITAET.md |
 
 ### Windows-App `Switch2Pro.Bridge`
 
@@ -79,9 +76,6 @@ Entfernt in 1.0.22: `AdapterProtocol.cs` und `Esp32Export.cs` (verworfener Funka
 | Zusatz | `BatteryTracker`, `UpdateCheck` (auch Vorabversionen `-ci.N`), `SwitchCardWatcher`, `Diagnostics`, `InstallerChoices` (Sprache/Darstellung aus dem Setup), `ToastSenders` (Windows-Gerätemeldungen stummschalten), `Log` (mit `Paths`, portabler Betrieb), `TaskExtensions` (`Forget`), `Autostart` (in `Dialogs.cs`) |
 | Oberfläche | `Program` (Einstieg: Prüfhilfen oder App, nur eine Instanz), `TrayApp` (Infobereich, Lebenszyklus), `SettingsForm`, `ControllerOverview` (Karten), `StatusBand`, `PlayerOrderBar`, `ControllerTestView`, `ControllerWidget`, `ConnectOverlay`, `InputView*` (Grafiken), `MappingEditor`, `TuningEditor`, `PairingDataForm`, `PairForm`, `StickCalibrationForm`, `GyroSetupForm`, `IrCameraForm`, `WelcomeForm`, `SchemePicker`, Dialoge, `Theme`, `Ui`, `Anim`, `Branding`, `Tr` (Übersetzung) |
 | Prüfhilfen | `RenderCheck` (`--render`, `--render-ui`, `--dump-ui`), `HiddenDesktop` (Prüfhilfen auf unsichtbarem Desktop) |
-
-Entfernt in 1.0.22: `AdapterConnection`, `Links/AdapterLink`, `WindowsBtDevices` (Funkadapter), `DsuServer` (jetzt in
-der Bibliothek), die ungenutzten Klassen `NavButton`, `Section` und `LogoView`.
 
 ### Android und Linux
 
@@ -235,8 +229,8 @@ Gestaltungsregeln:
 - Grafiken bleiben **neutral**: keine Hersteller- oder Plattformnamen und -logos, Home-Tasten tragen `⌂`; erlaubt sind
   nur Funktionsnamen (L/R, ZL/ZR, A/B/X/Y, SELECT/START …). Beschriftungen laufen über `InputView.Caption`; Textgrößen
   sind fest in pt, Positionen skalieren mit `PhotoFrame`.
-- Prüfen ohne Hardware mit den Prüfhilfen (`--render`, `--render-ui`, `--dump-ui`, siehe FUNKTIONEN 14) – nur nach
-  Rückfrage beim Nutzer, sie öffnen Fenster.
+- Prüfen ohne Hardware mit den Prüfhilfen (`--render`, `--render-ui`, `--dump-ui`, siehe FUNKTIONEN 14) –
+  sie öffnen Fenster.
 
 ## 7. Abhängigkeiten und Risiken
 

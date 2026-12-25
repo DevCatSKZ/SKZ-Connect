@@ -261,7 +261,7 @@ EXTRA.update({
             'ko': '다른 기기의 에뮬레이터(예: PC의 Cemu)가 여기 연결된 컨트롤러의 모션 데이터를 사용할 수 있게 합니다. 신뢰할 수 있는 홈 네트워크에서만 켜세요.'},
 })
 
-# 0.4.4: Bluetooth-Hinweise je Plattform (Vertrag der status.json: on | off | missing | no_le), Begleitmodus,
+# Bluetooth-Hinweise je Plattform (Vertrag der status.json: on | off | missing | no_le), Begleitmodus,
 # Selbsttest „Bluetooth LE“.
 EXTRA.update({
     30019: {'en': 'Bluetooth adapter without LE – Switch 2 controllers cannot connect, other controllers still work',

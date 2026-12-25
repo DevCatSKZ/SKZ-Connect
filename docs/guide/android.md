@@ -100,7 +100,7 @@ Touch controls have only been partly tested on a device.
 
 ## New since 0.9.1
 
-These features are built and covered by unit tests but have not yet run on a device.
+These features have not yet been tested on a device.
 
 - **Per-game profiles:** *Settings › Manage per-game profiles*. Allow “Usage access” once (SKZ Connect only uses it to
   detect which app is in the foreground). *New profile* › choose a game; the profile starts as a copy of the default

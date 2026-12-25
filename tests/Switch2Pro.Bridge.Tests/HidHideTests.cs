@@ -1,7 +1,7 @@
 namespace Switch2Pro.Bridge.Tests;
 
 /// <summary>
-/// HidHide: eigene virtuelle Pads, die bis 1.0.21 versteckt werden konnten (Issue #1), wieder freigeben – und der Helfer
+/// HidHide: eigene virtuelle Pads, die Versionen bis 1.0.21 verstecken konnten, wieder freigeben – und der Helfer
 /// der SYSTEM-Aufgabe nimmt dafür nur, was nachweislich virtuell ist. Ohne HidHide-Aufruf und ohne Aufgabe: geprüft
 /// werden die reinen Entscheidungen.
 /// </summary>

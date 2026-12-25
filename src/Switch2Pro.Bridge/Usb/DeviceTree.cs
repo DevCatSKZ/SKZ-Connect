@@ -6,9 +6,9 @@ namespace Switch2Pro.Bridge.Usb;
 /// <summary>
 /// Echtes Gerät (hängt an einem USB-Host bzw. am Bluetooth-Stack) oder virtuelles? Virtuelle Ausgabe-Controller wie
 /// unser ViGEm-DualShock-4 dürfen nie als Eingabe dienen und nie versteckt werden: SKZ Connect sähe sonst sein eigenes
-/// Pad als neuen Controller, legte dafür wieder ein Pad an usw. (bis 8 Geister-Spieler, Issue #1).
+/// Pad als neuen Controller, legte dafür wieder ein Pad an usw. (bis alle acht Spielerplätze belegt sind).
 /// <para>
-/// Gemessen: Der ViGEm-Bus ist ein Root-Knoten (ROOT\SYSTEM\0001, Dienst „ViGEmBus“, Hardware-ID
+/// Der ViGEm-Bus ist ein Root-Knoten (ROOT\SYSTEM\0001, Dienst „ViGEmBus“, Hardware-ID
 /// „Nefarius\ViGEmBus\Gen1“). Seine Pads melden sich darunter als USB-Geräte (USB\VID_054C&amp;PID_05C4\… bzw.
 /// USB\VID_045E&amp;PID_028E\…), darunter das HID-Gerät. Ein „USB\“-Vorfahre allein beweist also nichts; ein
 /// ROOT\-Vorfahre aber auch nicht – echte Geräte haben weit oben ROOT\ACPI_HAL\0000.

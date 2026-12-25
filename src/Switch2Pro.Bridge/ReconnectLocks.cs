@@ -5,7 +5,7 @@ namespace Switch2Pro.Bridge;
 /// <summary>
 /// Von Hand getrennte Controller, die Windows weiter als angeschlossen meldet (Kabel, XInput, Bluetooth-HID): gesperrt,
 /// bis der Controller wirklich weg war. Jeder Suchlauf hebt nur die Sperren seiner eigenen Anschlussart auf – was er
-/// nicht kennt, ist für ihn immer „weg“ (früher löschte die USB-Suche so die Sperre der Xbox-Controller).
+/// nicht kennt, ist für ihn immer „weg“ (die USB-Suche sieht z. B. keine Xbox-Controller).
 /// </summary>
 internal sealed class ReconnectLocks
 {

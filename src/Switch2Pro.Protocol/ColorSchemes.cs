@@ -29,8 +29,8 @@ public static class ColorSchemes
         int controlBorder, int accent, int accent2, int pressed) =>
         new(dark, window, surface, control, border, text, muted, canvas, controlBorder, accent, accent2, pressed);
 
-    /// <summary>Kartarium-Schema (wie SKZ Monitor / SKZ Remote): aus den wenigen Basiswerten werden
-    /// Steuerfläche, Rand, gedämpfter Text und kräftigerer Rand abgeleitet – gleiche Formeln wie themes.js.</summary>
+    /// <summary>Kartarium-Schema: aus den wenigen Basiswerten werden
+    /// Steuerfläche, Rand, gedämpfter Text und kräftigerer Rand abgeleitet.</summary>
     private static int RoundBlend(int a, int b, double t)
     {
         int Ch(int shift) => (int)Math.Floor(((a >> shift) & 255) + ((((b >> shift) & 255) - ((a >> shift) & 255)) * t) + 0.5);
@@ -53,11 +53,11 @@ public static class ColorSchemes
         P(false, 0xEDF1F6, 0xFFFFFF, 0xE9EDF3, 0xD8DEE7, 0x0E1726, 0x51617A, 0xE2E7EE, 0xC4CCDA,
             0x0E9E8C, 0x6A4AE0, 0xD98A12);
 
-    /// <summary>Alle Farbschemata (das erste ist der Standard). Reihenfolge wie in SKZ Monitor / SKZ Remote:
-    /// Kartarium-Schemata zuerst, danach die SKZ-Connect-Klassiker.</summary>
+    /// <summary>Alle Farbschemata (das erste ist der Standard). Reihenfolge:
+    /// Kartarium-Schemata zuerst, danach die übrigen.</summary>
     public static readonly ColorScheme[] All =
     [
-        // Kartarium-Schemata (DevCat-Familie)
+        // Kartarium-Schemata
         new("hologlas", "Holo-Glas",
             Karta(0x040A10, 0x0B141C, 0xEAF7F3, 0xE0 / 255d, 0x2DE1C2, 0x7C5CFF, 0xFFC24B, 0xF0FBF8, true),
             Tageslicht),

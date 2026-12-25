@@ -3,12 +3,12 @@ using Switch2Pro.Protocol;
 
 namespace Switch2Pro.Protocol.Tests;
 
-public class MonitorThemeParityTests
+public class ThemeReferenceTests
 {
     [Fact]
-    public void EveryPaletteMatchesTheMonitorReference()
+    public void EveryPaletteMatchesTheReference()
     {
-        using var stream = typeof(MonitorThemeParityTests).Assembly.GetManifestResourceStream("MonitorThemes.json")!;
+        using var stream = typeof(ThemeReferenceTests).Assembly.GetManifestResourceStream("Themes.json")!;
         using var reference = JsonDocument.Parse(stream);
         Assert.Equal(ColorSchemes.All.Select(s => s.Id), reference.RootElement.EnumerateArray().Select(s => s.GetProperty("id").GetString()));
         foreach (var source in reference.RootElement.EnumerateArray())

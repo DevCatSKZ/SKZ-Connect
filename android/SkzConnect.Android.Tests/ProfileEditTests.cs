@@ -4,7 +4,7 @@ using Switch2Pro.Protocol;
 namespace SkzConnect.Android.Tests;
 
 /// <summary>
-/// Profile je Spiel (Befund AN-2): neue Profile übernehmen die aktuelle Belegung, Änderungen wirken in der gemeinsamen
+/// Profile je Spiel: neue Profile übernehmen die aktuelle Belegung, Änderungen wirken in der gemeinsamen
 /// Belegung (<see cref="Mapping.Evaluate"/>), Umbenennen/Löschen halten fest gewähltes und erkanntes Profil stimmig.
 /// </summary>
 public class ProfileEditTests
@@ -34,7 +34,7 @@ public class ProfileEditTests
         var settings = new Settings { Layout = FaceButtonLayout.Xbox };
         var profile = ProfileEdit.CopyOfStandard(settings, "Spiel", "com.example.game");
         settings.Layout = FaceButtonLayout.Switch2;
-        // Xbox-Belegung: Nintendo A (rechts) = Xbox B – auch nachdem der Standard umgestellt wurde.
+        // Xbox-Belegung: Nintendo A (rechts) = Xbox B – unabhängig vom Standard.
         Assert.Equal(ButtonAction.Gamepad(ExtraButtonTarget.B),
             Mapping.ActionFor(ProButtons.A, ControllerKind.Pro2, settings, profile, shift: false));
         Assert.Equal(ButtonAction.Gamepad(ExtraButtonTarget.A),

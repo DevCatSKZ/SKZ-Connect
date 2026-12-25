@@ -3,8 +3,7 @@ using Switch2Pro.Protocol;
 namespace Switch2Pro.Protocol.Tests;
 
 /// <summary>
-/// Gemerkte Controller-Art, Art aus dem Windows-Bluetooth-Namen und Host-Adresse in der Werbung (früher Teil der
-/// ESP32-Export-Tests; der Export selbst ist entfernt). Nur ausgedachte Beispieldaten.
+/// Gemerkte Controller-Art und Host-Adresse in der Werbung. Nur ausgedachte Beispieldaten.
 /// </summary>
 public class KnownControllerTests
 {
@@ -29,17 +28,4 @@ public class KnownControllerTests
         new byte[] { 0x03, 0x02, 0x01, 0xE9, 0xB6, 0x98 }.CopyTo(adv, 10);
         Assert.Equal(Host, BtAddress.Format(Advertisement.HostAddress(adv)));
     }
-
-    [Theory]
-    [InlineData("Pro Controller", ControllerKind.Pro1)]
-    [InlineData("Joy-Con (L)", ControllerKind.JoyCon1Left)]
-    [InlineData("Joy-Con 2 (R)", ControllerKind.JoyCon2Right)]
-    [InlineData("Nintendo RVL-CNT-01", ControllerKind.WiiRemote)]
-    [InlineData("Nintendo RVL-CNT-01-UC", ControllerKind.WiiUPro)]
-    [InlineData("Wireless Controller", ControllerKind.DualShock4)]
-    [InlineData("Xbox Wireless Controller", ControllerKind.XboxController)]
-    [InlineData("Galaxy Buds3 Pro", ControllerKind.Unknown)]
-    [InlineData("", ControllerKind.Unknown)]
-    public void KindFromName_ErkenntController(string name, ControllerKind expected) =>
-        Assert.Equal(expected, BtDeviceNames.KindFromName(name));
 }

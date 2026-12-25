@@ -363,13 +363,6 @@ public sealed partial class TranslationTests : IDisposable
     }
 
     [Fact]
-    public void ToteFunkadapterTexteSindEntfernt()
-    {
-        foreach (var (_, lang) in TableFiles)
-            Assert.DoesNotContain(Tr.Table(lang)!.Keys, k => k.Contains("ESP32", StringComparison.Ordinal) || k.Contains("nRF52840", StringComparison.Ordinal));
-    }
-
-    [Fact]
     public void WidgetZeigtStandardStattLeeremProfil()
     {
         Tr.SetLanguage("de");

@@ -142,7 +142,7 @@ internal sealed class BtRadio : IDisposable
             Console.WriteLine($"    [Diagnose] Eingabe ({input.Length} B): {Convert.ToHexString(input)}");
             Console.WriteLine($"    [Diagnose] zurückgegeben: {returned} B, Ausgabe: {Convert.ToHexString(output.AsSpan(0, Math.Min(output.Length, Math.Max(returned, 32))))}");
         }
-        // Erprobt am 04.10.2026 (Barrot, Windows 11): Windows liefert das rohe Event (Code, Länge, Parameter) ohne
+        // Barrot unter Windows 11: Windows liefert das rohe Event (Code, Länge, Parameter) ohne
         // den in der Doku beschriebenen BTH_VENDOR_EVENT_INFO-Kopf. Beide Formen erkennen.
         if (returned >= 2 && output[1] + 2 == returned)
             return output.AsSpan(0, returned).ToArray();

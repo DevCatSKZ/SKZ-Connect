@@ -3,7 +3,7 @@
 Beschreibung der Funktionen, des Aufbaus und der Controller-Protokolle von SKZ Connect – Grundlage für die
 Weiterentwicklung der Windows-App, der Android-App und des Linux-Dienstes mit Kodi-Add-on.
 
-Stand: 20.11.2026 – Windows 1.0.29, Android 0.9.6 (Beta), Kodi/Linux 0.4.12; alle .NET-Projekte auf
+Stand: Windows 1.0.29, Android 0.9.6 (Beta), Kodi/Linux 0.4.12; alle .NET-Projekte auf
 .NET 10. Die Angaben sind aus dem Code abgeleitet; wo etwas nur geschätzt oder nicht mit echter Hardware geprüft
 ist, steht das dabei.
 
@@ -13,13 +13,12 @@ ist, steht das dabei.
 | [ARCHITEKTUR.md](ARCHITEKTUR.md) | Projekte und Dateien, Datenfluss vom Funk bis zum virtuellen Controller, Abläufe, Threads, Einstellungen, Abhängigkeiten |
 | [PROTOKOLLE.md](PROTOKOLLE.md) | Controller-Protokolle bis auf Byte-Ebene: Switch 2 (BLE/USB), Switch 1/NSO, Wii, Kabel-Pads, DSU, DS4 |
 | [PORTIERUNG.md](PORTIERUNG.md) | Was plattformunabhängig ist, was plattformabhängig ist und wie Android und Linux es lösen |
-| [ANDROID.md](ANDROID.md) | SKZ Connect für Android: Aufbau, virtueller Xbox-Controller über UHID mit Shizuku oder Root, Touch, Bauen, Tests, Release, offene Punkte |
+| [ANDROID.md](ANDROID.md) | SKZ Connect für Android: Aufbau, virtueller Xbox-Controller über UHID mit Shizuku oder Root, Touch, Bauen, Tests, Release |
 | [LINUX-KODI.md](LINUX-KODI.md) | Linux-Dienst `skzconnect` (BlueZ, uinput) und Kodi-Add-ons: Aufbau, `status.json`-Vertrag, Begleitmodus, Bauen, Tests, kodi-repo |
-| [SWITCH-IDENTITAET.md](SWITCH-IDENTITAET.md) | Ruhendes Vorhaben: Joy-Con an Switch und PC ohne neues Koppeln (mit Bluepick_RCM) |
+| [SWITCH-IDENTITAET.md](SWITCH-IDENTITAET.md) | Dateiformat des Bluetooth-Speichers der Switch und Diagnosewerkzeug dazu |
 | [BUILDING.md](BUILDING.md) | Bauen, Tests und Voraussetzungen |
 | [CONTROLLER-ART.md](CONTROLLER-ART.md) | Controllerbilder und Themes |
 | [release-notes/](release-notes/) | Release-Texte je Version (Deutsch und Englisch); die CI übernimmt `v<Version>.md` ins GitHub-Release |
-| [archiv/](archiv/) | Verworfene Wege: ESP32/nRF52840 als zweiter „Bluetooth-Stick“ und das USB-Protokoll dazu |
 
 Für Nutzer: [../README.md](../README.md) und die Anleitungen [Windows](anleitung/windows.md),
 [Android](anleitung/android.md), [Kodi](anleitung/kodi.md), [SteamOS/Linux](anleitung/steamos.md),

@@ -1,6 +1,6 @@
 # Controllerdarstellungen
 
-Stand: 02.11.2026. Die Windows-Buttonanzeige verwendet 28 eingebettete PNGs
+Die Windows-Buttonanzeige verwendet 28 eingebettete PNGs
 unter `src/Switch2Pro.Bridge/Assets/Controllers/`. Einheitliche Frontansicht,
 transparenter Hintergrund, plastische Gehäuse und lesbare Bedienelemente.
 
@@ -15,8 +15,7 @@ darüber ausschließlich Live-Eingaben: Tasten, Richtungstasten, bewegte Sticks,
 analoge Trigger, Spieler-LEDs, Lichtleiste, Gyro, Mausmarkierung und Wii-Zeiger.
 Das Gehäusebild hat feste Modellfarben; bewegte Stickkappen verwenden dazu
 passende Materialfarben. Gerätefarben bleiben im Vektorrückfall erhalten.
-Ohne Bildressource bleibt die bisherige
-Vektordarstellung als Entwicklungsrückfall erhalten.
+Ohne Bildressource wird die Vektordarstellung gezeichnet.
 
 ## Darstellung umschalten
 
@@ -36,14 +35,7 @@ in `InputView.Artwork.cs`). Füllung und Leuchtrand sind auf die tatsächliche
 Kappenfläche begrenzt. Einzel-, Analog- und gleichzeitige Eingaben werden mit
 `--gamecube` in der fensterfreien Prüfhilfe dargestellt.
 
-GUI-Prüfung mit `--buttons-only`: dunkel/normal und hell/kompakt bei simulierten
-150 %. Der sichtbare Umschalter wurde in beiden Richtungen geprüft; die
-Prüfhilfe stellt anschließend die Ausgangsansicht wieder her. Die Übersetzungen
-der beiden Auswahltexte sind in allen zwölf UI-Sprachen vorhanden.
-
-Die Bilder wurden mit dem eingebauten Imagegen-Werkzeug anhand der bisherigen
-Layoutansichten erstellt. Die vollständigen Prompts stehen in
-`controller-art-prompts.json`.
+Die Option `--buttons-only` der Prüfhilfe zeigt die reine Tastenansicht.
 
 Fensterfreie Bildprüfung (keine Hardwareverbindung, kein Hauptfenster):
 
@@ -57,7 +49,6 @@ die Rückkehr zum Ruhezustand nach dem Loslassen von Tasten.
 
 ## Gemeinsame Themes und Spielernummern
 
-Alle 14 Farbschemata verwenden die Paletten aus SKZ Monitor und SKZ Remote.
 Glasflächen, Buttonfüllungen, Rahmen und Textkontraste werden für Windows und
 Android gemeinsam in `ControlAppearance` berechnet. Nova verwendet sechs
 Verlaufsfarben, die Prismenschemata drei. Die Spielernummern erhalten je
@@ -65,8 +56,7 @@ Farbschema unterscheidbare Kreisfarben mit kontrastreicher Schrift; das gilt
 auch für die Windows-Verbindungseinblendungen.
 
 Die Windows-Prüfhilfe `--themes` exportiert alle 28 Kombinationen aus Schema und
-Hell-/Dunkelmodus. Zusätzlich wurden die echte Übersicht, beide Bildmodi und
-die Verbindungseinblendungen in der Windows-GUI geprüft.
+Hell-/Dunkelmodus.
 
 ## Android
 
@@ -79,8 +69,7 @@ Live-Eingaben bleiben sichtbar. Diese Anzeigepräferenz bleibt auch beim
 Zurücksetzen der Controllerbelegung erhalten.
 
 Die Bilder erweitern nicht die unterstützten Bluetooth-Gerätetypen. Die
-Release-APK enthält arm64-v8a und x86_64. Native Debug- und Release-Builds sowie
-die Übersetzungsprüfung wurden ausgeführt; ein Android-Gerätetest steht aus.
+Release-APK enthält arm64-v8a und x86_64.
 
 ## Kodi / LibreELEC
 
@@ -94,4 +83,3 @@ Paar/Grip sowie PlayStation-Modelle werden getrennt zugeordnet.
 auf dem Kodi-Gerät ist dieser Entwicklungsschritt nicht erforderlich. Alle
 LibreELEC-Pakete (x86_64, ARM64, ARM und Universalpaket) enthalten den gleichen
 Iconbestand. Die Kodi-Oberfläche verwendet weiterhin den gewählten Kodi-Skin.
-Paketintegrität und Python-Tests wurden geprüft; ein Kodi-Gerätetest steht aus.

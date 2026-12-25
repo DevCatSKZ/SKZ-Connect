@@ -35,7 +35,7 @@ Windows unterstützt Switch 1/2 und NSO, Wii/Wii U, DualShock 4 und DualSense, a
 
 Unter Android und in Kodi (LibreELEC) binden die Systemtreiber PlayStation-, Xbox-, Wii- und andere Controller an; SKZ Connect übernimmt sie dort und ergänzt Belegung und Profile.
 
-Das Windows-Setup installiert ViGEmBus und HidHide. App und Setup sind nicht code-signiert; Windows kann beim ersten Start eine SmartScreen-Warnung anzeigen. Windows ist die Hauptplattform, Android eine Beta. Nicht alle Controller und Geräte sind mit echter Hardware geprüft. Die neuen Android-/Kodi-Ansichten wurden bislang beim Build und automatisiert geprüft.
+Das Windows-Setup installiert ViGEmBus und HidHide. App und Setup sind nicht code-signiert; Windows kann beim ersten Start eine SmartScreen-Warnung anzeigen. Windows ist die Hauptplattform, Android eine Beta. Nicht alle Controller und Geräte sind mit echter Hardware geprüft.
 
 ## Dokumentation und Datenschutz
 

@@ -5,7 +5,7 @@ namespace SkzConnect.Android.Tests;
 
 /// <summary>
 /// Update-Prüfung: Die APKs hängen an den Windows-Releases (Tag v1.0.x) – verglichen wird die Version im Dateinamen,
-/// Releases ohne APK zählen nicht (Befund AN-1/RD-4: vorher meldete jede Prüfung „1.0.21 verfügbar“).
+/// Releases ohne APK zählen nicht.
 /// </summary>
 public class UpdateCheckTests
 {
@@ -46,7 +46,7 @@ public class UpdateCheckTests
     [Fact]
     public void HeutigerStand_KeinUpdateFuer090()
     {
-        // v1.0.21 ohne APK, v1.0.20 mit 0.9.0 – installiert 0.9.0: kein Update (vorher: „1.0.21 verfügbar“).
+        // v1.0.21 ohne APK, v1.0.20 mit 0.9.0 – installiert 0.9.0: kein Update.
         var best = Newest(
             Release("v1.0.21", assets: Asset("SKZ-Connect-Setup-1.0.21.exe")),
             Release("v1.0.20", assets: [Asset("SKZ-Connect-Setup-1.0.20.exe"), Asset("SKZ-Connect-Android-0.9.0.apk")]));

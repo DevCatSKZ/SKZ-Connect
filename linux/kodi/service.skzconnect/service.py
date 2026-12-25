@@ -52,8 +52,8 @@ class Service(xbmc.Monitor):
 
         1. Home-Eigenschaft SkzConnect.Reload ändern: Skins mit ?reload=$INFO[Window(Home).Property(SkzConnect.Reload)]
            im Widget-Pfad laden die Liste damit selbst neu – auch ohne Fokus, ohne andere Listen anzufassen.
-        2. Container.Refresh trifft immer den gerade fokussierten Container – ein blindes Aufrufen lud früher alle
-           paar Sekunden Hauptmenü und andere Listen neu (Home-Bildschirm blieb schwarz). Daher nur, wenn dort
+        2. Container.Refresh trifft immer den gerade fokussierten Container – ein blindes Aufrufen lädt alle
+           paar Sekunden Hauptmenü und andere Listen neu (Home-Bildschirm bleibt schwarz). Daher nur, wenn dort
            gerade eine SKZ-Connect-Liste fokussiert ist (für Skins mit festem Pfad); sonst nachholen, sobald sie es ist.
         """
         now = time.time()

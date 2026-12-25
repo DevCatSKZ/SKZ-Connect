@@ -3,7 +3,7 @@ using Switch2Pro.Bridge.Usb;
 namespace Switch2Pro.Bridge.Tests;
 
 /// <summary>
-/// Echtes oder virtuelles Gerät (Issue #1: eigenes ViGEm-DualShock-4 als neuer Controller, bis 8 Geister-Spieler).
+/// Echtes oder virtuelles Gerät (das eigene ViGEm-DualShock-4 darf nie als neuer Controller gelten).
 /// Die Ketten sind echten Gerätebäumen nachgebildet (Instanz-ID, Dienst, Hardware-IDs; Index 0 = das Gerät selbst).
 /// </summary>
 public class DeviceTreeTests
@@ -203,7 +203,7 @@ public class DeviceTreeTests
     }
 
     /// <summary>
-    /// Freigeben in HidHide (Aufräumen nach Issue #1) nur mit Beweis: ein Knoten des ViGEm-Busses. Andere Software-Busse
+    /// Freigeben in HidHide nur mit Beweis: ein Knoten des ViGEm-Busses. Andere Software-Busse
     /// (USB über Netzwerk o. Ä.) beweisen nichts – dort kann ein echter, absichtlich versteckter Controller hängen.
     /// </summary>
     [Fact]

@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Icon des „DevCatSKZ Repository“ (repository.devcatskz/icon.png) in der DevCat-Bildsprache wie SKZ Monitor,
-SKZ Remote und SKZ Connect: Katze, die aus einer offenen Kiste schaut (Kiste = Paketquelle).
+"""Icon des „DevCatSKZ Repository“ (repository.devcatskz/icon.png): Katze, die aus einer offenen Kiste schaut (Kiste = Paketquelle).
 
 Kopf mit Ohren und Kiste mit Klappen sind je eine geschlossene Fläche; die Kontur im Iris-Verlauf entsteht als Band
 um die ganze Fläche (Dilatation minus Erosion). So gibt es keine Stoßstellen, Lücken oder doppelten Linien. Dazu
@@ -34,7 +33,7 @@ def P(x, y):
 
 
 def iris(box):
-    """Iris-Verlauf Teal→Blau→Violett über dem Motiv-Rechteck, leicht schräg (wie die anderen SKZ-Icons)."""
+    """Iris-Verlauf Teal→Blau→Violett über dem Motiv-Rechteck, leicht schräg."""
     x0, y0, x1, y1 = box
     y, x = np.mgrid[0:S, 0:S].astype(np.float32)
     t = ((x - x0) / max(1, x1 - x0)) * 0.85 + ((y - y0) / max(1, y1 - y0)) * 0.4

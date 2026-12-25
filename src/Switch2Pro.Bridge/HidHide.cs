@@ -76,8 +76,8 @@ internal static partial class HidHide
     }
 
     /// <summary>
-    /// Gibt eigene virtuelle Pads in HidHide wieder frei. Bis 1.0.21 hielt SKZ Connect sein ViGEm-DualShock-4 für einen
-    /// echten Controller und konnte es verstecken (Issue #1); der Eintrag bleibt in HidHide stehen, und ViGEm vergibt
+    /// Gibt eigene virtuelle Pads in HidHide wieder frei. Versionen bis 1.0.21 konnten das eigene
+    /// ViGEm-DualShock-4 verstecken; der Eintrag bleibt in HidHide stehen, und ViGEm vergibt
     /// dieselbe Instanz-ID wieder – Steam und Spiele sähen die DS4-Ausgabe nie. Nur nachweislich virtuelle IDs
     /// (<see cref="IsVirtualPad"/>); Weg wie beim Verstecken (Aufgabe, sonst UAC).
     /// </summary>
@@ -236,7 +236,7 @@ internal static partial class HidHide
         }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
-            // Fehlende Aufgabe meldet die Aufgabenplanung als FileNotFoundException (0x80070002, Issue #1), dazu
+            // Fehlende Aufgabe meldet die Aufgabenplanung als FileNotFoundException (0x80070002), dazu
             // COMException, UnauthorizedAccessException, RuntimeBinderException … – in jedem Fall der UAC-Weg.
             Log.Info($"HidHide: Aufgabe nicht verfügbar ({Log.Reason(e)}) – frage per UAC");
             return null;
@@ -319,7 +319,7 @@ internal static partial class HidHide
         IsViGEmDs4Id(instanceId) || Usb.DeviceTree.IsViGEmInstance(instanceId);
 
     /// <summary>
-    /// Instanz-ID eines ViGEm-DualShock-4 (Issue #1: HID\VID_054C&amp;PID_05C4&amp;REV_0100\2&amp;be03103&amp;0&amp;0000):
+    /// Instanz-ID eines ViGEm-DualShock-4 (HID\VID_054C&amp;PID_05C4&amp;REV_0100\2&amp;be03103&amp;0&amp;0000):
     /// „REV_0100“ ohne „MI_“ – echte DS4 sind per USB Verbundgeräte (…&amp;MI_03\…), per Bluetooth HID\{00001124-…} – und
     /// ein Elternpräfix der Ebene 2: Der USB-Knoten des Pads hängt direkt am Root-Knoten des ViGEm-Busses (ROOT\SYSTEM\…),
     /// echte USB-Geräte hängen viel tiefer (PCI → Root-Hub → …). Im Instanzteil nur Hex-Ziffern und „&amp;“: Der Helfer

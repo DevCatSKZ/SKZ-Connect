@@ -34,9 +34,8 @@ Wer in einer anderen Sprache portiert, nutzt [PROTOKOLLE.md](PROTOKOLLE.md) und 
 | **Oberfläche** – WinForms, selbst gezeichnet | Kodi-Add-on (Python: Menü, Widget, Einstellungen) | eigene Android-Oberfläche in C# | – |
 | **Update** – Inno-Setup-Installer | Kodi-Repository | APK von GitHub mit Update-Prüfung in der App | – |
 
-**Gemeinsam statt doppelt:** Der DSU-Server liegt seit 1.0.22 in der Bibliothek (vorher drei Kopien). `Player` und
-die Verbindung zum Switch-2-Controller gibt es dagegen je Plattform in einer eigenen, kleineren Fassung; die Windows-App
-wurde nicht aufgeteilt.
+**Gemeinsam statt doppelt:** Der DSU-Server liegt in der Bibliothek. `Player` und
+die Verbindung zum Switch-2-Controller gibt es dagegen je Plattform in einer eigenen, kleineren Fassung.
 
 ## 3. Weg für weitere Portierungen
 

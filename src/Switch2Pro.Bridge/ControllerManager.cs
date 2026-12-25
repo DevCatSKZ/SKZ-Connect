@@ -1310,8 +1310,8 @@ internal sealed class ControllerManager : IAsyncDisposable
     }
 
     /// <summary>
-    /// Bis 1.0.21 hielt SKZ Connect sein eigenes ViGEm-DualShock-4 für einen echten Controller und konnte es per HidHide
-    /// verstecken (Issue #1). Der Eintrag bleibt in HidHide auch nach dem Update stehen, und ViGEm vergibt dieselbe
+    /// Versionen bis 1.0.21 konnten das eigene ViGEm-DualShock-4 per HidHide verstecken.
+    /// Der Eintrag bleibt in HidHide auch nach dem Update stehen, und ViGEm vergibt dieselbe
     /// Instanz-ID wieder – Steam und Spiele sähen die DS4-Ausgabe von SKZ Connect nie. Deshalb beim Start solche Einträge der
     /// eigenen Liste versteckter Geräte freigeben (über die Aufgabe, sonst per UAC) und aus der Liste nehmen. Das geschieht
     /// nur einmal, auch wenn es scheitert – dann erklärt eine Meldung, wie es von Hand geht.

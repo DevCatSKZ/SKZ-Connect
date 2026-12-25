@@ -290,8 +290,6 @@ public sealed class Settings
     /// <summary>Position des Widgets (linke obere Ecke, Bildschirmpixel); null = oben rechts.</summary>
     public int? WidgetX { get; set; }
     public int? WidgetY { get; set; }
-    // Funkadapter (ESP32/nRF52840) entfernt: Weg verworfen. Alte Felder „UseAdapter“/„AdapterPort“ in settings.json
-    // überliest das Laden (unbekannte Felder werden ignoriert).
     /// <summary>
     /// Sprache der Oberfläche: "auto" = wie Windows (ausdrücklich gewählt), null = nie gewählt (ebenfalls wie Windows,
     /// der Installer darf dann vorgeben), sonst einer der 12 Sprachcodes (de, en, es, fr, it, pt, nl, pl, ru, ja, zh, ko).
@@ -390,9 +388,9 @@ public sealed class Settings
     public List<PairingNote> ImportedPairings { get; set; } = [];
 
     /// <summary>
-    /// Eingesteckte Switch-SD-Karten erkennen und die Übernahme der Kopplungsdaten anbieten (Standard aus). Das frühere
-    /// Feld „SwitchCardHint“ (Standard an) steht in jeder älteren settings.json und wird bewusst überlesen, damit der
-    /// neue Standard auch für bestehende Installationen gilt.
+    /// Eingesteckte Switch-SD-Karten erkennen und die Übernahme der Kopplungsdaten anbieten (Standard aus). Das
+    /// Feld „SwitchCardHint“ älterer Versionen wird bewusst überlesen, damit der Standard auch für bestehende
+    /// Installationen gilt.
     /// </summary>
     public bool SwitchCardDetection { get; set; }
 
@@ -425,7 +423,7 @@ public sealed class Settings
     /// <summary>Gewünschter Spielerplatz je Controller (Adresse → 0–7); wird beim Verbinden bevorzugt.</summary>
     public Dictionary<string, int> PlayerSlots { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Art je Controller (Bluetooth-Adresse → Art), beim Verbinden gemerkt – für Exporte (z. B. ESP32).</summary>
+    /// <summary>Art je Controller (Bluetooth-Adresse → Art), beim Verbinden gemerkt – für die Kodi-Anzeige getrennter Controller.</summary>
     public Dictionary<string, ControllerKind> ControllerKinds { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Art eines Controllers merken; true = geändert (dann speichern). Neue Kopie, weil andere Threads lesen.</summary>
@@ -555,7 +553,7 @@ public sealed class Settings
     /// <summary>
     /// Sicher speichern: erst in eine temporäre Datei schreiben, dann in einem Schritt austauschen (die bisherige Fassung
     /// wird zur Sicherung <see cref="BackupPath"/>). So bleibt bei Absturz oder Stromausfall immer eine vollständige
-    /// Datei übrig – vorher konnte eine halb geschriebene settings.json alle Profile und Belegungen kosten.
+    /// Datei übrig – eine halb geschriebene settings.json könnte alle Profile und Belegungen kosten.
     /// War die Datei beim Laden unlesbar, wird sie vorher einmalig gesichert (<see cref="KeepUnreadable"/>).
     /// </summary>
     public void Save(string path)

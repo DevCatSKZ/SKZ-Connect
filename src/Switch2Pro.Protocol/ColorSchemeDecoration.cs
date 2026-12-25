@@ -1,6 +1,6 @@
 namespace Switch2Pro.Protocol;
 
-/// <summary>Glas- und Prisma-Eigenschaften aus SKZ Monitor/wwwroot/themes.js.
+/// <summary>Glas- und Prisma-Eigenschaften der Farbschemata.
 /// Die RGB-Paletten bleiben die gemeinsame Quelle für alle Plattformen.</summary>
 public sealed record ColorSchemeDecoration(uint Glass, uint Ring, int OnAccent, bool Prism = false,
     IReadOnlyList<int>? Holographic = null)
