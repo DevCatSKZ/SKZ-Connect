@@ -400,6 +400,12 @@ internal sealed class ControllerOverview : Panel
             _tips.SetToolTip(_identify, Tr.T("Controller kurz vibrieren lassen – zeigt, welcher Controller dieser Spieler ist."));
             _tips.SetToolTip(_settingsButton, Tr.T("Tastenbelegung und Einstellungen nur für diesen Controller"));
 
+            // Symbolknöpfe ohne Aufschrift: Name für Bildschirmleser.
+            _disconnect.AccessibleName = Tr.T("Trennen");
+            _identify.AccessibleName = Tr.T("Vibrieren");
+            _pairToggle.AccessibleName = Tr.T("Paar");
+            _settingsButton.AccessibleName = Tr.T("Einstellungen");
+
             Controls.AddRange([_view, _info, _identify, _disconnect, _pairToggle, _settingsButton, _tabs, _panel]);
             Tr.Apply(this);
         }
@@ -983,6 +989,18 @@ internal sealed class ControllerOverview : Panel
                 ShowPlayerMenu(new Point(_titleRect.Left, _titleRect.Bottom));
         }
 
+        /// <summary>Menü am Titel auch per Tastatur: Menütaste oder Umschalt+F10, solange der Fokus in der Karte ist.</summary>
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData is Keys.Apps or (Keys.Shift | Keys.F10) && _player is not null
+                && FromChildHandle(msg.HWnd) is not (TextBoxBase or ComboBox))
+            {
+                ShowPlayerMenu(new Point(_titleRect.Left, _titleRect.Bottom));
+                return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
         /// <summary>Menü am Titel: Spielerplatz wählen (belegter Platz = tauschen) und Controller umbenennen.</summary>
         private void ShowPlayerMenu(Point at)
         {
@@ -1050,6 +1068,7 @@ internal sealed class ControllerOverview : Panel
                 _rawTitle = title;
                 _title = Tr.T(title);
                 _titleShort = Tr.T(player.DisplayName(settings));
+                AccessibleName = _title;
                 Invalidate(new Rectangle(0, 0, Width, UiScale.Px(60)));
             }
 
@@ -1260,9 +1279,11 @@ internal sealed class ControllerOverview : Panel
         {
             if (_player is null || _calibrating || _calibrate is null)
                 return;
+            // Der Knopf wird verworfen, wenn die Karte währenddessen neu gebaut wird (Paar gelöst, Haltung geändert).
+            var button = _calibrate;
             _calibrating = true;
-            _calibrate.Text = "Ruhig liegen lassen …";
-            _calibrate.Enabled = false;
+            button.Text = "Ruhig liegen lassen …";
+            button.Enabled = false;
             try
             {
                 var result = await _player.CalibrateGyroAsync(TimeSpan.FromSeconds(2));
@@ -1279,16 +1300,16 @@ internal sealed class ControllerOverview : Panel
                     map[address] = bias;
                 s.GyroCalibration = map; // neue Kopie: der Bluetooth-Thread liest gleichzeitig
                 Manager.RequestSave();
-                _calibrate.Text = "Kalibriert ✓";
+                button.Text = "Kalibriert ✓";
                 await Task.Delay(1500);
             }
             finally
             {
                 _calibrating = false;
-                if (!IsDisposed)
+                if (!button.IsDisposed)
                 {
-                    _calibrate.Enabled = true;
-                    _calibrate.Text = "Kalibrieren";
+                    button.Enabled = true;
+                    button.Text = "Kalibrieren";
                 }
             }
         }
@@ -1302,6 +1323,47 @@ internal sealed class ControllerOverview : Panel
             }
             base.Dispose(disposing);
         }
+    }
+
+    /// <summary>Gedrückte Tasten mit den Namen dieses Controllers – für Karte und Testseite.</summary>
+    internal static IReadOnlyList<string> PressedNames(PadInput? input, IReadOnlyList<IControllerLink> links)
+    {
+        var kind = links.Count == 1 ? links[0].Kind : ControllerKind.JoyConPair;
+        return input is null ? [] : Enum.GetValues<ProButtons>()
+            .Where(b => b != ProButtons.None && input.Has(b)).Select(b => ButtonName(b, kind)).ToList();
+    }
+
+    /// <summary>Kurzname einer gedrückten Taste so, wie sie auf diesem Controller heißt (Kreuz, LB, SR …), schon übersetzt.</summary>
+    internal static string ButtonName(ProButtons b, ControllerKind kind)
+    {
+        switch (b)
+        {
+            case ProButtons.Up: return "▲";
+            case ProButtons.Down: return "▼";
+            case ProButtons.Left: return "◀";
+            case ProButtons.Right: return "▶";
+            case ProButtons.SLLeft or ProButtons.SLRight: return "SL";
+            case ProButtons.SRLeft or ProButtons.SRRight: return "SR";
+        }
+        if (!kind.IsPlayStation() && !kind.IsXbox())
+        {
+            switch (b)
+            {
+                case ProButtons.LeftStick: return Tr.T("L-Stick");
+                case ProButtons.RightStick: return Tr.T("R-Stick");
+                case ProButtons.Minus: return "−";
+                case ProButtons.Plus: return "+";
+            }
+        }
+        // „Kreuz (unten)“ → „Kreuz“, „Nunchuk Z / Classic ZL“ → „Nunchuk Z“: Erklärungen sind in der Kurzliste überflüssig.
+        string label = Tr.T(ControllerButtons.Label(b, kind));
+        foreach (var cut in new[] { " (", " / " })
+        {
+            int at = label.IndexOf(cut, StringComparison.Ordinal);
+            if (at > 0)
+                label = label[..at];
+        }
+        return label;
     }
 
     /// <summary>Eigenschaften eines Spielers (auch beider Joy-Con) als Liste mit Akkubalken.</summary>
@@ -1417,9 +1479,7 @@ internal sealed class ControllerOverview : Panel
             }
             if (Minimal)
                 return y; // kompakte Karte: gedrückte Tasten zeigt die Grafik
-            var kind = _links.Count == 1 ? _links[0].Kind : ControllerKind.JoyConPair;
-            var pressed = _input is null ? [] : Enum.GetValues<ProButtons>()
-                .Where(b => b != ProButtons.None && _input.Has(b)).Select(b => ButtonName(b, kind)).ToList();
+            var pressed = PressedNames(_input, _links);
             Row(g, ref y, "Gedrückt", pressed.Count == 0 ? "–" : string.Join("  ", pressed));
             return y;
         }
@@ -1490,38 +1550,5 @@ internal sealed class ControllerOverview : Panel
             Links.Transport.XInput => "XInput (USB, Bluetooth oder Xbox-Adapter)",
             _ => "USB",
         };
-
-        /// <summary>Kurzname einer gedrückten Taste so, wie sie auf diesem Controller heißt (Kreuz, LB, SR …), schon übersetzt.</summary>
-        private static string ButtonName(ProButtons b, ControllerKind kind)
-        {
-            switch (b)
-            {
-                case ProButtons.Up: return "▲";
-                case ProButtons.Down: return "▼";
-                case ProButtons.Left: return "◀";
-                case ProButtons.Right: return "▶";
-                case ProButtons.SLLeft or ProButtons.SLRight: return "SL";
-                case ProButtons.SRLeft or ProButtons.SRRight: return "SR";
-            }
-            if (!kind.IsPlayStation() && !kind.IsXbox())
-            {
-                switch (b)
-                {
-                    case ProButtons.LeftStick: return Tr.T("L-Stick");
-                    case ProButtons.RightStick: return Tr.T("R-Stick");
-                    case ProButtons.Minus: return "−";
-                    case ProButtons.Plus: return "+";
-                }
-            }
-            // „Kreuz (unten)“ → „Kreuz“, „Nunchuk Z / Classic ZL“ → „Nunchuk Z“: Erklärungen sind in der Kurzliste überflüssig.
-            string label = Tr.T(ControllerButtons.Label(b, kind));
-            foreach (var cut in new[] { " (", " / " })
-            {
-                int at = label.IndexOf(cut, StringComparison.Ordinal);
-                if (at > 0)
-                    label = label[..at];
-            }
-            return label;
-        }
     }
 }
