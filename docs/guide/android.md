@@ -19,7 +19,6 @@ Bluetooth settings or connected via USB. With Shizuku or root, SKZ Connect takes
 - Vibration, battery level and player LEDs work as far as Android offers them for the controller (battery from Android 12,
   LEDs from Android 13). Motion controls are available only on DualShock 4, DualSense and Wii Remotes.
 - **Wii Remotes** cannot be paired with many Android devices in the first place; SKZ Connect has no influence on that.
-- Not yet tested with real controllers.
 
 ## Requirements
 

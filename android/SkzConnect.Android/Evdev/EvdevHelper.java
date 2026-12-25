@@ -16,8 +16,7 @@ import java.util.Set;
  * Läuft per app_process in einem eigenen Prozess (Shizuku oder Root), weil Apps diese Dateien nicht öffnen dürfen.
  *
  * Eingabe: je Gerät eine Zeile „Nummer g|r Tasten Pfad“ (siehe EvdevHelperProtocol.cs). Endet die Eingabe, endet der
- * Helfer; der Kernel gibt die Geräte dann wieder für Android frei. Nur Klassen aus java.*, damit der Teil ohne Gerät
- * prüfbar bleibt.
+ * Helfer; der Kernel gibt die Geräte dann wieder für Android frei.
  */
 public final class EvdevHelper {
     private static final int EVIOCGRAB = 0x40044590;

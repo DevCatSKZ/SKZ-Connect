@@ -20,7 +20,6 @@ selbst: Spiele sehen dann nur noch „SKZ Connect Spieler 1“ usw., mit deiner 
   Android 13). Bewegungssteuerung gibt es nur bei DualShock 4, DualSense und Wii-Fernbedienungen.
 - **Wii-Fernbedienungen** lassen sich mit vielen Android-Geräten gar nicht erst koppeln; darauf hat SKZ Connect keinen
   Einfluss.
-- Noch nicht mit echten Controllern geprüft.
 
 ## Voraussetzungen
 

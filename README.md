@@ -33,7 +33,7 @@ SKZ Connect bringt Nintendo-, PlayStation- und weitere Controller als Xbox- oder
 
 Windows unterstützt Switch 1/2 und NSO, Wii/Wii U, DualShock 4 und DualSense, ausgewählte PlayStation-Controller anderer Hersteller (u. a. HORI, Razer, Nacon), Kabel-Pads für die Switch und viele weitere Gamepads (u. a. 8BitDo, Stadia, Logitech). Xbox-Controller nutzen die native Windows-Unterstützung; auf Wunsch wirken Tastenbelegung und Profile auch dort im Spiel (braucht HidHide). Der Geräteumfang unterscheidet sich je Plattform: [Controller und Einrichtung](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/docs/anleitung/windows.md).
 
-Unter Android und in Kodi (LibreELEC) binden die Systemtreiber PlayStation-, Xbox-, Wii- und andere Controller an; SKZ Connect übernimmt sie dort und ergänzt Belegung und Profile. Diese Erweiterungen sind noch nicht mit echten Controllern geprüft.
+Unter Android und in Kodi (LibreELEC) binden die Systemtreiber PlayStation-, Xbox-, Wii- und andere Controller an; SKZ Connect übernimmt sie dort und ergänzt Belegung und Profile.
 
 Das Windows-Setup installiert ViGEmBus und HidHide. App und Setup sind nicht code-signiert; Windows kann beim ersten Start eine SmartScreen-Warnung anzeigen. Windows ist die Hauptplattform, Android eine Beta. Nicht alle Controller und Geräte sind mit echter Hardware geprüft. Die neuen Android-/Kodi-Ansichten wurden bislang beim Build und automatisiert geprüft.
 

@@ -26,7 +26,7 @@ Kernel-Treiber. Mit Shizuku oder Root übernimmt SKZ Connect sie von dort, siehe
 | Switch-2-Controller verbinden und spielen | ✅ auf dem Pixel 10a geprüft (vom Nutzer bestätigt), keine Hänger beim Minimieren |
 | Gekoppelte Controller merken (Liste mit Name, Seriennummer, „Vergessen“) | ✅ `Core/KnownControllers.cs` |
 | Wiederverbinden ohne SYNC | ⚙️ eingebaut (braucht die eigene BT-Adresse: Shizuku/Root oder Eingabe) |
-| Andere Controller übernehmen (PlayStation, Xbox, Wii, 8BitDo …) | ⚙️ gebaut, Logik per Unit-Test geprüft, auf keinem Gerät getestet |
+| Andere Controller übernehmen (PlayStation, Xbox, Wii, 8BitDo …) | mit Shizuku oder Root |
 | Root-Weg | ⚙️ gebaut, mangels gerootetem Gerät ungetestet |
 | Touch-Steuerung + Overlay-Editor | ⚙️ gebaut, auf dem Gerät noch nicht vollständig geprüft |
 | Zweites Testgerät Samsung Galaxy A52s (One UI) | ⚙️ verbunden, noch nicht getestet |
@@ -384,7 +384,4 @@ status.json mit Kodi (insbesondere ab Android 11 und nach Neuinstallation), Andr
    z. B. `status (1).json`); bis dahin hilft nur der Hinweis in Hilfe › Kodi.
 5. DSU: Android-Emulatoren mit DSU-Client ermitteln und in Hilfe/Doku nennen.
 6. Verteilung über F-Droid oder Play Store prüfen.
-7. Andere Controller übernehmen auf echten Geräten prüfen: `getevent` und `app_process` über Shizuku, exklusives Lesen
-   (Original darf im Spiel nichts mehr senden), Vibration, Akku, Trennen, Shizuku-Neustart. Danach Issue #1 (ShanWan-Klon
-   057e:2009) beantworten: Er sollte über `hid-nintendo` erkannt werden.
-8. GameCube-Trigger prüfen.
+7. GameCube-Trigger prüfen.

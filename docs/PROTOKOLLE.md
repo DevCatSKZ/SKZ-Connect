@@ -98,7 +98,7 @@ Amplitude (30–39). SKZ Connect: hoch 0x187, tief 0x112, Amplitude ≤ 453 (= 2
 - Joy-Con 2 BLE: 17 Byte, Byte 1 = `50|Zähler`, Frame ab Byte 2.
 - USB: HID-Ausgabebericht 0x02 (64 Byte) wie BLE-Paket mit Report-ID statt der 0.
 - GameCube USB: Bericht 0x03, Byte 2: 1 an, 0 aus, 2 Stopp (Stärke per Fehlerdiffusion über die Zeit).
-- GameCube BLE: 5 Byte, `00`, `50|Zähler`, 1 an / 0 aus, `00 00` (Format wie BlueRetro; mit echter Hardware noch nicht geprüft).
+- GameCube BLE: 5 Byte, `00`, `50|Zähler`, 1 an / 0 aus, `00 00` (Format wie BlueRetro).
 - Wiederholt etwa alle 12 ms, solange vibriert wird.
 
 ### 1.6 Kopplung mit dem PC (Befehl 0x15, nach SYNC)

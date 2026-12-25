@@ -365,8 +365,6 @@ Damals (0.1/0.2) geprüft und bestanden:
 - **Ungetestete Geräte und Controller:** Pi 2/3 (`linux-arm`), Pi 5, 64-Bit-Boxen, PCs; Kopplung von Xbox-, PlayStation-,
   Switch-1- und Wii-Controllern, Vibration im Spiel; Klone wie der ShanWan-Pro-Controller (Issue #1, nur klassisches
   Bluetooth) laufen unter Linux vermutlich über `hid-nintendo` – ungeprüft.
-- **Übernahme anderer Controller** (`TakeOverGamepads`) auf echter Hardware prüfen: Tasten, Vibration, Akku, LEDs, Nunchuk
-  an- und abstecken, Kodi mit sichtbarem, aber stummem Original.
 - **Batocera** auf echter Hardware prüfen.
 - **Desktop-Linux:** systemd-Dienst oder udev-Regel, damit `skzconnect` ohne root-Kodi läuft.
 - **Kodi unter Android:** prüfen, ob Kodi ab Android 11 `/sdcard/Documents/SKZ-Connect/status.json` lesen darf

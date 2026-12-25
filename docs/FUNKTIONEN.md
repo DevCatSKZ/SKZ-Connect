@@ -225,7 +225,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 - **Andere Hersteller** (`PlayStationDevices`, `PlayStationFeatures`): nur Modelle aus der Liste, unbekannte werden nicht
   abgefragt. Was ein Gerät kann, steht in Feature-Bericht 0x03; gesendet wird nur, was es unterstützt. Funkempfänger zählen
   erst als Controller, wenn der Zähler in den Berichten läuft (`PlayStationDongleWatch`). Weitere HID-Schnittstellen
-  (Tastatur, Maus) bleiben unberührt. Mit echter Hardware noch nicht geprüft.
+  (Tastatur, Maus) bleiben unberührt.
 - **Ausgaben an den Sony-Controller:** Vibration (DS4 0x05/0x11, DS5 0x02/0x31 inkl. Trigger-Effekte-Felder),
   Lichtleiste (vom virtuellen DS4-Ausgang des Spiels durchgereicht, `IControllerLink.SetLightbarAsync`),
   DS5-Spieler-LEDs und Mikro-LED; Bluetooth-Berichte mit Seed 0xA2 + CRC32. Gesendet wird über eine eigene
