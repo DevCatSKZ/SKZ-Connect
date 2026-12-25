@@ -57,17 +57,7 @@ internal sealed class WiimoteHidLink : IControllerLink
         _hid = hid;
         Kind = kind;
         _settings = settings;
-        Address = AddressFromPath(path);
-    }
-
-    /// <summary>Bluetooth-Adresse aus dem HID-Pfad (…_{adresse} am Ende des Bluetooth-Geräteteils), sonst null.</summary>
-    private static string? AddressFromPath(string path)
-    {
-        var m = System.Text.RegularExpressions.Regex.Match(path, @"&([0-9a-f]{12})[_#&]", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-        if (!m.Success)
-            return null;
-        var hex = m.Groups[1].Value.ToUpperInvariant();
-        return string.Join(':', Enumerable.Range(0, 6).Select(i => hex.Substring(i * 2, 2)));
+        Address = DeviceTree.BluetoothAddress(path);
     }
 
     public static async Task<WiimoteHidLink> ConnectAsync(string path, Func<Settings> settings, CancellationToken ct)

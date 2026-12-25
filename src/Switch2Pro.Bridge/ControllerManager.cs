@@ -547,7 +547,8 @@ internal sealed class ControllerManager : IAsyncDisposable
     private async Task ConnectPlayStationAsync(string path, ControllerKind kind)
     {
         Changed?.Invoke();
-        Log.Info($"{kind.DisplayName()} gefunden ({path})");
+        if (!_unreachable.ContainsKey(path)) // sonst alle 5 s ein Eintrag, z. B. beim USB-Adapter ohne Controller
+            Log.Info($"{kind.DisplayName()} gefunden ({path})");
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);

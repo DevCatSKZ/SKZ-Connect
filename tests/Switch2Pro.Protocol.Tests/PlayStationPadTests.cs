@@ -126,16 +126,56 @@ public class PlayStationPadTests
         Assert.Equal(ProButtons.None, s.Buttons);
     }
 
+    [Fact]
+    public void Ds4_Bluetooth_VonWindowsAufgefuellt_WirdAngenommen()
+    {
+        // Windows liefert den 78-Byte-Bericht in der größten Berichtslänge des Geräts (547 Byte), Rest 0.
+        var r = new byte[547];
+        r[0] = 0x11; r[1] = 0xC0;
+        r[3] = r[4] = r[5] = r[6] = 128;
+        r[7] = 0x28; // Kreuz
+        BitConverter.GetBytes(Crc32Ref(0xA1, r.AsSpan(0, 74))).CopyTo(r, 74);
+        Assert.True(PlayStationPad.TryParseDualShock4(r, out var s, bluetooth: true));
+        Assert.Equal(ProButtons.B, s.Buttons);
+        r[10] ^= 0xFF;
+        Assert.False(PlayStationPad.TryParseDualShock4(r, out _, bluetooth: true)); // CRC wird weiter geprüft
+    }
+
+    [Fact]
+    public void Ds4_BluetoothGrundbericht_Aufgefuellt_OhneBewegungUndAkku()
+    {
+        var r = new byte[547];
+        r[0] = 0x01;
+        r[1] = r[2] = r[3] = r[4] = 128;
+        r[5] = 0x08;
+        Assert.True(PlayStationPad.TryParseDualShock4(r, out var s, bluetooth: true));
+        Assert.Equal(ProButtons.None, s.Buttons);
+        Assert.Null(s.Motion);
+        Assert.Equal(-1, s.BatteryPercent);
+    }
+
+    [Fact]
+    public void Ds4_UsbAdapter_OhneController()
+    {
+        var r = Ds4Usb();
+        Assert.False(PlayStationPad.IsEmptyAdapterReport(r));
+        r[31] = 0x04;
+        Assert.True(PlayStationPad.IsEmptyAdapterReport(r));
+        Assert.False(PlayStationPad.IsEmptyAdapterReport(r.AsSpan(0, 10)));
+        Assert.True(PlayStationPad.IsAdapterPath(@"\\?\hid#vid_054c&pid_0ba0#7&1&0&0000#{4d1e55b2}"));
+        Assert.False(PlayStationPad.IsAdapterPath(@"\\?\hid#vid_054c&pid_09cc#7&1&0&0000#{4d1e55b2}"));
+    }
+
     // ---------- DualSense ----------
 
     /// <summary>Voller USB-Eingabebericht eines DualSense (Report-ID 0x01, 64 Byte).</summary>
-    private static byte[] Ds5Usb(byte b7 = 0x08, byte b8 = 0, byte b9 = 0, byte b10 = 0, byte lt = 0, byte rt = 0, int battery = -1)
+    private static byte[] Ds5Usb(byte b7 = 0x08, byte b8 = 0, byte b9 = 0, byte lt = 0, byte rt = 0, int battery = -1)
     {
         var r = new byte[64];
         r[0] = 0x01;
         r[1] = r[2] = r[3] = r[4] = 128; // Sticks Mitte
         r[5] = lt; r[6] = rt;          // Trigger (Payload-Bytes 4/5)
-        r[8] = b7; r[9] = b8; r[10] = b9; r[11] = b10;
+        r[8] = b7; r[9] = b8; r[10] = b9;
         if (battery >= 0)
             r[53] = (byte)battery; // Payload-Byte 52
         return r;
@@ -145,7 +185,7 @@ public class PlayStationPadTests
     public void Ds5_TastenTriggerAkku()
     {
         // Dreieck (oben) + L2 + Create + PS + Touchpad + Mikro, Edge-Rücktaste rechts
-        var r = Ds5Usb(b7: 0x88, b8: 0x14, b9: 0x07, b10: 0x80, lt: 255, rt: 40, battery: 0x1A);
+        var r = Ds5Usb(b7: 0x88, b8: 0x14, b9: 0x87, lt: 255, rt: 40, battery: 0x1A);
         Assert.True(PlayStationPad.TryParseDualSense(r, out var s));
         Assert.Equal(ControllerKind.DualSense, s.Kind);
         Assert.True(s.Has(ProButtons.X));        // Dreieck → oben = X
@@ -178,6 +218,49 @@ public class PlayStationPadTests
         Assert.Equal(77, s.LeftTrigger);
         Assert.Equal(33, s.RightTrigger);
         Assert.Null(s.Motion);
+    }
+
+    [Theory]
+    [InlineData(0x10, ProButtons.C)]     // Fn links
+    [InlineData(0x20, ProButtons.None)]  // Fn rechts: kein Ziel
+    [InlineData(0x40, ProButtons.GL)]
+    [InlineData(0x80, ProButtons.GR)]
+    public void Ds5_EdgeTasten_StehenInByte9(byte bits, ProButtons expected)
+    {
+        Assert.True(PlayStationPad.TryParseDualSense(Ds5Usb(b9: bits), out var s));
+        Assert.Equal(expected, s.Buttons);
+    }
+
+    [Theory]
+    [InlineData(0x05, 55, false)] // entlädt
+    [InlineData(0x15, 55, true)]  // lädt
+    [InlineData(0x29, 100, false)] // voll
+    [InlineData(0xA5, 55, false)] // Spannung außerhalb des Bereichs
+    [InlineData(0xB5, 55, false)] // Temperatur außerhalb des Bereichs
+    [InlineData(0xF5, 55, false)] // Fehler
+    public void Ds5_Ladestatus(byte battery, int percent, bool charging)
+    {
+        Assert.True(PlayStationPad.TryParseDualSense(Ds5Usb(battery: battery), out var s));
+        Assert.Equal(percent, s.BatteryPercent);
+        Assert.Equal(charging, s.Charging);
+    }
+
+    [Theory]
+    [InlineData(10, false)]
+    [InlineData(78, false)] // von Windows aufgefüllt
+    [InlineData(547, true)]
+    public void Ds5_BluetoothGrundbericht_AuchAufgefuellt(int length, bool bluetooth)
+    {
+        var r = new byte[length];
+        r[0] = 0x01;
+        r[1] = r[2] = r[3] = r[4] = 128;
+        r[5] = 0x08;
+        r[7] = 0xFC; // obere 6 Bit: Zähler, keine Tasten
+        Assert.True(PlayStationPad.TryParseDualSense(r, out var s, bluetooth));
+        Assert.Equal(ProButtons.None, s.Buttons);
+        Assert.Equal(0, s.LeftTrigger);
+        Assert.Null(s.Motion);
+        Assert.Equal(-1, s.BatteryPercent);
     }
 
     [Fact]

@@ -12,7 +12,8 @@ public static class BtAddress
         if (text is null)
             return false;
         string hex = text.Trim().Replace(":", "").Replace("-", "");
-        if (hex.Length != 12 || !ulong.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out _))
+        // Nur echte Hex-Ziffern: NumberStyles.HexNumber ließe Leerzeichen am Rand zu, an denen FromHexString scheitert.
+        if (hex.Length != 12 || !hex.All(char.IsAsciiHexDigit))
             return false;
         address = Format(Convert.FromHexString(hex));
         return true;

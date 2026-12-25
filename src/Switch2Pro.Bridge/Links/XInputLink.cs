@@ -163,7 +163,9 @@ internal sealed class XInputLink : IControllerLink
         if (Interlocked.Exchange(ref _closed, 1) == 1)
             return ValueTask.CompletedTask;
         _cts.Cancel();
-        SetRumble(0, 0, 0);
+        // Direkt statt über SetRumble (das kehrt nach dem Schließen sofort zurück); nie in ein eigenes virtuelles Pad.
+        if (!XInput.IsVirtual(_index))
+            XInput.SetState(_index, default);
         return ValueTask.CompletedTask;
     }
 }

@@ -234,4 +234,21 @@ public class DeviceTreeTests
         // Nicht angeschlossen: CM_Locate_DevNode scheitert, die Kette ist leer.
         Assert.False(DeviceTree.IsViGEmChain([]));
     }
+
+    /// <summary>Die Adresse steht im Elternknoten, nicht im HID-Pfad (Wii-Fernbedienung und Sony per Bluetooth).</summary>
+    [Fact]
+    public void BluetoothAdresse_AusDemElternknoten()
+    {
+        DeviceNode[] wii =
+        [
+            N(@"HID\{00001124-0000-1000-8000-00805F9B34FB}_VID&0002057E_PID&0306\9&2E2E9CD6&0&0000"),
+            N(@"BTHENUM\{00001124-0000-1000-8000-00805F9B34FB}_VID&0002057E_PID&0306\8&2EE4BB57&0&A1B2C3D4E5F6_C00000000", "HidBth"),
+            N(@"BTH\MS_BTHBRB\7&1&0&1", "BthEnum"),
+        ];
+        Assert.Equal("A1:B2:C3:D4:E5:F6", DeviceTree.BluetoothAddress(wii));
+        Assert.Equal("A1:B2:C3:D4:E5:F6", DeviceTree.BluetoothAddress([N(@"BTHENUM\Dev_a1b2c3d4e5f6\9&1&0&BluetoothDevice_a1b2c3d4e5f6")]));
+        Assert.Null(DeviceTree.BluetoothAddress([N(@"BTHENUM\{00001101-0000-1000-8000-00805F9B34FB}_LOCALMFG&0000\8&1&0&000000000000_00000000")]));
+        Assert.Null(DeviceTree.BluetoothAddress([wii[0]]));
+        Assert.Null(DeviceTree.BluetoothAddress([]));
+    }
 }

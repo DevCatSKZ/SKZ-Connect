@@ -179,7 +179,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   virtuell erkanntes Gerät keine Vibration und Lichtleiste.
 - **Berichte:** DualShock 4 USB (0x01) und Bluetooth (0x11, CRC32), DualSense USB voll (0x01), einfach (0x01 BT)
   und Bluetooth erweitert (0x31, CRC32) – jeweils Tasten, D-Pad, analoge Trigger, Sticks, Touchpad-Klick, PS-Taste,
-  DS5-Mikro und Edge-Tasten (Byte 10), Gyro/Beschl. (auf die internen Switch-2-Achsen gedreht), Akku.
+  DS5-Mikro und Edge-Tasten (Byte 9), Gyro/Beschl. (auf die internen Switch-2-Achsen gedreht), Akku.
   Ungültige Bluetooth-CRCs werden verworfen.
 - **DualSense Bluetooth:** startet im einfachen Modus – SKZ Connect schickt einmalig einen Effekt-Bericht (0xA2 mit
   CRC), womit der Controller in den erweiterten Modus wechselt (Gyro, Akku, Touchpad).

@@ -900,6 +900,31 @@ public class DsuTests
         Assert.NotNull(s.Pointer);
     }
 
+    [Theory]
+    [InlineData(WiiExtension.MotionPlusNunchuk)]
+    [InlineData(WiiExtension.MotionPlusClassic)]
+    public void Wii_ErweiterungVomMotionPlusAbgezogen_LaesstLos(WiiExtension ext)
+    {
+        var parser = new WiiParser();
+        var r = new byte[22];
+        r[0] = 0x35; r[3] = r[4] = r[5] = 0x80;
+        // Durchgereichte Erweiterung (Byte 5 Bit 1 = 0): Stick ausgelenkt, Tasten gedrückt (0 = gedrückt).
+        r[6] = 0x3E; r[7] = 0x3E; r[10] = 0x01;
+        Assert.True(parser.TryParse(r, ext, 50, out var held));
+        Assert.NotEqual(ProButtons.None, held.Buttons);
+        Assert.NotEqual(2048, held.LeftX);
+        // MotionPlus-Daten, Erweiterung steckt noch (Byte 4 Bit 0): Stand bleibt.
+        r[11] = 0x02;
+        Assert.True(parser.TryParse(r, ext, 50, out var still));
+        Assert.Equal(held.Buttons, still.Buttons);
+        Assert.Equal(held.LeftX, still.LeftX);
+        // Abgezogen: alles loslassen.
+        r[10] = 0x00;
+        Assert.True(parser.TryParse(r, ext, 50, out var gone));
+        Assert.Equal(ProButtons.None, gone.Buttons);
+        Assert.Equal((2048, 2048, 2048, 2048), (gone.LeftX, gone.LeftY, gone.RightX, gone.RightY));
+    }
+
     [Fact]
     public void GameCubeIgnoresLegacyRemap()
     {

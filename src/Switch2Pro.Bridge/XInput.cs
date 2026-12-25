@@ -97,9 +97,9 @@ internal static partial class XInput
     [DllImport("xinput1_4.dll", EntryPoint = "XInputGetCapabilities")]
     private static extern int XInputGetCapabilities14(uint index, uint flags, out Capabilities capabilities);
 
-    /// <summary>Erweiterte Fähigkeiten mit VID/PID (Ordinal 108, nur in xinput1_4.dll vorhanden).</summary>
+    /// <summary>Erweiterte Fähigkeiten mit VID/PID (Ordinal 108, nur in xinput1_4.dll vorhanden). <paramref name="version"/> muss 1 sein.</summary>
     [DllImport("xinput1_4.dll", EntryPoint = "#108")]
-    private static extern int XInputGetCapabilitiesEx14(ref CapabilitiesEx capabilities, uint index, uint flags);
+    private static extern int XInputGetCapabilitiesEx14(uint version, uint index, uint flags, out CapabilitiesEx capabilities);
 
     public static bool Available14 { get; }
     public static bool Available9 { get; }
@@ -202,8 +202,7 @@ internal static partial class XInput
     {
         if (!HasCapabilitiesEx)
             return null;
-        var caps = new CapabilitiesEx();
-        return XInputGetCapabilitiesEx14(ref caps, (uint)index, 0) == 0 ? (caps.VendorId, caps.ProductId) : null;
+        return XInputGetCapabilitiesEx14(1, (uint)index, 0, out var caps) == 0 ? (caps.VendorId, caps.ProductId) : null;
     }
 
     /// <summary>Produktname aus VID/PID (bekannte Microsoft-Controller und gängige Xbox-Zubehör).</summary>
@@ -216,12 +215,12 @@ internal static partial class XInput
                 0x028E => "Xbox 360 Controller",
                 0x028F => "Xbox 360 Wireless Controller",
                 0x02A0 or 0x02A1 => "Xbox 360 Controller (Adapter)",
-                0x02D1 or 0x02DD or 0x02E3 or 0x02EA => "Xbox One Controller",
-                0x02E0 => "Xbox One S Controller",
-                0x02FD => "Xbox One S Controller",
-                0x0B00 or 0x0B0A => "Xbox Elite Series 2",
-                0x0B05 or 0x0B0C => "Xbox Elite Controller",
-                0x0B12 or 0x0B13 or 0x0B1E or 0x0B20 or 0x0B21 or 0x0B22 => "Xbox Wireless Controller (Series X|S)",
+                0x02D1 or 0x02DD => "Xbox One Controller",
+                0x02E0 or 0x02EA or 0x02FD or 0x0B20 => "Xbox One S Controller",
+                0x02E3 => "Xbox Elite Controller",
+                0x0B00 or 0x0B05 or 0x0B22 => "Xbox Elite Series 2",
+                0x0B0A or 0x0B0C or 0x0B21 => "Xbox Adaptive Controller",
+                0x0B12 or 0x0B13 => "Xbox Wireless Controller (Series X|S)",
                 0x0719 => "Xbox 360 Wireless Controller",
                 _ => "Xbox-Controller (Microsoft)",
             };
