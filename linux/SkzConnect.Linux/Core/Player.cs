@@ -6,13 +6,15 @@ namespace SkzConnect.Linux.Core;
 
 /// <summary>
 /// Ein Spielerplatz: ein Controller oder ein Joy-Con-Paar mit seinem virtuellen Xbox-360-Controller.
-/// Verarbeitung wie unter Windows/Android: zusammenführen → Belegung → Gyro-Stick → Ausgabe.
+/// Verarbeitung wie unter Windows/Android: zusammenführen → Belegung → Makros → Gyro-Stick → Ausgabe.
 /// </summary>
 public sealed class Player : IAsyncDisposable
 {
     private readonly object _lock = new();
     /// <summary>Druckzeiten für Turbo (beginnt bei jedem Drücken mit „an“).</summary>
     private readonly TurboClock _turbo = new();
+    /// <summary>Laufende Makros. Tastatur-Schritte (Key:) entfallen – der Dienst gibt nur ein Gamepad aus.</summary>
+    private readonly MacroPlayer _macros = new();
     private readonly Dictionary<Switch2Device, ControllerState> _states = [];
     private readonly Func<Settings> _settings;
     private UInputPad? _pad;
@@ -117,7 +119,9 @@ public sealed class Player : IAsyncDisposable
                     KodiButtonPressed?.Invoke(this, b);
 
         var output = Mapping.Evaluate(input, settings, turbo: _turbo);
-        var gamepad = output.Gamepad;
+        GamepadState gamepad;
+        lock (_macros) // die beiden Joy-Con eines Paars melden sich von eigenen Threads
+            gamepad = _macros.Apply(output.Gamepad, output.Macros, Environment.TickCount64);
         bool gyroStick = settings.GyroStick == GyroStickMode.Always
                          || settings.GyroStick == GyroStickMode.WhileAiming && gamepad.LeftTrigger > 40
                          || output.Specials.HasFlag(SpecialAction.GyroStick);

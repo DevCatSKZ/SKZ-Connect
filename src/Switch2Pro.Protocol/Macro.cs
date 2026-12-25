@@ -99,3 +99,61 @@ public sealed class MacroScript
         return null;
     }
 }
+
+/// <summary>
+/// Spielt die Makros eines Spielers ab: startet eines bei jedem neuen Drücken seiner Taste (nicht erneut, solange es läuft)
+/// und legt den aktuellen Schritt aller laufenden Makros auf das Gamepad. Eine Instanz je Spieler, nicht threadsicher.
+/// </summary>
+public sealed class MacroPlayer
+{
+    private readonly List<(string Text, MacroScript Script, long Start)> _running = [];
+    /// <summary>Makros, deren Taste gerade gehalten wird.</summary>
+    private readonly HashSet<string> _held = [];
+
+    /// <summary>Läuft gerade ein Makro?</summary>
+    public bool Active => _running.Count > 0;
+
+    /// <param name="pressed">Makros der gerade gedrückten Tasten (<see cref="Mapping.Output.Macros"/>).</param>
+    /// <param name="keys">Nimmt die Tastenkombinationen der Schritte „Key:…“ auf; null, wo es keine Tastatur-Ausgabe gibt
+    /// (Android, Linux) – ein solcher Schritt wirkt dann wie eine Pause.</param>
+    public GamepadState Apply(GamepadState g, IReadOnlyList<string> pressed, long nowMs, ISet<string>? keys = null)
+    {
+        // Schnellweg ohne Allokation: ~90 Berichte/s je Controller, fast immer ohne Makro.
+        if (pressed.Count == 0 && _running.Count == 0)
+        {
+            _held.Clear();
+            return g;
+        }
+        for (int k = 0; k < pressed.Count; k++)
+            if (!_held.Contains(pressed[k]) && !IsRunning(pressed[k]) && MacroScript.TryParse(pressed[k], out var script))
+                _running.Add((pressed[k], script, nowMs));
+        _held.Clear();
+        for (int k = 0; k < pressed.Count; k++)
+            _held.Add(pressed[k]);
+        for (int i = _running.Count - 1; i >= 0; i--)
+        {
+            var (_, script, start) = _running[i];
+            if (script.StepAt(nowMs - start) is not { } step)
+            {
+                _running.RemoveAt(i);
+                continue;
+            }
+            if (step.Keys is { } combo)
+                keys?.Add(combo);
+            foreach (var target in step.Buttons)
+                g = Mapping.Press(g, target);
+        }
+        return g;
+    }
+
+    /// <summary>Alle laufenden Makros abbrechen.</summary>
+    public void Clear() => _running.Clear();
+
+    private bool IsRunning(string text)
+    {
+        foreach (var m in _running)
+            if (m.Text == text)
+                return true;
+        return false;
+    }
+}

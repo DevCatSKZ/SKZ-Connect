@@ -384,7 +384,7 @@ internal sealed class Player : IDisposable
     private void ScheduleRepeat(PadInput input, ulong mac)
     {
         _repeat = (input, mac);
-        if (_macros.Count == 0 && !_flick.Active && !IsHeld(input))
+        if (!_macros.Active && !_flick.Active && !IsHeld(input))
             return;
         _repeatTimer ??= new System.Threading.Timer(_ => Repeat());
         _repeatTimer.Change(RepeatMs, Timeout.Infinite);
@@ -422,7 +422,7 @@ internal sealed class Player : IDisposable
             if (++_updates == 1)
                 Log.Info($"Spieler {Index + 1}: erste Eingabe am virtuellen Controller ({Kind.DisplayName()})");
             var keys = output.Keys;
-            gamepad = ApplyMacros(gamepad, output.Macros, keys);
+            gamepad = _macros.Apply(gamepad, output.Macros, Environment.TickCount64, keys);
             // Desktop-Modus (falls eingeschaltet und kein Spiel im Vordergrund): der Controller steuert Maus und
             // Tastatur; das Spiel bekommt Neutralstellung, Belegungen und Sonderaktionen ruhen.
             bool desktop = false;
@@ -604,39 +604,8 @@ internal sealed class Player : IDisposable
 
     /// <summary>Druckzeiten für Turbo (beginnt bei jedem Drücken mit „an“).</summary>
     private readonly TurboClock _turbo = new();
-    /// <summary>Laufende Makros (Skript, Startzeit) und die Makros, deren Taste gerade gehalten wird.</summary>
-    private readonly List<(string Text, MacroScript Script, long Start)> _macros = [];
-    private HashSet<string> _macroButtons = [];
-
-    /// <summary>
-    /// Startet Makros beim Drücken ihrer Taste (nicht erneut, solange sie läuft) und fügt den aktuellen Schritt
-    /// aller laufenden Makros zum Gamepad bzw. zu den Tastaturtasten hinzu. Aufruf unter <see cref="_output"/>.
-    /// </summary>
-    private GamepadState ApplyMacros(GamepadState g, IReadOnlyList<string> pressed, HashSet<string> keys)
-    {
-        long now = Environment.TickCount64;
-        foreach (var text in pressed)
-        {
-            if (_macroButtons.Contains(text) || _macros.Any(m => m.Text == text) || !MacroScript.TryParse(text, out var script))
-                continue;
-            _macros.Add((text, script, now));
-        }
-        _macroButtons = [.. pressed];
-        for (int i = _macros.Count - 1; i >= 0; i--)
-        {
-            var (_, script, start) = _macros[i];
-            if (script.StepAt(now - start) is not { } step)
-            {
-                _macros.RemoveAt(i);
-                continue;
-            }
-            if (step.Keys is { } combo)
-                keys.Add(combo);
-            foreach (var target in step.Buttons)
-                g = Mapping.Press(g, target);
-        }
-        return g;
-    }
+    /// <summary>Laufende Makros. Zugriff unter <see cref="_output"/>.</summary>
+    private readonly MacroPlayer _macros = new();
 
     /// <summary>Maustasten nach Flanken drücken/lösen, Gyro-Maus bewegen. Aufruf unter <see cref="_output"/>.</summary>
     private void UpdateSpecials(SpecialAction wanted, Motion? motion, Settings settings)

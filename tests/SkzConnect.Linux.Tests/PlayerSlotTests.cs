@@ -41,4 +41,24 @@ public class PlayerSlotTests
 
         Assert.Equal(1, pressed);
     }
+
+    /// <summary>Aus Windows übernommene Makros laufen auch hier – nach dem Loslassen der Taste bis zum Ende.</summary>
+    [Fact]
+    public async Task Makro_LaeuftNachDemLoslassenWeiter()
+    {
+        var settings = new Settings
+        {
+            Profiles = new() { [ControllerKind.Pro2] = new() { [ProButtons.A] = "Macro:X 5000" } },
+        };
+        var device = new Switch2Device("AA:BB:CC:DD:EE:01", ControllerKind.Pro2);
+        await using var player = new Player(0, () => settings);
+        player.Add(device);
+        player.OnState(device, new ControllerState { Kind = ControllerKind.Pro2, Buttons = ProButtons.A });
+        await Task.Delay(60);
+        long released = Environment.TickCount64;
+
+        player.OnState(device, new ControllerState { Kind = ControllerKind.Pro2 });
+
+        Assert.True(player.LastActivityTicks >= released); // die Ausgabe drückt noch X
+    }
 }

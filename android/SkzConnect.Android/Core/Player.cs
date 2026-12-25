@@ -143,7 +143,7 @@ public sealed class Player : IDisposable
         var output = Mapping.Evaluate(input, settings, turbo: _turbo);
         GamepadState gamepad;
         lock (_macros)
-            gamepad = ApplyMacros(output.Gamepad, output.Macros);
+            gamepad = _macros.Apply(output.Gamepad, output.Macros, System.Environment.TickCount64);
         bool gyroStick = settings.GyroStick == GyroStickMode.Always
                          || settings.GyroStick == GyroStickMode.WhileAiming && gamepad.LeftTrigger > 40
                          || output.Specials.HasFlag(SpecialAction.GyroStick);
@@ -166,59 +166,8 @@ public sealed class Player : IDisposable
         }
     }
 
-    // ---------- Makros ----------
-
-    /// <summary>Laufende Makros (Skript, Startzeit) und die Makros, deren Taste gerade gehalten wird.</summary>
-    private readonly List<(string Text, MacroScript Script, long Start)> _macros = [];
-    private readonly HashSet<string> _macroButtons = [];
-
-    /// <summary>
-    /// Startet Makros beim Drücken ihrer Taste (nicht erneut, solange sie läuft) und fügt den aktuellen Schritt
-    /// aller laufenden Makros zum Gamepad hinzu. Tastatur-Schritte (Key:) entfallen – unter Android gibt es
-    /// keine Tastatur-Ausgabe. Portierung von Player.ApplyMacros (Windows).
-    /// </summary>
-    private GamepadState ApplyMacros(GamepadState g, IReadOnlyList<string> pressed)
-    {
-        // Schnellweg ohne Allokation: ~90 Berichte/s je Controller, fast immer ohne Makro.
-        if (pressed.Count == 0 && _macros.Count == 0)
-        {
-            if (_macroButtons.Count > 0)
-                _macroButtons.Clear();
-            return g;
-        }
-        long now = System.Environment.TickCount64;
-        for (int k = 0; k < pressed.Count; k++)
-        {
-            string text = pressed[k];
-            bool known = _macroButtons.Contains(text);
-            if (!known)
-                foreach (var m in _macros)
-                    if (m.Text == text)
-                    {
-                        known = true;
-                        break;
-                    }
-            if (known || !MacroScript.TryParse(text, out var script))
-                continue;
-            _macros.Add((text, script, now));
-        }
-        _macroButtons.Clear();
-        for (int k = 0; k < pressed.Count; k++)
-            _macroButtons.Add(pressed[k]);
-        for (int i = _macros.Count - 1; i >= 0; i--)
-        {
-            var (_, script, start) = _macros[i];
-            if (script.StepAt(now - start) is not { } step)
-            {
-                _macros.RemoveAt(i);
-                continue;
-            }
-            // step.Keys (Tastatur) gibt es unter Android nicht – nur die Gamepad-Tasten werden gesetzt.
-            foreach (var target in step.Buttons)
-                g = Mapping.Press(g, target);
-        }
-        return g;
-    }
+    /// <summary>Laufende Makros. Tastatur-Schritte (Key:) entfallen – unter Android gibt es keine Tastatur-Ausgabe.</summary>
+    private readonly MacroPlayer _macros = new();
 
     private void OnRumble(byte large, byte small)
     {
@@ -232,7 +181,8 @@ public sealed class Player : IDisposable
     public void Dispose()
     {
         _output.Close();
-        _macros.Clear();
+        lock (_macros)
+            _macros.Clear();
         foreach (var d in Devices.ToList())
             d.Dispose();
         Devices.Clear();

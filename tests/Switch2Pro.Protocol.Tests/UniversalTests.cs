@@ -526,6 +526,33 @@ public class DsuTests
     }
 
     [Fact]
+    public void MacroPlayerRunsOncePerPress()
+    {
+        const string Text = "X 50, Key:Ctrl+C 50, Y 50";
+        var player = new MacroPlayer();
+        var keys = new HashSet<string>();
+        XButtons At(long ms, params string[] pressed) => player.Apply(default, pressed, ms, keys).Buttons;
+
+        Assert.Equal(XButtons.None, At(900));
+        Assert.False(player.Active);
+        Assert.Equal(XButtons.X, At(1000, Text));
+        Assert.Empty(keys);
+        Assert.Equal(XButtons.None, At(1060, Text));                             // Tastatur-Schritt
+        Assert.Equal(["Ctrl+C"], keys);
+        Assert.Equal(XButtons.Y, At(1110));                                      // losgelassen: läuft trotzdem zu Ende
+        Assert.Equal(XButtons.Y, At(1120, Text));                                // erneut gedrückt, während es läuft: kein Neustart
+        Assert.Equal(XButtons.None, At(1160, Text));
+        Assert.False(player.Active);
+        Assert.Equal(XButtons.None, At(1200, Text));                             // weiter gehalten: nicht noch einmal
+        Assert.Equal(XButtons.None, At(1210));
+        Assert.Equal(XButtons.X, At(1220, Text));                                // neu gedrückt
+        player.Clear();
+        Assert.Equal(XButtons.None, At(1230, Text));
+        // Ohne Tastatur-Ausgabe (Android, Linux) wirkt der Tastatur-Schritt wie eine Pause.
+        Assert.Equal(XButtons.X, new MacroPlayer().Apply(default, [Text], 0).Buttons);
+    }
+
+    [Fact]
     public void TurboAndMacroActionsRoundTrip()
     {
         foreach (var text in new[] { "Turbo:A", "Turbo:Key:Space", "Macro:A 80, Pause 40, A 80", "GyroStick", "GyroStickToggle" })

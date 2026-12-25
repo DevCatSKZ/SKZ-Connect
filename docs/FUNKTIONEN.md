@@ -297,7 +297,8 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 | `Macro:A 80, Pause 40, A 80` | Makro: bei jedem neuen Drücken einmal abgespielt |
 
 - **Makro-Format**: Schritte durch Komma; je Schritt Tasten (mit `+` gleichzeitig) oder `Key:…` oder `Pause`/`Warten`,
-  dann Dauer in ms (Standard 60, max. 5000), max. 64 Schritte.
+  dann Dauer in ms (Standard 60, max. 5000), max. 64 Schritte. Abgespielt von `MacroPlayer` (Protocol) unter Windows,
+  Android und Linux/Kodi; ohne Tastatur-Ausgabe (Android, Linux) wirkt ein `Key:`-Schritt wie eine Pause.
 - **Taste per Tastendruck belegen**: ⌨ neben der Taste klicken, Taste auf der Tastatur drücken.
 - **Vorrang**: Shift-Ebene (wenn aktiv) → Profil (benannt oder Standard) je Controller-Art → alte freie Umbelegung
   (`Remap`, nicht beim GameCube) → Standard.
