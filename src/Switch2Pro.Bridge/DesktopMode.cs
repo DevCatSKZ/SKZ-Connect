@@ -274,20 +274,27 @@ internal sealed class DesktopControl
         }
     }
 
-    /// <summary>Bildschirmtastatur von Windows öffnen bzw. wieder schließen.</summary>
-    private static void ToggleOnScreenKeyboard()
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindowW(string className, string? title);
+    [DllImport("user32.dll", SetLastError = true)] private static extern bool PostMessageW(IntPtr window, uint message, IntPtr w, IntPtr l);
+
+    /// <summary>
+    /// Bildschirmtastatur von Windows öffnen bzw. wieder schließen. Sie läuft mit höheren Rechten (UIAccess): WM_CLOSE und
+    /// damit Process.CloseMainWindow lehnt Windows ab (Fehler 5), den Befehl „Schließen“ des Fenstermenüs nimmt sie an.
+    /// </summary>
+    internal static void ToggleOnScreenKeyboard()
     {
         try
         {
-            var running = System.Diagnostics.Process.GetProcessesByName("osk");
-            if (running.Length > 0)
+            IntPtr keyboard = FindWindowW("OSKMainClass", null);
+            if (keyboard != IntPtr.Zero)
             {
-                foreach (var p in running)
-                    using (p)
-                        p.CloseMainWindow();
+                const uint WmSysCommand = 0x0112;
+                const int ScClose = 0xF060;
+                if (!PostMessageW(keyboard, WmSysCommand, ScClose, IntPtr.Zero))
+                    throw new System.ComponentModel.Win32Exception();
                 return;
             }
-            System.Diagnostics.Process.Start(new ProcessStartInfo("osk.exe") { UseShellExecute = true });
+            System.Diagnostics.Process.Start(new ProcessStartInfo("osk.exe") { UseShellExecute = true })?.Dispose();
         }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
