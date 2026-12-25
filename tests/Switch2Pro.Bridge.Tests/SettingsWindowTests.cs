@@ -47,6 +47,15 @@ public sealed class SettingsWindowTests
 
     private static void SetIndex(Player player, int index) => Set(player, "<Index>k__BackingField", index);
 
+    /// <summary>Im Hintergrund seltener zeichnen – dort läuft meist gerade ein Spiel.</summary>
+    [Fact]
+    public void LiveAnzeige_ImHintergrundGedrosselt()
+    {
+        Assert.Equal(16, SettingsForm.LiveInterval(active: true, covered: true));
+        Assert.Equal(100, SettingsForm.LiveInterval(active: false, covered: false));
+        Assert.Equal(1000, SettingsForm.LiveInterval(active: false, covered: true));
+    }
+
     [Fact]
     public void OrderBarFollowsSwapOfControllersWithTheSameName() => Sta(() =>
     {

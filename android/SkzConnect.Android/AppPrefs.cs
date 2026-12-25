@@ -1,4 +1,5 @@
 using Android.Content;
+using Android.OS;
 using Switch2Pro.Protocol;
 
 namespace SkzConnect.Android;
@@ -175,8 +176,33 @@ public static class AppPrefs
         return notice;
     }
 
+    private const int SaveDelayMs = 400;
+    private static Handler? _saveHandler;
+    private static bool _savePending;
+
+    /// <summary>
+    /// Für Regler: erst speichern, wenn sich kurz nichts mehr ändert – jeder Schritt schriebe sonst bis auf den Speicher
+    /// und die Oberfläche ruckelte. Die Werte gelten sofort. Nur aus dem Haupt-Thread; beim Verlassen der Oberfläche
+    /// holt <see cref="FlushSettings"/> das Speichern nach.
+    /// </summary>
+    public static void SaveSettingsSoon()
+    {
+        _saveHandler ??= new Handler(Looper.MainLooper!);
+        _saveHandler.RemoveCallbacksAndMessages(null);
+        _savePending = true;
+        _saveHandler.PostDelayed(FlushSettings, SaveDelayMs);
+    }
+
+    /// <summary>Aufgeschobenes Speichern jetzt erledigen.</summary>
+    public static void FlushSettings()
+    {
+        if (_savePending)
+            SaveSettings();
+    }
+
     public static void SaveSettings()
     {
+        _savePending = false; // ein noch geplanter Aufruf findet dann nichts mehr zu tun
         try
         {
             Settings.Save(SettingsPath);

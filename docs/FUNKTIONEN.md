@@ -577,6 +577,8 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   als neuer (`UpdateCheck.IsNewer`). Datei- und Setup-Version bleiben numerisch.
 - **Protokoll**: `%LOCALAPPDATA%\SKZ-Connect\bridge.log` (ab 1 MB einmal rotiert). Einstellungen:
   `%APPDATA%\SKZ-Connect\settings.json` (bei Änderung von außen neu geladen, 300 ms entprellt).
+  Änderungen im Einstellungsfenster (Android: an Reglern) werden 400 ms nach der letzten gespeichert, spätestens beim
+  Verlassen des Fensters und beim Beenden.
 - **Einstellungsdatei unlesbar** (`Settings.Load`/`Save`): Gespeichert wird über eine Zwischendatei, die vorige Fassung
   bleibt als `settings.json.bak`. Ist `settings.json` beim Start unlesbar oder fehlt sie, lädt SKZ Connect die `.bak`
   (`RestoredFromBackup`, Meldung „Einstellungen wiederhergestellt“) oder die Standardwerte (`LoadError`, Meldung

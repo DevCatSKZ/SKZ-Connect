@@ -120,8 +120,8 @@ Rückweg: Spiel → ViGEm-Vibration (`IVirtualPad.Rumble`) → `Player.OnGameRum
 `IControllerLink.SetRumble` → jede Verbindung wiederholt die Vibration selbst in ihrem Takt (Switch 2 BLE ~12 ms,
 Switch 1 über Bericht 0x10 alle 30 ms, Sony über eine eigene Sende-Schleife).
 
-Die Oberfläche liest den Zustand selbst (60-mal pro Sekunde, `SettingsForm._liveTimer`) über
-`ControllerOverview.LiveInput` – dieselbe Kette bis `Mapping.ToGamepad`, damit Anzeige und Spiel übereinstimmen.
+Die Oberfläche liest den Zustand selbst (60-mal pro Sekunde, `SettingsForm._liveTimer`; 10-mal, solange ein anderes
+Programm vorn ist, einmal, wenn dessen Fenster sie ganz verdeckt) über `ControllerOverview.LiveInput` – dieselbe Kette bis `Mapping.ToGamepad`, damit Anzeige und Spiel übereinstimmen.
 
 ---
 

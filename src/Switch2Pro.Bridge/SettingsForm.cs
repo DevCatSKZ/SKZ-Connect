@@ -709,9 +709,44 @@ internal sealed class SettingsForm : UiForm
         }
     }
 
+    private const int LiveMs = 16, LiveBackgroundMs = 100, LiveCoveredMs = 1000;
+
+    /// <summary>
+    /// Takt der Live-Anzeige: flüssig nur, solange ein Fenster von SKZ Connect vorn ist. Dahinter – meist läuft dann ein
+    /// Spiel – genügen 10 Bilder/s (zweiter Bildschirm), ganz verdeckt eines je Sekunde.
+    /// </summary>
+    internal static int LiveInterval(bool active, bool covered) => active ? LiveMs : covered ? LiveCoveredMs : LiveBackgroundMs;
+
+    /// <summary>Verdeckt das Fenster im Vordergrund (z. B. ein Vollbildspiel) dieses ganz?</summary>
+    private bool CoveredByForeground()
+    {
+        var front = GetForegroundWindow();
+        return front != IntPtr.Zero && front != Handle && GetWindowRect(front, out var r)
+               && Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom).Contains(Bounds);
+    }
+
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        _liveTimer.Interval = LiveMs; // nicht erst den langen Takt abwarten
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct WindowRect { public int Left, Top, Right, Bottom; }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool GetWindowRect(IntPtr window, out WindowRect rect);
+
     /// <summary>Live-Anzeige (~60-mal pro Sekunde): Übersicht bzw. gedrückte Tasten in der Tastenbelegung.</summary>
     private void Live()
     {
+        int pace = LiveInterval(ActiveForm is not null, CoveredByForeground());
+        if (_liveTimer.Interval != pace)
+            _liveTimer.Interval = pace;
         if (WindowState == FormWindowState.Minimized)
             return;
         RefreshControllerSubs();

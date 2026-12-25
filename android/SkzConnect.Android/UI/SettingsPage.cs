@@ -65,13 +65,13 @@ public sealed class SettingsPage(MainActivity host) : IPage
             "Spiele dürfen deine Controller vibrieren lassen.", S.RumbleEnabled,
             on => { S.RumbleEnabled = on; AppPrefs.SaveSettings(); }));
         col.AddView(Ui.SliderRow(host, "Vibrationsstärke", v => $"{v * 100:0} %", S.RumbleStrength, 0.1f, 1f, 0.05f,
-            v => { S.RumbleStrength = v; AppPrefs.SaveSettings(); }));
+            v => { S.RumbleStrength = v; AppPrefs.SaveSettingsSoon(); }));
         col.AddView(Ui.SliderRow(host, "Stick-Totzone",
             v => v < 0.005f ? L.T("Aus – jede kleinste Bewegung zählt") : L.F("{0} % – kleine Bewegungen um die Mitte werden ignoriert", (v * 100).ToString("0")),
-            S.StickDeadzone, 0f, 0.3f, 0.01f, v => { S.StickDeadzone = v; AppPrefs.SaveSettings(); }));
+            S.StickDeadzone, 0f, 0.3f, 0.01f, v => { S.StickDeadzone = v; AppPrefs.SaveSettingsSoon(); }));
         col.AddView(Ui.SliderRow(host, "Trigger-Totzone (ZL/ZR)",
             v => L.F("{0} % – erst ab hier zählt der Trigger als gedrückt", (v * 100).ToString("0")),
-            S.TriggerDeadzone, 0f, 0.4f, 0.01f, v => { S.TriggerDeadzone = v; AppPrefs.SaveSettings(); }));
+            S.TriggerDeadzone, 0f, 0.4f, 0.01f, v => { S.TriggerDeadzone = v; AppPrefs.SaveSettingsSoon(); }));
 
         // ---- Profile ----
         col.AddView(Ui.Section(host, "PROFILE"));
@@ -89,7 +89,7 @@ public sealed class SettingsPage(MainActivity host) : IPage
         col.AddView(Ui.ClickRow(host, "Gyro-Zielen", GyroText(S.GyroStick), ChooseGyro));
         col.AddView(Ui.SliderRow(host, "Gyro-Empfindlichkeit",
             v => L.F("Volle Stickauslenkung bei {0} °/s – kleiner = empfindlicher", v.ToString("0")),
-            S.GyroStickFullSpeed, 40f, 400f, 10f, v => { S.GyroStickFullSpeed = v; AppPrefs.SaveSettings(); }));
+            S.GyroStickFullSpeed, 40f, 400f, 10f, v => { S.GyroStickFullSpeed = v; AppPrefs.SaveSettingsSoon(); }));
         col.AddView(Ui.SwitchRow(host, "Gyro hoch/runter umkehren", "Für Spiele mit umgekehrter Kamera.",
             S.GyroStickInvertY, on => { S.GyroStickInvertY = on; AppPrefs.SaveSettings(); }));
         col.AddView(Ui.SwitchRow(host, "Gyro an Emulatoren senden (DSU)",

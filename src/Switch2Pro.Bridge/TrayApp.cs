@@ -23,12 +23,15 @@ internal sealed class TrayApp : ApplicationContext
     private Font? _boldFont;
     private DsuServer? _dsu;
     private readonly System.Windows.Forms.Timer _reloadTimer = new() { Interval = 300 };
+    /// <summary>Läuft, solange eine Änderung aus dem Einstellungsfenster noch nicht gespeichert ist (<see cref="SaveSettingsSoon"/>).</summary>
+    private readonly System.Windows.Forms.Timer _saveTimer = new() { Interval = 400 };
     /// <summary>Prüft jede Sekunde das Programm im Vordergrund und wählt das passende Profil.</summary>
     private readonly System.Windows.Forms.Timer _profileTimer = new() { Interval = 1000 };
 
     public TrayApp()
     {
         _ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
+        _saveTimer.Tick += (_, _) => SaveSettings();
         bool firstRun = !File.Exists(Paths.SettingsFile);
         _settings = Settings.Load(Paths.SettingsFile);
         // Sprache/Darstellung aus dem Installer (Befehlszeile, beim ersten Start die gemerkte Wahl des Setups, ältere
@@ -297,6 +300,7 @@ internal sealed class TrayApp : ApplicationContext
             }
             _pairingData.Close(); // neu öffnen, damit die eben eingesteckte Karte gezeigt wird
         }
+        FlushSettings(); // das Fenster sichert die Datei
         _pairingData = new PairingDataForm(_settings, () =>
         {
             SaveSettings();
@@ -385,13 +389,15 @@ internal sealed class TrayApp : ApplicationContext
         }
         _settingsForm = new SettingsForm(_settings, outputChanged =>
         {
-            SaveSettings();
+            SaveSettingsSoon();
             SyncWidget();
             ApplyConnectNotify();
             SyncCardWatcher();
             if (outputChanged)
                 _manager?.ApplyOutputMode();
         }, _manager, ShowWiiPairing, () => ShowPairingData(null));
+        _settingsForm.FormClosed += (_, _) => FlushSettings(); // auch beim Herunterfahren von Windows
+        _settingsForm.Deactivate += (_, _) => FlushSettings();
         _settingsForm.Show();
         _settingsForm.Activate();
     }
@@ -411,6 +417,7 @@ internal sealed class TrayApp : ApplicationContext
         }
         // Werte übernehmen statt das Objekt zu ersetzen – das offene Einstellungsfenster arbeitet darauf.
         _settings.CopyFrom(fresh);
+        _saveTimer.Stop(); // die Datei von außen gilt, sonst überschriebe sie das aufgeschobene Speichern gleich wieder
         Theme.Init(_settings.Theme, _settings.Transparency, _settings.ColorScheme);
         _icon.ContextMenuStrip!.Renderer = Theme.MenuRenderer();
         _icon.ContextMenuStrip.ForeColor = Theme.Current.Text;
@@ -458,8 +465,27 @@ internal sealed class TrayApp : ApplicationContext
         }
     }
 
+    /// <summary>
+    /// Erst speichern, wenn sich kurz nichts mehr ändert: Jeder Schritt eines Reglers im Einstellungsfenster ändert die
+    /// Einstellungen, und jedes Speichern schreibt bis auf den Datenträger (~20 ms) – beim Ziehen ruckelte die Oberfläche.
+    /// Gilt sofort (im Speicher); geschrieben wird spätestens beim Schließen des Fensters und beim Beenden.
+    /// </summary>
+    private void SaveSettingsSoon()
+    {
+        _saveTimer.Stop();
+        _saveTimer.Start();
+    }
+
+    /// <summary>Aufgeschobenes Speichern jetzt erledigen.</summary>
+    private void FlushSettings()
+    {
+        if (_saveTimer.Enabled)
+            SaveSettings();
+    }
+
     private void SaveSettings()
     {
+        _saveTimer.Stop();
         if (_settingsWatcher is not null)
             _settingsWatcher.EnableRaisingEvents = false;
         try
@@ -1117,6 +1143,8 @@ internal sealed class TrayApp : ApplicationContext
         _autoPairCts.Cancel();
         _icon.Visible = false;
         _settingsForm?.Close();
+        FlushSettings();
+        _saveTimer.Dispose();
         _widget?.Close();
         _settingsWatcher?.Dispose();
         _cardWatcher?.Dispose();

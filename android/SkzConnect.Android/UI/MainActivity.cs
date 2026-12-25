@@ -226,6 +226,7 @@ public sealed class MainActivity : AppCompatActivity
 
     protected override void OnPause()
     {
+        AppPrefs.FlushSettings();
         ControllerService.Changed -= QueueRefresh;
         OutputRouter.Changed -= QueueRefresh;
         TouchService.StateChanged -= QueueRefresh;
