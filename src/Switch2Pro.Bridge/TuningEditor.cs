@@ -19,7 +19,8 @@ internal static class KindInfo
     public static bool HasMotion(ControllerKind k) =>
         k is ControllerKind.Pro2 or ControllerKind.JoyCon2Left or ControllerKind.JoyCon2Right or ControllerKind.JoyConPair
             or ControllerKind.Pro1 or ControllerKind.JoyCon1Left or ControllerKind.JoyCon1Right or ControllerKind.WiiRemote
-            or ControllerKind.DualShock4 or ControllerKind.DualSense;
+            or ControllerKind.DualShock4 or ControllerKind.DualSense
+            or ControllerKind.Gamepad; // je nach Modell, siehe IControllerLink.HasMotion
 
     /// <summary>Alle Controller-Arten, für die sich eigene Belegungen und Werte festlegen lassen.</summary>
     public static readonly ControllerKind[] Configurable =

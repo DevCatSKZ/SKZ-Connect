@@ -51,6 +51,7 @@ braucht deshalb keine Android-Workload.
 | `PlayStationDevices.cs` | Liste der PlayStation-Controller (auch HORI, Razer, Nacon …), Fähigkeiten, Funkempfänger, LED-Reset |
 | `Touch.cs` | Touchpad: Finger lesen/schreiben, Touchpad als Maus |
 | `GamepadDatabase.cs`, `GamepadMapping.cs`, `HidGamepadLayout.cs` | Weitere Gamepads: Zuordnungen aus der SDL_GameControllerDB (`Data/gamecontrollerdb.txt`), rohe Tasten/Achsen → Controller-Zustand, Zählweise unter Windows |
+| `EightBitDo.cs` | 8BitDo-Berichte mit Gyro und Akku, Fähigkeiten je Modell, Vibration; Vibration der Logitech-Gamepads |
 | `Evdev.cs`, `EvdevDecoder.cs` | Eingabegeräte des Linux-Kernels: Controller erkennen, zusammengehörige Geräte zusammenfassen, Ereignisse → `ControllerState` (Linux und Android) |
 | `XboxPad.cs` | XInput-Zustand → `ControllerState`, Akku, Modellname aus VID/PID |
 | `XboxBtReport.cs` | Virtueller Xbox-One-S-Controller (045E:02FD) als HID-Gerät: Deskriptor, Bericht, UHID-Befehle – Ausgabe unter Android |

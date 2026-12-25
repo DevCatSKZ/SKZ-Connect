@@ -43,7 +43,7 @@ Without installing: [portable version](troubleshooting.md#portable-version).
 | Xbox | As usual via USB, Bluetooth or the Xbox Wireless Adapter. Over Bluetooth, “Pair controller …” can also pair the controller (hold the pairing button on top). |
 | PlayStation controllers by other brands (e.g. HORI, Razer, Nacon) | Plug in the USB cable or wireless receiver; set the switch on the controller to PS4 or PS5, if there is one. |
 | Wired Switch controllers (HORI, PowerA, PDP, Turtle Beach) | Plug in the USB cable. |
-| Other gamepads (e.g. 8BitDo, Google Stadia, Logitech) | Connect via USB or in the Windows Bluetooth settings. SKZ Connect recognizes models from a bundled list. Can be turned off under *Use other gamepads*. |
+| Other gamepads (e.g. 8BitDo, Google Stadia, Logitech) | Connect via USB or in the Windows Bluetooth settings. SKZ Connect recognizes models from a bundled list. Rumble with Stadia, many 8BitDo models and Logitech F510/F710; gyro and battery level with many 8BitDo models. Can be turned off under *Use other gamepads*. |
 | Bluetooth controllers by PowerA and others (“Lic Pro Controller”) | Hold the SYNC button; pairing and use like a Switch Pro Controller – but no NFC and usually no rumble. |
 
 After that, a single button press is enough next time. Up to 8 controllers work at the same time.

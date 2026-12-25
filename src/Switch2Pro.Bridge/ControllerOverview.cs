@@ -359,7 +359,7 @@ internal sealed class ControllerOverview : Panel
         private Player? _player;
         private ControllerKind _builtFor = ControllerKind.Unknown;
         /// <summary>Lässt sich der Controller dieser Karte vibrieren? Bestimmt Knöpfe und Regler.</summary>
-        private bool _canRumble = true;
+        private bool _canRumble = true, _hasMotion = true;
         private bool _expanded;
         public bool IsExpanded => _expanded;
 
@@ -514,7 +514,7 @@ internal sealed class ControllerOverview : Panel
             _extrasGroup = null;
             var links = player.Links;
             _tabs.SetShown(TabTuning, KindInfo.HasSticks(kind) || KindInfo.HasAnalogTriggers(kind) || KindInfo.HasRumble(kind));
-            _tabs.SetShown(TabGyro, KindInfo.HasMotion(kind));
+            _tabs.SetShown(TabGyro, KindInfo.HasMotion(kind) && _hasMotion);
             _tabs.SetShown(TabJoyCon, links.Count > 0 && links.All(l => l.Kind.IsJoyCon()));
             _tabs.SetShown(TabExtras, ExtrasAvailable(CurrentSettings));
             _details = null;
@@ -716,7 +716,7 @@ internal sealed class ControllerOverview : Panel
 
         private Control? GyroPage(ControllerKind kind)
         {
-            if (!KindInfo.HasMotion(kind))
+            if (!KindInfo.HasMotion(kind) || !_hasMotion)
                 return null;
             _calibrate = new GlyphButton("Kalibrieren", Glyph.Gauge);
             _calibrate.Click += async (_, _) => await CalibrateAsync();
@@ -1160,6 +1160,11 @@ internal sealed class ControllerOverview : Panel
                 _builtFor = ControllerKind.Unknown; // Seiten mit bzw. ohne Vibration neu bauen
                 _identify.Visible = _canRumble;
                 PerformLayout();
+            }
+            if (_hasMotion != player.HasMotion)
+            {
+                _hasMotion = player.HasMotion;
+                _builtFor = ControllerKind.Unknown; // Reiter „Gyro“ zeigen bzw. ausblenden
             }
             string title = $"Spieler {player.Index + 1}  ·  {player.DisplayName(settings)}" + (player.GyroMouseActive ? "  ·  Gyro-Maus" : "") + (player.GyroStickActive ? "  ·  Gyro-Stick" : "");
             if (title != _rawTitle)

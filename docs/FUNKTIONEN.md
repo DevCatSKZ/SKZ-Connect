@@ -22,7 +22,7 @@ Fundstellen in Klammern (`Datei`/`Klasse`), damit sich Details schnell nachschla
 | DualShock 4 (Sony) | USB und Bluetooth Classic HID (VID 054C, PID 05C4/09CC/0BA0) | Tasten, Touchpad (2 Finger, Klick), Sticks, analoge Trigger, Gyro/Beschl., Akku | Vibration, Lichtleiste |
 | DualSense / DualSense Edge (Sony) | USB und Bluetooth Classic HID (VID 054C, PID 0CE6/0DF2) | wie DualShock 4 + Mikro-Taste, Edge-Fn- und -Rücktasten | Vibration, Lichtleiste, Spieler-LEDs, Mikro-LED |
 | PlayStation-Controller anderer Hersteller (HORI, Razer, Nacon, Victrix, Qanba … – Liste in `PlayStationDevices.Known`) | USB, teils Bluetooth oder Funkempfänger | wie DualShock 4 bzw. DualSense, soweit vorhanden | Vibration, Lichtleiste, Spieler-LEDs, soweit vorhanden |
-| Weitere Gamepads (8BitDo, Stadia, Logitech … – `GamepadDatabase`, Daten aus der SDL_GameControllerDB) | USB und Bluetooth HID | Tasten, Sticks, Trigger, Steuerkreuz | – |
+| Weitere Gamepads (8BitDo, Stadia, Logitech … – `GamepadDatabase`, Daten aus der SDL_GameControllerDB) | USB und Bluetooth HID | Tasten, Sticks, Trigger, Steuerkreuz; bei vielen 8BitDo-Modellen Gyro und Akku | Vibration bei Stadia, vielen 8BitDo-Modellen und Logitech F510/F710/RumblePad 2 |
 | Xbox-Controller (360, One, Series, Elite, XInput-kompatible) | beliebig (USB, Bluetooth, Xbox-Wireless-Adapter) – über **XInput** | Tasten, Sticks, analoge Trigger, Guide-Taste, Akku | Vibration direkt über XInput; **nativ**, virtueller Controller nur mit `Settings.XboxRemap` |
 
 Bis zu **8 Spieler** gleichzeitig (`ControllerManager.MaxPlayers`). Der 9. Controller wird abgewiesen (Einblendung
@@ -192,7 +192,12 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   XInput-Plätze belegen. Ohne HidHide oder wenn das Gerät nicht eindeutig ist, bleibt der Controller nativ.
 - **Weitere Gamepads** (`GamepadHidLink`, `Settings.OtherGamepads`, Standard an): HID-Gamepads, die in der mitgelieferten
   SDL_GameControllerDB stehen; Tasten und Achsen liest `HidGamepadReader` über den HID-Deskriptor, die Zuordnung macht
-  `HidGamepadLayout`/`GamepadMapping`. Unbekannte Modelle bleiben unberührt. Keine Vibration, kein Gyro.
+  `HidGamepadLayout`/`GamepadMapping`. Unbekannte Modelle bleiben unberührt.
+  - **8BitDo** (`EightBitDo`): Modelle mit eigenem Berichtsformat liefern Gyro, Akku und Vibration, soweit Modell, Firmware
+    und Verbindungsart es zulassen; das wird beim Verbinden abgefragt. Sonst gelten Tasten, Sticks und Trigger aus der Liste.
+  - **Stadia** und **Logitech** (`LogitechRumble`: F510, F710 und RumblePad 2 im DirectInput-Modus): Vibration, kein Gyro.
+  - Laufende Vibration wird alle 2 s wiederholt und beim Trennen beendet. Den Reiter „Gyro“ gibt es nur bei Controllern
+    mit Bewegungssensor (`IControllerLink.HasMotion`).
 - **Eigene virtuelle Pads nie als echt melden:** ViGEm-Xbox-360-Controller melden sich ebenfalls über XInput.
   `XInput.SetVirtualSlot` markiert die von SKZ Connect angelegten Plätze (`Xbox360Pad` registriert seinen
   `UserIndex`, `IsVirtual` filtert sie) – ein virtueller Controller wird nie als physischer Xbox-Controller

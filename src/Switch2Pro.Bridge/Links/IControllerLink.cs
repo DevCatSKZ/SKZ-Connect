@@ -47,6 +47,8 @@ internal interface IControllerLink : IAsyncDisposable
     bool IsLost { get; }
     /// <summary>Kann SKZ Connect diesen Controller vibrieren lassen?</summary>
     bool HasRumble => KindInfo.HasRumble(Kind);
+    /// <summary>Hat dieser Controller Bewegungssensoren, die SKZ Connect lesen kann?</summary>
+    bool HasMotion => KindInfo.HasMotion(Kind);
     /// <summary>Joy-Con 2 steckt im Charging Grip (dessen GL/GR-Tasten sind dann eingeschaltet).</summary>
     bool InGrip => false;
     /// <summary>Eigener Gerätename (z. B. Kabel-Gamepads von HORI/PowerA), sonst null = Name der Controller-Art.</summary>

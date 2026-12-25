@@ -199,6 +199,10 @@ Tasten, Achsen und Steuerkreuze des Geräts:
 - **Linux/Android** (`Evdev.cs`): Tasten ab `BTN_JOYSTICK` aufsteigend, danach die darunter; Achsen aufsteigend ohne `ABS_HAT*`.
   Für hid-playstation, hid-nintendo, xpad und Xbox über Bluetooth gelten feste Belegungen.
 - **hid-wiimote** legt Fernbedienung, Beschleunigung, MotionPlus, Nunchuk/Classic und Wii U Pro als eigene Eingabegeräte an.
+- **8BitDo unter Windows** (`EightBitDo.cs`): Berichte 01/03/04, volles Format nach Lesen des Feature-Berichts 06 (Ultimate 3: 30
+  mit den Fähigkeiten); Steuerkreuz Byte 1, Sticks 2–5, Trigger R/L 6/7, Tasten 8–10, Akku 14 (Bit 7 = lädt), Beschleunigung
+  ab 15 und Gyro ab 21 (je 3 × int16). Vibration: `05 <groß> <klein> 00 00`.
+- **Logitech RumblePad 2, F510, F710** (046D:C218/C219): Vibration `51 00 <klein> 00 <groß> 00 00`, aus `F3 00 00 00 00 00 00`.
 
 ## 6. Bluetooth-Kopplung klassischer Controller (Windows-API)
 `BluetoothFindFirstDevice` mit Suche (Inquiry, Dauer `cTimeoutMultiplier` × 1,28 s; SKZ Connect: 1) liefert auch

@@ -12,6 +12,7 @@ public sealed class GamepadHidTests
     [InlineData(@"\\?\hid#{00001812-0000-1000-8000-00805f9b34fb}_dev_vid&0218d1_pid&9400_rev&0100_001122334455#9&1&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}")]
     [InlineData(@"\\?\hid#vid_046d&pid_c216#7&1&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}")] // Logitech F310 (Schalter auf D)
     [InlineData(@"\\?\hid#vid_2dc8&pid_6001#7&1&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}")] // 8BitDo SN30 Pro
+    [InlineData(@"\\?\hid#vid_2dc8&pid_2067#7&1&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}")] // 8BitDo Ultimate 3C+ (nicht in der Datenbank)
     public void BekannteGamepads(string path) => Assert.True(GamepadHidLink.IsCandidate(path, out _));
 
     [Theory]
