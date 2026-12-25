@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Gemeinsames für Dienst (service.py) und Menü (default.py): Pfade, Texte, Einstellungen, Status."""
 
+import glob
 import json
 import os
 import platform
@@ -336,13 +337,18 @@ def notifications_enabled():
 
 # ---------- Status ----------
 
+ANDROID_STATUS_JSON = '/sdcard/Documents/SKZ-Connect/status.json'
+
+
 def _status_candidates():
     """Alle Orte, an denen eine status.json liegen kann. Unter Android darf die SKZ-Connect-App nicht in
     Kodis Datenordner schreiben – sie legt die Datei im gemeinsamen Dokumente-Ordner ab (bis Android 10
-    alternativ in ihrem externen App-Ordner)."""
+    alternativ in ihrem externen App-Ordner). Gehört dort eine alte status.json einer früheren Installation, vergibt
+    Android für die neue einen anderen Namen, z. B. „status (1).json“ – die frischeste Datei zählt."""
     yield STATUS_JSON
     if xbmc.getCondVisibility('System.Platform.Android'):
-        yield '/sdcard/Documents/SKZ-Connect/status.json'
+        yield ANDROID_STATUS_JSON
+        yield from sorted(glob.glob(os.path.join(os.path.dirname(ANDROID_STATUS_JSON), 'status (*).json')))
         yield '/sdcard/Android/data/com.devcatskz.skzconnect/files/status.json'
 
 

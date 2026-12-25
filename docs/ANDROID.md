@@ -262,7 +262,7 @@ Linux-Dienst, damit Menü und Home-Widget des Kodi-Add-ons ihn anzeigen:
   bei dieser Datei und versucht bei jedem Start, wieder `status.json` zu bekommen. Solange sie die Ausweichdatei nutzt
   (`KodiStatusWriter.FallbackName`), steht das im Protokoll und **sichtbar in Hilfe › Kodi** (die Karte ist dann schon
   aufgeklappt): alte `status.json` mit einem Dateimanager löschen, SKZ Connect beenden und wieder öffnen. Das Kodi-Add-on
-  liest nur `status.json` und zeigt bis dahin keinen Stand.
+  liest auch `status (n).json` und nimmt die frischeste Datei; ältere Add-on-Versionen kennen nur `status.json`.
 
 ## Oberfläche
 

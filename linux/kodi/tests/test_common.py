@@ -201,6 +201,17 @@ class ReadStatusTest(unittest.TestCase):
         candidates = list(common._status_candidates())
         self.assertIn('/sdcard/Documents/SKZ-Connect/status.json', candidates)
 
+    def test_android_liest_ausweichdatei(self):
+        folder = os.path.join(common.DATA_DIR, 'dokumente')
+        os.makedirs(folder)
+        self.addCleanup(shutil.rmtree, folder)
+        STATE.conditions = {ANDROID}
+        with mock.patch.object(common, 'ANDROID_STATUS_JSON', os.path.join(folder, 'status.json')):
+            self.write({'state': 'running', 'version': 'alt'}, age=3600, path=common.ANDROID_STATUS_JSON)
+            self.assertIsNone(common.read_status())
+            self.write({'state': 'running', 'version': 'neu'}, age=1, path=os.path.join(folder, 'status (1).json'))
+            self.assertEqual(common.read_status()['version'], 'neu')
+
     def test_frischeste_datei_gewinnt(self):
         old = self.write({'state': 'running', 'platform': 'linux'}, age=10,
                          path=os.path.join(common.DATA_DIR, 'alt.json'))

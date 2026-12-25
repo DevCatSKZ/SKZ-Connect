@@ -208,7 +208,7 @@ Xbox/PlayStation/Switch 1/Wii ──► BlueZ (bluetoothd, D-Bus) ◄───�
     einmal neu starten.
   - **Android:** Die App darf nicht in Kodis Datenordner schreiben (Scoped Storage). Sie legt die Datei ab SKZ Connect
     für Android **0.9.3** über MediaStore in `/sdcard/Documents/SKZ-Connect/status.json` ab (Android 8/9: externer
-    App-Ordner); das Add-on liest dort mit
+    App-Ordner); das Add-on liest dort mit, auch Ausweichnamen wie `status (1).json` nach einer Neuinstallation
     ([KodiStatusWriter.cs](../android/SkzConnect.Android/Kodi/KodiStatusWriter.cs)). Ob Kodi ab Android 11 die Datei ohne
     „Zugriff auf alle Dateien“ lesen darf, ist **ungeprüft**.
   - **macOS** (und iOS/tvOS): Es gibt keine SKZ-Connect-App – das Add-on zeigt „Nur Anzeige – SKZ Connect gibt es für macOS
