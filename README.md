@@ -1,4 +1,4 @@
-<p align="center"><img src="installer/art/SKZ-Connect-glyph.png" width="96" alt="SKZ Connect"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/DevCatSKZ/SKZ-Connect/main/installer/art/SKZ-Connect-glyph.png" width="96" alt="SKZ Connect"></p>
 
 # SKZ Connect
 
@@ -6,7 +6,7 @@
 
 SKZ Connect bringt Nintendo-, PlayStation- und weitere Controller als Xbox- oder DualShock-4-Controller in Windows-Spiele und Emulatoren. Für Switch-2-Controller gibt es zusätzlich eine Android-App, ein Kodi-/LibreELEC-Add-on und einen Linux-Dienst für SteamOS.
 
-[Deutsch](README.md) · [English](README.en.md) · [Website](https://devcatskz.github.io/SKZ-Connect/)
+[Deutsch](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/README.md) · [English](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/README.en.md) · [Website](https://devcatskz.github.io/SKZ-Connect/)
 
 ![SKZ Connect – demo](https://devcatskz.github.io/SKZ-Connect/screenshots/uebersicht.png?v=1.0.29)
 
@@ -31,7 +31,7 @@ SKZ Connect bringt Nintendo-, PlayStation- und weitere Controller als Xbox- oder
 
 ## Controller und Voraussetzungen
 
-Windows unterstützt Switch 1/2 und NSO, Wii/Wii U, DualShock 4 und DualSense sowie ausgewählte Kabel-Pads. Xbox-Controller nutzen die native Windows-Unterstützung; SKZ Connect ergänzt Anzeige und Belegung. Der Geräteumfang unterscheidet sich je Plattform: [Controller und Einrichtung](docs/anleitung/windows.md).
+Windows unterstützt Switch 1/2 und NSO, Wii/Wii U, DualShock 4 und DualSense sowie ausgewählte Kabel-Pads. Xbox-Controller nutzen die native Windows-Unterstützung; SKZ Connect ergänzt Anzeige und Belegung. Der Geräteumfang unterscheidet sich je Plattform: [Controller und Einrichtung](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/docs/anleitung/windows.md).
 
 Android unterstützt in SKZ Connect ausschließlich Switch-2-Controller. Andere Gamepads können direkt vom Betriebssystem unterstützt werden. Auf LibreELEC übernimmt Linux die Eingaben zusätzlich gekoppelter Fremdcontroller.
 
@@ -39,12 +39,12 @@ Das Windows-Setup installiert ViGEmBus und HidHide. App und Setup sind nicht cod
 
 ## Dokumentation und Datenschutz
 
-[Windows](docs/anleitung/windows.md) · [Android](docs/anleitung/android.md) · [Kodi](docs/anleitung/kodi.md) · [SteamOS/Linux](docs/anleitung/steamos.md) · [Problemlösung](docs/anleitung/hilfe.md) · [Entwicklerdokumentation](docs/README.md) · [Bauen und testen](docs/BUILDING.md)
+[Windows](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/docs/anleitung/windows.md) · [Android](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/docs/anleitung/android.md) · [Kodi](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/docs/anleitung/kodi.md) · [SteamOS/Linux](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/docs/anleitung/steamos.md) · [Problemlösung](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/docs/anleitung/hilfe.md) · [Entwicklerdokumentation](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/docs/README.md) · [Bauen und testen](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/docs/BUILDING.md)
 
 Kein Konto, keine Werbung, keine Telemetrie. Controllerbetrieb funktioniert offline; die Windows-App kann GitHub auf Updates prüfen. Fehler bitte als [Issue](https://github.com/DevCatSKZ/SKZ-Connect/issues) melden. Diagnoseberichte vor dem Teilen auf persönliche Angaben prüfen.
 
 ## Lizenz
 
-[MIT](LICENSE), © 2026 devcatskz. [Komponenten Dritter](THIRD-PARTY-NOTICES.md).
+[MIT](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/LICENSE), © 2026 devcatskz. [Komponenten Dritter](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/THIRD-PARTY-NOTICES.md).
 
 Inoffizielles Projekt ohne Verbindung zu Nintendo, Sony oder Microsoft. Marken gehören ihren jeweiligen Inhabern.

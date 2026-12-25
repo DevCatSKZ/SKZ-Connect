@@ -100,7 +100,7 @@ Menü (⋮) › „Eingeschränkte Einstellungen zulassen“.
 
 ### Kodi zeigt den Stand von SKZ Connect nicht an
 
-Nach einer Neuinstallation von SKZ Connect kann noch eine alte `status.json` in `Documents/SKZ Connect` liegen, die die
+Nach einer Neuinstallation von SKZ Connect kann noch eine alte `status.json` in `Documents/SKZ-Connect` liegen, die die
 App nicht ändern darf; *Hilfe › Kodi* weist dann darauf hin. Die alte Datei mit einem Dateimanager löschen, SKZ Connect
 beenden und wieder öffnen. Außerdem Kodi den Zugriff auf Dateien erlauben.
 
@@ -131,7 +131,7 @@ root-Rechte nicht.
 
 ### Im Begleitmodus bleibt die Anzeige leer
 
-Die SKZ-Connect-App auf demselben Gerät muss laufen (Android ab 0.9.1). Wurde Kodi erst nach SKZ Connect installiert,
+Die SKZ-Connect-App auf demselben Gerät muss laufen (Android ab 0.9.3). Wurde Kodi erst nach SKZ Connect installiert,
 SKZ Connect einmal neu starten. Unter macOS gibt es keine App, dort bleibt die Anzeige leer.
 
 ## Portable Version

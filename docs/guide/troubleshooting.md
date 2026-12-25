@@ -98,7 +98,7 @@ App info › menu (⋮) › “Allow restricted settings”.
 
 ### Kodi does not show SKZ Connect's status
 
-After reinstalling SKZ Connect, an old `status.json` may remain in `Documents/SKZ Connect` that the app is not allowed to
+After reinstalling SKZ Connect, an old `status.json` may remain in `Documents/SKZ-Connect` that the app is not allowed to
 change; *Help › Kodi* then points this out. Delete the old file with a file manager, exit SKZ Connect and open it
 again. Also allow Kodi access to files.
 
@@ -130,7 +130,7 @@ root privileges.
 
 ### The display stays empty in companion mode
 
-The SKZ Connect app must be running on the same device (on Android, 0.9.1 or later). If Kodi was installed after
+The SKZ Connect app must be running on the same device (on Android, 0.9.3 or later). If Kodi was installed after
 SKZ Connect, restart SKZ Connect once. On macOS there is no app, so the display stays empty.
 
 ## Portable version

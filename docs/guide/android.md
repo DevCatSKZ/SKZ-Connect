@@ -1,6 +1,6 @@
 # SKZ Connect for Android (beta)
 
-[Deutsch](../anleitung/android.md) · **English** · As of version 0.9.1
+[Deutsch](../anleitung/android.md) · **English** · As of version 0.9.6
 
 SKZ Connect for Android connects **Switch 2 controllers** (Pro Controller 2, Joy-Con 2 individually or as a pair,
 GameCube controller) to your phone or tablet via Bluetooth LE. Games and emulators see a virtual Xbox controller; for
@@ -28,8 +28,9 @@ them.
 
 ## Installation
 
-1. Download and open
-   [SKZ-Connect-Android-0.9.1.apk](https://github.com/DevCatSKZ/SKZ-Connect/releases/download/v1.0.22/SKZ-Connect-Android-0.9.1.apk).
+1. Download `SKZ-Connect-Android-<version>.apk` from the
+   [latest release](https://github.com/DevCatSKZ/SKZ-Connect/releases/latest) and open it. Uninstall a beta up to
+   0.9.2 first; since 0.9.3, SKZ Connect installs as a separate app.
    Android asks once whether your browser or file manager may install apps: allow it.
 2. The app does not come from the Play Store. If Play Protect warns about an unknown app: “More details” ›
    “Install anyway”.
