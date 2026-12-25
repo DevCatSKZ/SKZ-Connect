@@ -58,7 +58,9 @@ internal sealed class Switch2BleLink : IControllerLink
     private async Task CheckGripAsync(CancellationToken ct)
     {
         var reply = await SendCommandAsync(Commands.GripInfo(), ct, attempts: 1);
-        bool inGrip = reply is not null && Commands.IsInGrip(reply);
+        if (reply is null)
+            return; // keine Antwort (Funk ausgelastet) heißt nicht „herausgenommen“ – nächste Abfrage in 5 s
+        bool inGrip = Commands.IsInGrip(reply);
         if (inGrip && !InGrip)
         {
             await SendCommandAsync(Commands.EnableGripButtons(true), ct, attempts: 2);

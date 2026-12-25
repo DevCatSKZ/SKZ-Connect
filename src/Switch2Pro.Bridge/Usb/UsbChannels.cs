@@ -81,6 +81,10 @@ internal sealed class WinUsbChannel : IDisposable
     private readonly byte _outPipe, _inPipe;
     private readonly object _gate = new();
     private bool _disposed;
+    /// <summary>Die letzte Antwort blieb aus und kann noch nachkommen.</summary>
+    private bool _late;
+
+    private const uint ReplyTimeoutMs = 300, DrainTimeoutMs = 20;
 
     public WinUsbChannel(string path)
     {
@@ -105,7 +109,8 @@ internal sealed class WinUsbChannel : IDisposable
             if (_inPipe == 0 || _outPipe == 0)
                 throw new InvalidOperationException("Bulk-Endpunkte des Controllers nicht gefunden");
             SetTimeout(_outPipe, 1000);
-            SetTimeout(_inPipe, 300);
+            SetTimeout(_inPipe, ReplyTimeoutMs);
+            DrainCore(); // ungelesene Antwort einer hart beendeten Sitzung
         }
         catch
         {
@@ -118,12 +123,38 @@ internal sealed class WinUsbChannel : IDisposable
     private void SetTimeout(byte pipe, uint ms) =>
         WinUsb_SetPipePolicy(_usb, pipe, PIPE_TRANSFER_TIMEOUT, sizeof(uint), ref ms);
 
+    /// <summary>
+    /// Liegengebliebene Antworten verwerfen – sonst läse jeder weitere Befehl die Antwort des vorigen.
+    /// (WinUsb_FlushPipe leert nur den Puffer in Windows, nicht den des Controllers.)
+    /// </summary>
+    public void Drain()
+    {
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            DrainCore();
+        }
+    }
+
+    private void DrainCore()
+    {
+        SetTimeout(_inPipe, DrainTimeoutMs);
+        var buffer = new byte[256];
+        for (int i = 0; i < 16 && WinUsb_ReadPipe(_usb, _inPipe, buffer, (uint)buffer.Length, out _, IntPtr.Zero); i++)
+        {
+        }
+        SetTimeout(_inPipe, ReplyTimeoutMs);
+        _late = false;
+    }
+
     /// <summary>Sendet einen Befehl und liest die Antwort (null = keine Antwort / Fehler).</summary>
     public byte[]? Transact(byte[] command)
     {
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_late)
+                DrainCore();
             if (!WinUsb_WritePipe(_usb, _outPipe, command, (uint)command.Length, out _, IntPtr.Zero))
                 throw new Win32Exception(Marshal.GetLastWin32Error(), $"USB-Befehl {command[0]:X2}/{command[3]:X2} nicht gesendet");
             var buffer = new byte[256];
@@ -132,7 +163,10 @@ internal sealed class WinUsbChannel : IDisposable
                 int error = Marshal.GetLastWin32Error();
                 const int ERROR_SEM_TIMEOUT = 121;
                 if (error == ERROR_SEM_TIMEOUT)
+                {
+                    _late = true;
                     return null;
+                }
                 throw new Win32Exception(error, $"USB-Antwort auf {command[0]:X2}/{command[3]:X2} nicht lesbar");
             }
             return buffer[..(int)read];

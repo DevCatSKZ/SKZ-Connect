@@ -105,8 +105,17 @@ internal sealed class Switch2UsbLink : IControllerLink
     {
         // Ein Block hat 0x40 Byte; Werte am Blockanfang lesen wir aus dem Block, in dem sie liegen.
         uint block = address & ~0x3Fu;
-        var reply = _usb.Transact(Commands.ReadMemoryUsb(block));
-        if (reply is null || !Commands.TryParseMemoryRead(reply, block, out var data, Commands.SubMemoryReadUsb))
+        byte[] data = [];
+        bool ok = false;
+        // Zweiter Versuch, falls die Antwort ausblieb oder noch zu einem früheren Befehl gehörte.
+        for (int attempt = 0; attempt < 2 && !ok; attempt++)
+        {
+            if (attempt > 0)
+                _usb.Drain();
+            ok = _usb.Transact(Commands.ReadMemoryUsb(block)) is { } reply
+                && Commands.TryParseMemoryRead(reply, block, out data, Commands.SubMemoryReadUsb);
+        }
+        if (!ok)
             return null;
         int offset = (int)(address - block);
         return offset < data.Length ? data[offset..] : null;

@@ -16,6 +16,8 @@ internal sealed class PlayStationHidLink : IControllerLink
     private readonly CancellationTokenSource _cts = new();
     private readonly RateMeter _rate = new();
     private readonly bool _bluetooth;
+    /// <summary>Sony-USB-Adapter: bleibt am PC, auch wenn der Controller dahinter aus ist.</summary>
+    private readonly bool _adapter;
     /// <summary>Virtuelles Gerät (z. B. ViGEm-Pad): nie Vibration/Lichtleiste hineinschreiben.</summary>
     private readonly bool _virtual;
     private readonly object _effectGate = new();
@@ -56,31 +58,15 @@ internal sealed class PlayStationHidLink : IControllerLink
         Kind = kind;
         _hid = hid;
         _bluetooth = bluetooth;
+        _adapter = PlayStationPad.IsAdapterPath(path);
         HidInstanceId = UsbNative.GetInstanceId(path);
-        Address = bluetooth ? BluetoothAddress(path) : $"USB:{HidInstanceId ?? path}";
+        Address = bluetooth ? DeviceTree.BluetoothAddress(path) : $"USB:{HidInstanceId ?? path}";
         _playerIndex = -1;
         // Die HID-Suche nimmt virtuelle Pads gar nicht erst an; falls doch einmal eins durchrutscht, darf es keine
         // Vibration und Lichtleiste in ein fremdes (oder das eigene vorige) virtuelle Pad zurückschreiben.
         _virtual = !DeviceTree.IsPhysical(path);
         if (_virtual)
             Log.Warn($"{path}: virtuelles Gerät – Vibration und Lichtleiste werden nicht gesendet");
-    }
-
-    /// <summary>Bluetooth-Adresse des Controllers aus der Gerätehierarchie (BTH\DEV_AABBCCDDEEFF).</summary>
-    private static string? BluetoothAddress(string path)
-    {
-        var id = UsbNative.GetInstanceId(path);
-        for (int depth = 0; id is not null && depth < 5; depth++)
-        {
-            int dev = id.IndexOf(@"\DEV_", StringComparison.OrdinalIgnoreCase);
-            if (id.StartsWith("BTH\\", StringComparison.OrdinalIgnoreCase) && dev > 0)
-            {
-                var mac = id[(dev + 5)..];
-                return mac.Length == 12 ? string.Join(':', Enumerable.Range(0, 6).Select(i => mac.Substring(i * 2, 2))) : null;
-            }
-            id = UsbNative.GetParentInstanceId(id);
-        }
-        return null;
     }
 
     public static async Task<PlayStationHidLink> ConnectAsync(string path, ControllerKind kind, CancellationToken ct)
@@ -90,6 +76,8 @@ internal sealed class PlayStationHidLink : IControllerLink
         {
             bool bluetooth = PlayStationPad.IsBluetoothHidPath(path);
             var link = new PlayStationHidLink(path, kind, hid, bluetooth);
+            if (link._adapter && !await AdapterHasControllerAsync(hid, ct))
+                throw new IOException("kein Controller am USB-Adapter");
             string? product = hid.GetString(serial: false);
             link.ProductName = PlayStationPad.ProductName(path)
                 ?? (product is { Length: > 0 } p && !p.StartsWith("HID#", StringComparison.Ordinal) ? p : null);
@@ -115,6 +103,23 @@ internal sealed class PlayStationHidLink : IControllerLink
         {
             hid.Dispose();
             throw;
+        }
+    }
+
+    /// <summary>Ist am Sony-USB-Adapter ein Controller verbunden? Er meldet das in jedem Bericht (auch ohne Controller).</summary>
+    private static async Task<bool> AdapterHasControllerAsync(HidChannel hid, CancellationToken ct)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(1000);
+        var buffer = new byte[Math.Max(78, hid.InputLength)];
+        try
+        {
+            int n = await hid.ReadAsync(buffer, timeout.Token);
+            return n > 0 && !PlayStationPad.IsEmptyAdapterReport(buffer.AsSpan(0, n));
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return false; // sendet nichts – auch dann hängt kein Controller daran
         }
     }
 
@@ -165,6 +170,12 @@ internal sealed class PlayStationHidLink : IControllerLink
                     RaiseLost();
                     return;
                 }
+                if (_adapter && PlayStationPad.IsEmptyAdapterReport(buffer.AsSpan(0, n)))
+                {
+                    Log.Info($"{ProductName ?? Kind.DisplayName()}: Controller am USB-Adapter ausgeschaltet");
+                    RaiseLost();
+                    return;
+                }
                 OnReport(buffer, n);
             }
         }
@@ -184,8 +195,8 @@ internal sealed class PlayStationHidLink : IControllerLink
     {
         var report = buffer.AsSpan(0, length);
         bool ok = Kind == ControllerKind.DualSense
-            ? PlayStationPad.TryParseDualSense(report, out var state)
-            : PlayStationPad.TryParseDualShock4(report, out state);
+            ? PlayStationPad.TryParseDualSense(report, out var state, _bluetooth)
+            : PlayStationPad.TryParseDualShock4(report, out state, _bluetooth);
         if (!ok)
             return;
         if (report[0] == 0x31)

@@ -1,3 +1,6 @@
+using System.Text.RegularExpressions;
+using Switch2Pro.Protocol;
+
 namespace Switch2Pro.Bridge.Usb;
 
 /// <summary>
@@ -66,6 +69,32 @@ internal static class DeviceTree
     private static bool IsViGEmBus(DeviceNode node) =>
         string.Equals(node.Service, "ViGEmBus", StringComparison.OrdinalIgnoreCase)
         || node.HardwareIds.Any(h => h.Contains("ViGEmBus", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Bluetooth-Adresse („AA:BB:…“) eines klassischen Bluetooth-Geräts zu einem HID-Schnittstellenpfad, sonst null. Der
+    /// Pfad selbst enthält sie nicht, sie steht im Elternknoten.
+    /// </summary>
+    public static string? BluetoothAddress(string hidPath) =>
+        UsbNative.GetInstanceId(hidPath) is { } id ? BluetoothAddress(UsbNative.GetDeviceChain(id, MaxDepth)) : null;
+
+    /// <summary>
+    /// Adresse aus der Kette: Dienstknoten <c>BTHENUM\{00001124-…}_VID&amp;…\8&amp;…&amp;0&amp;AABBCCDDEEFF_C00000000</c> oder
+    /// Geräteknoten <c>BTHENUM\DEV_AABBCCDDEEFF\…</c>.
+    /// </summary>
+    public static string? BluetoothAddress(IReadOnlyList<DeviceNode> chain)
+    {
+        foreach (var node in chain)
+        {
+            var m = BluetoothNode.Match(node.InstanceId);
+            if (m.Success && BtAddress.TryNormalize(m.Groups["mac"].Value, out var address) && !BtAddress.IsEmpty(address))
+                return address;
+        }
+        return null;
+    }
+
+    private static readonly Regex BluetoothNode = new(
+        @"^BTHENUM\\(DEV_(?<mac>[0-9A-F]{12})\\|.*&(?<mac>[0-9A-F]{12})_C[0-9A-F]{8}$)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static bool Starts(string id, string prefix) => id.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
 }
