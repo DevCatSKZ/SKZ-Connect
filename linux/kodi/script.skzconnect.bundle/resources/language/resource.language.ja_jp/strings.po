@@ -35,3 +35,11 @@ msgstr "今すぐ Kodi を再起動しますか？"
 msgctxt "#32005"
 msgid "Controllers"
 msgstr "コントローラー"
+
+msgctxt "#32006"
+msgid "Please enable in Kodi (Add-ons > My add-ons): {0}"
+msgstr "Kodi で有効にしてください（アドオン > マイアドオン）: {0}"
+
+msgctxt "#32007"
+msgid "Installation failed: {0}"
+msgstr "インストールに失敗しました: {0}"

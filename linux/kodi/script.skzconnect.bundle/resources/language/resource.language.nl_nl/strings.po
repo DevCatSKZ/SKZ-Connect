@@ -35,3 +35,11 @@ msgstr "Kodi nu opnieuw starten?"
 msgctxt "#32005"
 msgid "Controllers"
 msgstr "Controllers"
+
+msgctxt "#32006"
+msgid "Please enable in Kodi (Add-ons > My add-ons): {0}"
+msgstr "Schakel in Kodi in (Add-ons > Mijn add-ons): {0}"
+
+msgctxt "#32007"
+msgid "Installation failed: {0}"
+msgstr "Installatie mislukt: {0}"

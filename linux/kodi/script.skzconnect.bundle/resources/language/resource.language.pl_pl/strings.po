@@ -35,3 +35,11 @@ msgstr "Uruchomić ponownie Kodi teraz?"
 msgctxt "#32005"
 msgid "Controllers"
 msgstr "Kontrolery"
+
+msgctxt "#32006"
+msgid "Please enable in Kodi (Add-ons > My add-ons): {0}"
+msgstr "Włącz w Kodi (Dodatki > Moje dodatki): {0}"
+
+msgctxt "#32007"
+msgid "Installation failed: {0}"
+msgstr "Instalacja nie powiodła się: {0}"

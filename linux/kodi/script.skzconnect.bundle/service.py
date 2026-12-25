@@ -20,16 +20,18 @@ FLAG = os.path.join(xbmcvfs.translatePath(
 def main():
     if os.path.exists(FLAG):
         return
-    installed, skin_done = installer.run(interactive=False)
+    installed, skin_done, problems = installer.run(interactive=False)
     xbmcvfs.mkdirs(os.path.dirname(FLAG))
     with open(FLAG, 'w') as f:
         f.write('done')
     if installed:
         dialog = xbmcgui.Dialog()
         if dialog.yesno('SKZ Connect Bundle',
-                        installer.text(32000, ', '.join(installed)) + '\n' + installer.text(32004)):
+                        '\n'.join([installer.text(32000, ', '.join(installed))] + problems + [installer.text(32004)])):
             import xbmc
             xbmc.executebuiltin('RestartApp')
+    elif problems:
+        xbmcgui.Dialog().ok('SKZ Connect Bundle', '\n'.join(problems))
 
 
 main()
