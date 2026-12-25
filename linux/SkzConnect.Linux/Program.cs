@@ -3,7 +3,7 @@ using SkzConnect.Linux;
 
 // SKZ Connect für Linux – Aufruf:
 //   skzconnect [--data <Ordner>] [--adapter hci0] [--kodi]
-//   skzconnect --selftest [--data <Ordner>]   (Diagnose ohne Controller)
+//   skzconnect --selftest [--data <Ordner>] [--adapter hci0]   (Diagnose ohne Controller)
 // <Ordner> enthält settings.json (gleiche Einstellungsdatei wie Windows/Android), status.json und skzconnect.log.
 // Ereignisse für das Kodi-Add-on erscheinen als JSON-Zeilen auf stdout, das Protokoll auf stderr.
 // --kodi: vom Kodi-Add-on gestartet – endet mit Kodi (stdin geschlossen oder Elternprozess weg), auch nach einem Absturz.
@@ -11,7 +11,7 @@ using SkzConnect.Linux;
 string data = Arg("--data") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config", "skzconnect");
 Directory.CreateDirectory(data);
 if (args.Contains("--selftest"))
-    return await SelfTest.RunAsync(data);
+    return await SelfTest.RunAsync(data, Arg("--adapter"));
 if (args.Contains("--test-pad"))
     return await SelfTest.TestPadAsync(int.TryParse(Arg("--test-pad"), out int seconds) ? seconds : 30);
 if (args.Contains("--version"))
