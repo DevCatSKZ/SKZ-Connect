@@ -386,6 +386,10 @@ public sealed class WiiParser
                     // MotionPlus-Daten: 14 Bit je Achse, Mitte 8192; „langsam“-Bit → ±440 °/s, sonst ±2000 °/s.
                     int yaw = e[0] | (e[3] & 0xFC) << 6, roll = e[1] | (e[4] & 0xFC) << 6, pitch = e[2] | (e[5] & 0xFC) << 6;
                     static float Dps(int v, bool slow) => (v - 8192) / 8192f * (slow ? 440f : 2000f);
+                    // Byte 4 Bit 0: steckt etwas im MotionPlus? Abgezogen kommen keine Erweiterungsdaten mehr – ohne
+                    // Zurücksetzen blieben Stick und Tasten auf dem letzten Stand hängen.
+                    if ((e[4] & 0x01) == 0)
+                        ReleaseExtension();
                     _gyro = (Dps(yaw, (e[3] & 0x02) != 0), Dps(roll, (e[4] & 0x02) != 0), Dps(pitch, (e[3] & 0x01) != 0));
                 }
                 else if (ext == WiiExtension.MotionPlusNunchuk)
@@ -399,6 +403,13 @@ public sealed class WiiParser
                 }
                 break;
         }
+    }
+
+    /// <summary>Erweiterung abgezogen: Sticks in die Mitte, keine Taste gedrückt.</summary>
+    private void ReleaseExtension()
+    {
+        _extButtons = ProButtons.None;
+        _lx = _ly = _rx = _ry = 2048;
     }
 
     private void Nunchuk(byte sx, byte sy, bool c, bool z)

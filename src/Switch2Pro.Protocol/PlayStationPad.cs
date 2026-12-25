@@ -103,6 +103,16 @@ public static class PlayStationPad
         return Crc32(0xA1, report[..^4]) == expected;
     }
 
+    /// <summary>Länge der Bluetooth-Berichte 0x11 (DualShock 4) und 0x31 (DualSense) samt CRC.</summary>
+    private const int BluetoothReportLength = 78;
+
+    /// <summary>
+    /// Windows füllt jeden Bericht auf die größte Berichtslänge des Geräts auf (DualShock 4 über Bluetooth: 547 Byte).
+    /// Die CRC steht am Ende des eigentlichen Berichts, nicht am Ende des Puffers – daher auf 78 Byte kürzen.
+    /// </summary>
+    private static ReadOnlySpan<byte> TrimBluetooth(ReadOnlySpan<byte> report) =>
+        report.Length > BluetoothReportLength ? report[..BluetoothReportLength] : report;
+
     // ---------- gemeinsames Zerlegen ----------
 
     /// <summary>Steuerkreuz als Hat-Wert 0–7 (oben, im Uhrzeigersinn), ≥8 = losgelassen.</summary>
@@ -123,9 +133,11 @@ public static class PlayStationPad
     /// Drei Tasten-Bytes (Positionen wie im Sony-Bericht: [0] = Gesichtstasten+Hat, [1] = Schultern/Auswahl,
     /// [2] = PS/Sondertasten). Positionsschema: Kreuz = unten (B), Kreis = rechts (A), Viereck = links (Y),
     /// Dreieck = oben (X). Byte 2 Bit: PS → Home, Touchpad-Klick → Aufnahme, Mikro (DualSense) → Headset,
-    /// linke/rechte Funktionstaste (Edge) → C, hintere Tasten (Edge) → GL/GR.
+    /// linke Funktionstaste (Edge) → C, hintere Tasten (Edge) → GL/GR; die rechte Funktionstaste (0x20) hat kein Ziel.
+    /// <paramref name="dualSense"/> nur beim vollen DualSense-Bericht: Im DualShock-4- und im Bluetooth-Grundbericht
+    /// stehen in den oberen 6 Bit von Byte 2 ein Zähler, keine Tasten.
     /// </summary>
-    private static ProButtons Buttons(byte b0, byte b1, byte b2, bool dualSense, byte b3 = 0)
+    private static ProButtons Buttons(byte b0, byte b1, byte b2, bool dualSense)
     {
         var buttons = Hat(b0 & 0x0F);
         if ((b0 & 0x10) != 0) buttons |= ProButtons.Y;          // Viereck
@@ -145,10 +157,10 @@ public static class PlayStationPad
         if (dualSense)
         {
             if ((b2 & 0x04) != 0) buttons |= ProButtons.Headset; // Mikro stumm
-            // DualSense Edge (4. Tasten-Byte): Fn-Tasten und hintere Paddles.
-            if ((b3 & 0x10) != 0) buttons |= ProButtons.C;       // Fn links
-            if ((b3 & 0x40) != 0) buttons |= ProButtons.GL;      // Rücktaste links
-            if ((b3 & 0x80) != 0) buttons |= ProButtons.GR;      // Rücktaste rechts
+            // DualSense Edge (dasselbe Byte): Fn-Tasten und hintere Paddles.
+            if ((b2 & 0x10) != 0) buttons |= ProButtons.C;       // Fn links
+            if ((b2 & 0x40) != 0) buttons |= ProButtons.GL;      // Rücktaste links
+            if ((b2 & 0x80) != 0) buttons |= ProButtons.GR;      // Rücktaste rechts
         }
         return buttons;
     }
@@ -157,18 +169,22 @@ public static class PlayStationPad
 
     /// <summary>
     /// DualShock-4-Eingabebericht zerlegen (mit Report-ID als erstes Byte, wie Windows ihn liefert).
-    /// USB: ID 0x01, Daten ab Byte 1. Bluetooth: ID 0x11–0x19, Daten ab Byte 3, mit CRC32 am Ende.
+    /// USB: ID 0x01, Daten ab Byte 1. Bluetooth: ID 0x11–0x19, Daten ab Byte 3, mit CRC32 am Ende; bis dahin der
+    /// Grundbericht (ID 0x01, 9 Byte Daten). Den füllt Windows auf – <paramref name="bluetooth"/> verhindert, dass die
+    /// Füllbytes als Bewegung und leerer Akku gelten.
     /// </summary>
-    public static bool TryParseDualShock4(ReadOnlySpan<byte> report, out ControllerState state)
+    public static bool TryParseDualShock4(ReadOnlySpan<byte> report, out ControllerState state, bool bluetooth = false)
     {
         state = new ControllerState { Kind = ControllerKind.DualShock4 };
         ReadOnlySpan<byte> p;
         if (report.Length >= 10 && report[0] == 0x01)
         {
-            p = report[1..];
+            p = bluetooth ? report.Slice(1, 9) : report[1..];
         }
         else if (report.Length >= 13 && report[0] is >= 0x11 and <= 0x19)
         {
+            if (report[0] == 0x11)
+                report = TrimBluetooth(report);
             // Bluetooth: CRC prüfen, wenn der volle 78-Byte-Bericht ankommt (kürzere ohne CRC ebenfalls annehmen).
             if (report.Length >= 78 && !VerifyBluetoothCrc(report))
                 return false;
@@ -224,6 +240,17 @@ public static class PlayStationPad
     }
 
     /// <summary>
+    /// Bericht des Sony-USB-Adapters (0BA0), an dem gerade kein Controller verbunden ist (Byte 31 Bit 2, wie SDL und
+    /// hid-playstation). Der Adapter sendet auch dann weiter Berichte.
+    /// </summary>
+    public static bool IsEmptyAdapterReport(ReadOnlySpan<byte> report) =>
+        report.Length >= 32 && report[0] == 0x01 && (report[31] & 0x04) != 0;
+
+    /// <summary>Sony-USB-Adapter für den DualShock 4 (kein Controller, sondern ein Funkempfänger)?</summary>
+    public static bool IsAdapterPath(string path) =>
+        ContainsPid(path.ToLowerInvariant(), "0ba0") && KindFromHidPath(path) == ControllerKind.DualShock4;
+
+    /// <summary>
     /// DualShock-4-Ausgabebericht: Vibration (kleiner/großer Motor) und Lichtleiste (RGB, Blinken).
     /// USB: 32 Byte, ID 0x05, Effekte ab Byte 4, Maske Byte 1. Bluetooth: 78 Byte, ID 0x11,
     /// Byte 1 = 0xC4 (HID+CRC, Rate 4 ms), Maske Byte 3, Effekte ab Byte 6, CRC32 über 0xA2+Daten am Ende.
@@ -261,23 +288,23 @@ public static class PlayStationPad
     /// <summary>
     /// DualSense-Eingabebericht zerlegen. USB: ID 0x01 mit dem vollen Bericht ab Byte 1.
     /// Bluetooth verbessert: ID 0x31 (CRC geprüft), Daten ab Byte 2. Bluetooth einfach: ID 0x01
-    /// mit dem 9-Byte-Grundbericht ab Byte 1 (Sticks, Tasten, digitale Trigger – kein Gyro/Akku).
+    /// mit dem 9-Byte-Grundbericht ab Byte 1 (Sticks, Tasten, digitale Trigger – kein Gyro/Akku); Windows füllt ihn auf
+    /// 78 Byte auf, daher zählt zusätzlich <paramref name="bluetooth"/> (USB-Berichte haben 64 Byte).
     /// </summary>
-    public static bool TryParseDualSense(ReadOnlySpan<byte> report, out ControllerState state)
+    public static bool TryParseDualSense(ReadOnlySpan<byte> report, out ControllerState state, bool bluetooth = false)
     {
         state = new ControllerState { Kind = ControllerKind.DualSense };
         ReadOnlySpan<byte> p;
-        bool bluetooth = false;
         if (report.Length >= 34 && report[0] == 0x31)
         {
+            report = TrimBluetooth(report);
             if (!VerifyBluetoothCrc(report))
                 return false;
             p = report[2..];
-            bluetooth = true;
         }
         else if (report.Length >= 10 && report[0] == 0x01)
         {
-            p = report[1..];
+            p = bluetooth || report.Length == BluetoothReportLength ? report.Slice(1, 9) : report[1..];
         }
         else
         {
@@ -289,7 +316,7 @@ public static class PlayStationPad
             // Grundbericht (Bluetooth vor dem verbesserten Modus): Sticks, 3 Tasten-Bytes, Trigger.
             if (p.Length < 9)
                 return false;
-            var buttons = Buttons(p[4], p[5], p[6], dualSense: true);
+            var buttons = Buttons(p[4], p[5], p[6], dualSense: false);
             byte lt = p[7], rt = p[8];
             if (lt == 0 && (p[5] & 0x04) != 0) lt = 255;
             if (rt == 0 && (p[5] & 0x08) != 0) rt = 255;
@@ -303,8 +330,8 @@ public static class PlayStationPad
             return true;
         }
 
-        // Voller Bericht: Trigger bei 4/5, Tasten bei 7–9 (DualSense Edge nutzt noch Byte 10).
-        var full = Buttons(p[7], p[8], p[9], dualSense: true, p.Length > 10 ? p[10] : (byte)0);
+        // Voller Bericht: Trigger bei 4/5, Tasten bei 7–9 (Fn- und Rücktasten der DualSense Edge in Byte 9).
+        var full = Buttons(p[7], p[8], p[9], dualSense: true);
         byte ltFull = p[4], rtFull = p[5];
         if (ltFull == 0 && (p[8] & 0x04) != 0) ltFull = 255;
         if (rtFull == 0 && (p[8] & 0x08) != 0) rtFull = 255;
@@ -317,14 +344,13 @@ public static class PlayStationPad
             Neg(BinaryPrimitives.ReadInt16LittleEndian(p[19..])),
             BinaryPrimitives.ReadInt16LittleEndian(p[17..]));
 
-        // Akku-Byte 52: untere 4 Bit = Stufe 0–10, obere 4 Bit = Ladestatus (0x1/0x2/0xA/0xB = lädt, 0xC = voll).
+        // Akku-Byte 52: untere 4 Bit = Stufe 0–10, obere 4 Bit = Status: 0x0 entlädt, 0x1 lädt, 0x2 voll,
+        // 0xA/0xB Spannung bzw. Temperatur außerhalb des Bereichs und 0xF Fehler (jeweils lädt nicht) – auch per USB.
         byte battery = p[52];
         int levelFull = battery & 0x0F;
         int chargeStatus = battery >> 4;
-        bool chargingFull = chargeStatus is 0x1 or 0x2 or 0xA or 0xB or 0xC;
-        int percentFull = levelFull >= 10 || chargeStatus == 0xC ? 100 : Math.Min(levelFull * 10 + 5, 100);
-        if (!bluetooth)
-            chargingFull = (battery & 0x20) != 0 || chargingFull; // per USB lädt der Controller
+        bool chargingFull = chargeStatus == 0x1;
+        int percentFull = levelFull >= 10 || chargeStatus == 0x2 ? 100 : Math.Min(levelFull * 10 + 5, 100);
 
         state = new ControllerState
         {

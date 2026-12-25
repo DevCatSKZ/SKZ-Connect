@@ -108,6 +108,9 @@ public class PairingDataTests
         Assert.True(BtAddress.TryNormalize(input, out var a));
         Assert.Equal(expected, a);
         Assert.False(BtAddress.TryNormalize("AA:BB", out _));
+        // Leerzeichen neben einem Trennzeichen (12 Zeichen, aber nur 11 Ziffern): ablehnen statt werfen.
+        Assert.False(BtAddress.TryNormalize(": AABBCCDDEEF", out _));
+        Assert.False(BtAddress.TryNormalize("AABBCCDDEEF :", out _));
         Assert.Equal("00:1A:7D:DA:71:13", BtAddress.Format(0x001A7DDA7113UL));
     }
 
