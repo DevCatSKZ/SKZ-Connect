@@ -104,6 +104,7 @@ internal sealed class PairForm : UiForm
                 ShowPreview(name);
             else
                 StartSearch();
+            UpdateConnected(); // was sich verbunden hat, bevor das Fenster offen war
         };
     }
 
@@ -150,8 +151,7 @@ internal sealed class PairForm : UiForm
                     UpdateStatus();
                 }), ct));
         }
-        catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException or InvalidOperationException
-                                      or System.ComponentModel.Win32Exception or ObjectDisposedException or OperationCanceledException)
+        catch (Exception e) when (e is not OutOfMemoryException) // auch COMException aus WinRT – sonst hinge das Fenster bei „noch 0 s“
         {
             if (e is not (OperationCanceledException or ObjectDisposedException))
             {
@@ -199,11 +199,12 @@ internal sealed class PairForm : UiForm
         if (_updatePending)
             return;
         _updatePending = true;
-        BeginInvokeSafe(() =>
-        {
-            _updatePending = false;
-            UpdateConnected();
-        });
+        if (!BeginInvokeSafe(() =>
+            {
+                _updatePending = false;
+                UpdateConnected();
+            }))
+            _updatePending = false; // Fenster noch nicht offen: spätere Änderungen nicht verschlucken
     }
 
     /// <summary>Neu verbundene Controller (seit das Fenster offen ist) als Zeile mit ✓ anzeigen.</summary>
@@ -240,17 +241,21 @@ internal sealed class PairForm : UiForm
         UpdateStatus();
     }
 
-    private void BeginInvokeSafe(Action action)
+    private bool BeginInvokeSafe(Action action)
     {
         try
         {
             if (!IsDisposed && IsHandleCreated)
+            {
                 BeginInvoke(action);
+                return true;
+            }
         }
         catch (InvalidOperationException)
         {
             // Fenster wurde gerade geschlossen.
         }
+        return false;
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)

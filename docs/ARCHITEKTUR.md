@@ -175,8 +175,9 @@ Die Oberfläche liest den Zustand selbst (60-mal pro Sekunde, `SettingsForm._liv
 Siehe FUNKTIONEN 2.3 und PROTOKOLLE 6. Läuft nie parallel (Semaphore) und im Hintergrund nur unter den
 dort genannten Bedingungen (`TrayApp.CanScanInBackground`). Ablauf je Suchlauf (`ScanOnce`): bekannte Geräte
 merken (`stLastSeen`, verbundene → `LastConnected`) → kurze Suche → je Nintendo-Gerät: verbunden/kürzlich verbunden/
-nach Fehlschlag in Pause → überspringen; bekannt und nicht im SYNC-Modus → überspringen (protokolliert); sonst alte
-Kopplung entfernen → Wii: `PairWii` (binäre PIN), sonst `PairJustWorks` (WinRT, Win32 als Ersatz) → HID-Dienst an.
+nach Fehlschlag in Pause → überspringen; bekannt und nicht im SYNC-Modus → überspringen (protokolliert); im
+Hintergrund neue Controller nur melden (`NewControllerNotices`); sonst alte Kopplung
+entfernen → Wii: `PairWii` (binäre PIN), sonst `PairJustWorks` (WinRT, Win32 als Ersatz) → HID-Dienst an.
 
 ---
 

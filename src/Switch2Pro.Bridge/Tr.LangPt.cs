@@ -660,11 +660,15 @@ internal static partial class Tr
         ["Kein Controller verbunden"] = "Nenhum comando ligado",
         ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
             "Procurar e emparelhar comandos Switch 1, NSO e Wii (prima o botão SYNC).",
-        ["Neue Controller automatisch koppeln"] = "Emparelhar automaticamente novos comandos",
-        ["Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii und PlayStation: einfach SYNC " +
-         "drücken – kein Umweg über die Windows-Bluetooth-Einstellungen. Gesucht wird nur, solange niemand spielt."] =
-            "Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii e PlayStation: basta premir SYNC – " +
-            "sem passar pelas definições Bluetooth do Windows. A procura só acontece enquanto ninguém joga.",
+        ["Controller im Hintergrund suchen"] = "Procurar comandos em segundo plano",
+        ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
+         "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
+            "Depois de SYNC, o SKZ Connect emparelha sozinho os comandos conhecidos. Os novos são apenas comunicados: um clique na mensagem abre o emparelhamento. A procura só acontece enquanto ninguém joga.",
+        ["Neuer Controller gefunden"] = "Novo comando encontrado",
+        ["Ein neuer Controller ist im Kopplungsmodus. Zum Koppeln hier klicken."] = "Há um novo comando em modo de emparelhamento. Clique aqui para o emparelhar.",
+        ["Original-Controller bleiben versteckt (abgebrochen oder Fehler, Details im Protokoll). Zum Freigeben " +
+         "„Original-Controller verstecken“ ein- und wieder ausschalten."] =
+            "Os comandos originais continuam ocultos (cancelado ou erro, detalhes no registo). Para os libertar, ative e volte a desativar « Ocultar comandos originais ».",
         ["Gezielt suchen"] = "Procura direcionada",
         ["Sucht eine Minute lang nach Controllern im Kopplungsmodus."] = "Procura comandos em modo de emparelhamento durante um minuto.",
         ["Controller koppeln …"] = "Emparelhar comando …",

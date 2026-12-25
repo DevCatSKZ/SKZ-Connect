@@ -27,7 +27,7 @@ emulators as a virtual Xbox 360 or DualShock 4 controller. Problems and solution
 
 Setup also creates the scheduled task “SKZ Connect HidHide” so that hiding works without a prompt (see
 [Duplicate controllers](#avoiding-duplicate-controllers)). Uninstalling removes the task, the autostart entry and the
-HidHide permission; ViGEmBus and HidHide themselves stay installed because other programs may use them.
+HidHide permission and makes the controllers hidden by SKZ Connect visible again; ViGEmBus and HidHide themselves stay installed because other programs may use them.
 
 Without installing: [portable version](troubleshooting.md#portable-version).
 
@@ -50,7 +50,8 @@ After that, a single button press is enough next time. Up to 8 controllers work 
   SKZ Connect removes it itself.
 - A Switch 2 controller remembers exactly one device. To use it on the Switch 2 again, pair it there once with SYNC;
   afterwards press SYNC on the PC again.
-- SKZ Connect looks for new controllers in the background, but not while someone is playing. For a targeted search, use
+- SKZ Connect searches in the background, but not while someone is playing. It pairs known controllers by itself after
+  SYNC and reports new ones – clicking the message opens pairing. For a targeted search, use
   “Search for controllers …” on the Controllers page or “Pair controller …” in the notification area menu (for one
   minute).
 - PlayStation and Xbox controllers via Bluetooth, Joy-Con in the charging grip and wired controllers have not yet been
@@ -122,6 +123,7 @@ would otherwise see them twice.
 - *General › Output › Hide original controllers* (on by default) hides them with HidHide. With the setup version this
   works without a prompt via the scheduled task; in the portable version Windows asks once for administrator rights.
   If Steam is already running, restart Steam once.
+- Turning it off makes the controllers hidden by SKZ Connect visible again. They stay hidden when you exit the program.
 - To do this later for one controller: card › Settings › Extras › *Shown twice?*.
 - Xbox controllers and virtual controllers are never hidden.
 - *General › Advanced › Keep HidHide up to date* reports new HidHide versions; it only installs one after you confirm.

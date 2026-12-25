@@ -660,11 +660,15 @@ internal static partial class Tr
         ["Kein Controller verbunden"] = "Geen controller verbonden",
         ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
             "Switch 1-, NSO- en Wii-controllers zoeken en koppelen (druk op de SYNC-knop).",
-        ["Neue Controller automatisch koppeln"] = "Nieuwe controllers automatisch koppelen",
-        ["Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii und PlayStation: einfach SYNC " +
-         "drücken – kein Umweg über die Windows-Bluetooth-Einstellungen. Gesucht wird nur, solange niemand spielt."] =
-            "Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii en PlayStation: druk gewoon op SYNC – " +
-            "geen omweg via de Windows-Bluetooth-instellingen. Er wordt alleen gezocht als niemand speelt.",
+        ["Controller im Hintergrund suchen"] = "Op de achtergrond naar controllers zoeken",
+        ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
+         "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
+            "Na SYNC koppelt SKZ Connect bekende controllers vanzelf. Nieuwe worden alleen gemeld: een klik op de melding opent het koppelen. Er wordt alleen gezocht als niemand speelt.",
+        ["Neuer Controller gefunden"] = "Nieuwe controller gevonden",
+        ["Ein neuer Controller ist im Kopplungsmodus. Zum Koppeln hier klicken."] = "Een nieuwe controller staat in koppelmodus. Klik hier om te koppelen.",
+        ["Original-Controller bleiben versteckt (abgebrochen oder Fehler, Details im Protokoll). Zum Freigeben " +
+         "„Original-Controller verstecken“ ein- und wieder ausschalten."] =
+            "Originele controllers blijven verborgen (afgebroken of fout, details in het logboek). Zet „Originele controllers verbergen“ aan en weer uit om ze vrij te geven.",
         ["Gezielt suchen"] = "Gericht zoeken",
         ["Sucht eine Minute lang nach Controllern im Kopplungsmodus."] = "Zoekt een minuut lang naar controllers in koppelmodus.",
         ["Controller koppeln …"] = "Controller koppelen …",

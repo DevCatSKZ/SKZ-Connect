@@ -815,6 +815,8 @@ internal sealed class ControllerManager : IAsyncDisposable
     /// <summary>In dieser Sitzung abgelehnt (UAC abgebrochen) oder fehlgeschlagen – nicht erneut fragen.</summary>
     private readonly HashSet<string> _hideDeclined = new(StringComparer.OrdinalIgnoreCase);
     private bool _hideRunning, _hidHideMissingNoted;
+    /// <summary>Verstecken und Freigeben nacheinander (Option schnell aus- und wieder eingeschaltet).</summary>
+    private readonly SemaphoreSlim _hideGate = new(1, 1);
 
     /// <summary>
     /// Steam und viele Spiele (SDL) unterstützen Switch-1-, NSO- und USB-Controller selbst und sähen sie doppelt
@@ -824,8 +826,9 @@ internal sealed class ControllerManager : IAsyncDisposable
     /// </summary>
     private void QueueHide(IControllerLink link)
     {
-        var settings = _settings();
-        if (!settings.HideFromGames || link.HidInstanceId is not { } id || settings.IsHidden(id) || _disposed)
+        // Ob er schon versteckt ist, entscheidet HideSoonAsync an HidHides eigener Liste – die Einstellungen können
+        // veraltet sein (HidHide neu installiert, Haken dort entfernt).
+        if (!_settings().HideFromGames || link.HidInstanceId is not { } id || _disposed)
             return;
         // Doppelter Schutz: ein virtuelles Pad (eigenes ViGEm-Pad o. Ä.) nie verstecken – sonst sähen Spiele
         // die eigene Ausgabe von SKZ Connect nicht mehr.
@@ -863,9 +866,54 @@ internal sealed class ControllerManager : IAsyncDisposable
             QueueHide(link);
     }
 
+    /// <summary>
+    /// Einstellung ausgeschaltet: genau die Controller freigeben, die SKZ Connect selbst versteckt hat. Einträge anderer
+    /// Programme und das Verstecken an sich bleiben unberührt.
+    /// </summary>
+    public void ReleaseHidden() => Track(Task.Run(ReleaseHiddenAsync));
+
+    private async Task ReleaseHiddenAsync()
+    {
+        try
+        {
+            await _hideGate.WaitAsync(_cts.Token);
+            try
+            {
+                if (_settings().HideFromGames || !HidHide.IsInstalled)
+                    return; // inzwischen wieder eingeschaltet
+                var ids = HidHide.StillHidden(_settings().HiddenDevices, await HidHide.ReadStateAsync());
+                var release = ids.Where(HidHide.IsReleasable).ToList();
+                var result = release.Count == 0 ? HidHide.Outcome.Done : await HidHide.ReleaseAsync(release);
+                if (result == HidHide.Outcome.Done)
+                {
+                    _settings().HiddenDevices = ids.Except(release).ToList();
+                    RequestSave();
+                    Log.Info($"HidHide: {release.Count} Original-Controller wieder freigegeben");
+                }
+                else if (!_disposed)
+                {
+                    Notify?.Invoke("Original-Controller bleiben versteckt (abgebrochen oder Fehler, Details im Protokoll). Zum Freigeben " +
+                                   "„Original-Controller verstecken“ ein- und wieder ausschalten.");
+                }
+            }
+            finally
+            {
+                _hideGate.Release();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            Log.Error("HidHide: Freigeben fehlgeschlagen", e);
+        }
+    }
+
     private async Task HideSoonAsync()
     {
         List<string> ids = [];
+        bool gate = false;
         try
         {
             await Task.Delay(3000, _cts.Token); // zweiten Joy-Con des Paars abwarten – eine Abfrage für beide
@@ -878,11 +926,24 @@ internal sealed class ControllerManager : IAsyncDisposable
             ids.RemoveAll(id => !_links.Values.Any(l => string.Equals(l.HidInstanceId, id, StringComparison.OrdinalIgnoreCase)));
             if (ids.Count == 0)
                 return;
+            await _hideGate.WaitAsync(_cts.Token);
+            gate = true;
+            if (!_settings().HideFromGames)
+                return; // inzwischen ausgeschaltet
+            var before = await HidHide.ReadStateAsync();
+            var own = HidHide.StillHidden(_settings().HiddenDevices, before);
+            if (own.Count != _settings().HiddenDevices.Count)
+            {
+                _settings().HiddenDevices = own;
+                RequestSave();
+            }
+            ids = HidHide.NeedsHiding(ids, own, before);
+            if (ids.Count == 0)
+                return;
             var result = await HidHide.HideAsync(ids);
             if (result == HidHide.Outcome.Done)
             {
-                var settings = _settings();
-                settings.HiddenDevices = [.. settings.HiddenDevices, .. ids.Where(id => !settings.IsHidden(id))];
+                _settings().HiddenDevices = HidHide.OwnAfterHiding(_settings().HiddenDevices, ids, before);
                 RequestSave();
                 bool steam = System.Diagnostics.Process.GetProcessesByName("steam").Length > 0;
                 Notify?.Invoke(steam
@@ -915,6 +976,8 @@ internal sealed class ControllerManager : IAsyncDisposable
         }
         finally
         {
+            if (gate)
+                _hideGate.Release();
             bool again;
             lock (_hidePending)
             {

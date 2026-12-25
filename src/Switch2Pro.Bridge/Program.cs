@@ -16,6 +16,12 @@ internal static class Program
             Environment.Exit(HidHide.RunHelper(args));
             return;
         }
+        // Deinstallation: selbst versteckte Controller wieder freigeben, sonst nichts.
+        if (args.Contains("--hidhide-release", StringComparer.OrdinalIgnoreCase))
+        {
+            Environment.Exit(HidHide.RunRelease());
+            return;
+        }
         // Logo, Programm-Icon und Installer-Grafiken erzeugen.
         int brand = Array.IndexOf(args, "--render-brand");
         if (brand >= 0 && brand + 1 < args.Length)

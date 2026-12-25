@@ -660,11 +660,15 @@ internal static partial class Tr
         ["Kein Controller verbunden"] = "No controller connected",
         ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
             "Search and pair Switch 1, NSO and Wii controllers (press the SYNC button).",
-        ["Neue Controller automatisch koppeln"] = "Pair new controllers automatically",
-        ["Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii und PlayStation: einfach SYNC " +
-         "drücken – kein Umweg über die Windows-Bluetooth-Einstellungen. Gesucht wird nur, solange niemand spielt."] =
-            "Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii and PlayStation: just press SYNC – no detour via the " +
-            "Windows Bluetooth settings. Searches only while nobody is playing.",
+        ["Controller im Hintergrund suchen"] = "Search for controllers in the background",
+        ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
+         "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
+            "After SYNC, SKZ Connect pairs known controllers by itself. New ones are only reported – clicking the message opens pairing. Searches only while nobody is playing.",
+        ["Neuer Controller gefunden"] = "New controller found",
+        ["Ein neuer Controller ist im Kopplungsmodus. Zum Koppeln hier klicken."] = "A new controller is in pairing mode. Click here to pair it.",
+        ["Original-Controller bleiben versteckt (abgebrochen oder Fehler, Details im Protokoll). Zum Freigeben " +
+         "„Original-Controller verstecken“ ein- und wieder ausschalten."] =
+            "Original controllers stay hidden (cancelled or error, details in the log). To release them, turn “Hide original controllers” on and off again.",
         ["Gezielt suchen"] = "Search on purpose",
         ["Sucht eine Minute lang nach Controllern im Kopplungsmodus."] = "Searches for controllers in pairing mode for one minute.",
         ["Controller koppeln …"] = "Pair controller …",

@@ -660,11 +660,15 @@ internal static partial class Tr
         ["Kein Controller verbunden"] = "Nessun controller connesso",
         ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
             "Cerca e associa controller Switch 1, NSO e Wii (premi il pulsante SYNC).",
-        ["Neue Controller automatisch koppeln"] = "Associa automaticamente i nuovi controller",
-        ["Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii und PlayStation: einfach SYNC " +
-         "drücken – kein Umweg über die Windows-Bluetooth-Einstellungen. Gesucht wird nur, solange niemand spielt."] =
-            "Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii e PlayStation: premi semplicemente SYNC – " +
-            "senza passare dalle impostazioni Bluetooth di Windows. La ricerca avviene solo mentre nessuno gioca.",
+        ["Controller im Hintergrund suchen"] = "Cerca controller in background",
+        ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
+         "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
+            "Dopo SYNC, SKZ Connect associa da solo i controller conosciuti. Quelli nuovi vengono solo segnalati: un clic sul messaggio apre l'associazione. La ricerca avviene solo mentre nessuno gioca.",
+        ["Neuer Controller gefunden"] = "Nuovo controller trovato",
+        ["Ein neuer Controller ist im Kopplungsmodus. Zum Koppeln hier klicken."] = "Un nuovo controller è in modalità di associazione. Fai clic qui per associarlo.",
+        ["Original-Controller bleiben versteckt (abgebrochen oder Fehler, Details im Protokoll). Zum Freigeben " +
+         "„Original-Controller verstecken“ ein- und wieder ausschalten."] =
+            "I controller originali restano nascosti (annullato o errore, dettagli nel registro). Per renderli visibili, attiva e disattiva di nuovo « Nascondi i controller originali ».",
         ["Gezielt suchen"] = "Ricerca mirata",
         ["Sucht eine Minute lang nach Controllern im Kopplungsmodus."] = "Cerca controller in modalità di associazione per un minuto.",
         ["Controller koppeln …"] = "Associa controller …",

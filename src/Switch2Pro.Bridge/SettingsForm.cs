@@ -463,8 +463,8 @@ internal sealed class SettingsForm : UiForm
         var pair = new GlyphButton("Controller koppeln …", Glyph.Bluetooth) { Enabled = _wiiPairing is not null };
         pair.Click += (_, _) => _wiiPairing?.Invoke();
         page.AddGroup("Verbinden",
-            Row("Neue Controller automatisch koppeln", "Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii und PlayStation: einfach SYNC " +
-                "drücken – kein Umweg über die Windows-Bluetooth-Einstellungen. Gesucht wird nur, solange niemand spielt.", _autoPair, Glyph.Bluetooth),
+            Row("Controller im Hintergrund suchen", "Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
+                "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt.", _autoPair, Glyph.Bluetooth),
             Row("Gezielt suchen", "Sucht eine Minute lang nach Controllern im Kopplungsmodus.", pair, Glyph.Bluetooth),
             Row("Per Tastendruck verbinden", "Gekoppelte Controller verbinden sich ohne SYNC-Taste.", _autoReconnect, Glyph.Bluetooth),
             Row("Beim Verbinden kurz vibrieren", null, _connectFeedback, Glyph.Vibrate),
@@ -738,8 +738,12 @@ internal sealed class SettingsForm : UiForm
         _hideOriginals.CheckedChanged += (_, _) =>
         {
             Apply(() => _settings.HideFromGames = _hideOriginals.Checked);
-            if (!_loading && _hideOriginals.Checked)
+            if (_loading)
+                return;
+            if (_hideOriginals.Checked)
                 _manager?.HideConnected(); // schon verbundene Controller gleich mit verstecken
+            else
+                _manager?.ReleaseHidden(); // sonst blieben sie für alle anderen Programme unsichtbar
         };
         _autostart.CheckedChanged += (_, _) => { if (!_loading) Autostart.Set(_autostart.Checked); };
         _dsu.CheckedChanged += (_, _) => Apply(() => _settings.DsuServer = _dsu.Checked);

@@ -660,11 +660,15 @@ internal static partial class Tr
         ["Kein Controller verbunden"] = "コントローラーが接続されていません",
         ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
             "Switch 1、NSO、Wii コントローラーを検索・ペアリング（SYNC ボタンを押す）。",
-        ["Neue Controller automatisch koppeln"] = "新しいコントローラーを自動でペアリング",
-        ["Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii und PlayStation: einfach SYNC " +
-         "drücken – kein Umweg über die Windows-Bluetooth-Einstellungen. Gesucht wird nur, solange niemand spielt."] =
-            "Joy-Con、Pro Controller、NES/SNES/N64/Mega Drive、Wii、PlayStation：SYNC を押すだけ – " +
-            "Windows の Bluetooth 設定を経由する必要はありません。検索は誰もプレイしていない間のみ行われます。",
+        ["Controller im Hintergrund suchen"] = "バックグラウンドでコントローラーを検索",
+        ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
+         "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
+            "SYNC を押すと、既知のコントローラーは SKZ Connect が自動でペアリングします。新しいコントローラーは通知のみで、通知をクリックするとペアリング画面が開きます。検索は誰もプレイしていない間のみ行われます。",
+        ["Neuer Controller gefunden"] = "新しいコントローラーが見つかりました",
+        ["Ein neuer Controller ist im Kopplungsmodus. Zum Koppeln hier klicken."] = "新しいコントローラーがペアリングモードです。ここをクリックしてペアリングします。",
+        ["Original-Controller bleiben versteckt (abgebrochen oder Fehler, Details im Protokoll). Zum Freigeben " +
+         "„Original-Controller verstecken“ ein- und wieder ausschalten."] =
+            "元のコントローラーは隠されたままです（キャンセルまたはエラー、詳細はログを参照）。表示するには「元のコントローラーを隠す」をオンにしてから再度オフにしてください。",
         ["Gezielt suchen"] = "対象を絞って検索",
         ["Sucht eine Minute lang nach Controllern im Kopplungsmodus."] = "1 分間、ペアリングモードのコントローラーを検索します。",
         ["Controller koppeln …"] = "コントローラーをペアリング …",

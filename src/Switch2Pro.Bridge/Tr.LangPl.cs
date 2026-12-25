@@ -660,11 +660,15 @@ internal static partial class Tr
         ["Kein Controller verbunden"] = "Brak połączonego kontrolera",
         ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
             "Wyszukaj i sparuj kontrolery Switch 1, NSO i Wii (naciśnij przycisk SYNC).",
-        ["Neue Controller automatisch koppeln"] = "Automatycznie paruj nowe kontrolery",
-        ["Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii und PlayStation: einfach SYNC " +
-         "drücken – kein Umweg über die Windows-Bluetooth-Einstellungen. Gesucht wird nur, solange niemand spielt."] =
-            "Joy-Con, Pro Controller, NES/SNES/N64/Mega Drive, Wii i PlayStation: po prostu naciśnij SYNC – " +
-            "bez omijania ustawień Bluetooth Windows. Szukanie odbywa się tylko, gdy nikt nie gra.",
+        ["Controller im Hintergrund suchen"] = "Szukaj kontrolerów w tle",
+        ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
+         "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
+            "Po naciśnięciu SYNC SKZ Connect sam paruje znane kontrolery. Nowe tylko zgłasza – kliknięcie komunikatu otwiera parowanie. Szukanie odbywa się tylko, gdy nikt nie gra.",
+        ["Neuer Controller gefunden"] = "Znaleziono nowy kontroler",
+        ["Ein neuer Controller ist im Kopplungsmodus. Zum Koppeln hier klicken."] = "Nowy kontroler jest w trybie parowania. Kliknij tutaj, aby go sparować.",
+        ["Original-Controller bleiben versteckt (abgebrochen oder Fehler, Details im Protokoll). Zum Freigeben " +
+         "„Original-Controller verstecken“ ein- und wieder ausschalten."] =
+            "Oryginalne kontrolery pozostają ukryte (przerwano lub błąd, szczegóły w dzienniku). Aby je odkryć, włącz i ponownie wyłącz „Ukryj oryginalne kontrolery”.",
         ["Gezielt suchen"] = "Wyszukiwanie ukierunkowane",
         ["Sucht eine Minute lang nach Controllern im Kopplungsmodus."] = "Szuka kontrolerów w trybie parowania przez minutę.",
         ["Controller koppeln …"] = "Sparuj kontroler …",
