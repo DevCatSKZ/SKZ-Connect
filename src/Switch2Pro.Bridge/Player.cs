@@ -27,6 +27,7 @@ internal sealed class Player : IDisposable
     private IVirtualPad? _pad;
     private bool _disposed;
     private bool _rumbling;
+    private (byte Large, byte Small, float Strength) _lastRumble;
     /// <summary>Schon protokolliert, dass ein Spiel vibrieren wollte, die Vibration aber ausgeschaltet ist (Fehlersuche).</summary>
     private int _rumbleMutedLogged;
     private long _updates;
@@ -241,6 +242,41 @@ internal sealed class Player : IDisposable
             _mac = null;
         }
         Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// Denselben Controller über eine andere Verbindung weiterführen (Bluetooth → Kabel). Der virtuelle Controller bleibt
+    /// bestehen, das Spiel merkt nichts. false, wenn <paramref name="old"/> nicht (mehr) zu diesem Spieler gehört.
+    /// </summary>
+    public bool Replace(IControllerLink old, IControllerLink link)
+    {
+        lock (_gate)
+        {
+            int i = _links.IndexOf(old);
+            if (i < 0 || _disposed)
+                return false;
+            old.StateReceived -= OnState;
+            _links[i] = link;
+            // Bis zum ersten Bericht über das Kabel gilt der letzte Stand (beim Paar sonst: gar keine Ausgabe).
+            if (_effective.Remove(old, out var state))
+                _effective[link] = state;
+            _splitSince.Remove(old);
+            if (_batteryWarned.Remove(old, out int warned))
+                _batteryWarned[link] = warned;
+            if (_mice.Remove(old, out var mouse))
+            {
+                mouse.Stop();
+                _mice[link] = new JoyConMouse(link.Kind.IsLeftJoyCon());
+            }
+            _mac = null; // DSU-Adresse neu bestimmen
+            link.StateReceived += OnState;
+        }
+        old.SetRumble(0, 0, 0);
+        if (_rumbling)
+            link.SetRumble(_lastRumble.Large, _lastRumble.Small, _lastRumble.Strength); // Spiele senden nur Änderungen
+        link.SetPlayerAsync(LedIndex).Forget($"{link.Id}: Spieler-LED");
+        Changed?.Invoke();
+        return true;
     }
 
     // ---------- Eingaben → virtueller Controller ----------
@@ -974,6 +1010,7 @@ internal sealed class Player : IDisposable
                 Log.Info($"Spieler {Index + 1}: Vibrationswunsch vom Spiel, aber Vibration ist in den Einstellungen aus");
             large = small = 0;
         }
+        _lastRumble = (large, small, strength);
         _rumbling = (large | small) != 0;
         foreach (var link in Links)
             link.SetRumble(large, small, strength);

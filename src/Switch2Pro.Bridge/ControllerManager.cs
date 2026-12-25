@@ -582,17 +582,6 @@ internal sealed class ControllerManager : IAsyncDisposable
             timeout.CancelAfter(TimeSpan.FromSeconds(10));
             var link = await PlayStationHidLink.ConnectAsync(path, kind, timeout.Token);
             _unreachable.TryRemove(path, out _);
-            // Derselbe Controller schon per Bluetooth verbunden? Dann übernimmt USB (schneller, lädt).
-            if (link.Transport == Transport.Usb && link.Info.SerialNumber is { } serial)
-            {
-                foreach (var bt in _links.Values.Where(l => l.Transport == Transport.Bluetooth && l.Info.SerialNumber == serial).ToList())
-                {
-                    _suppressed[bt.Id] = Environment.TickCount64;
-                    _onCable[bt.Id] = serial;
-                    Log.Info($"{bt.Id}: per USB angeschlossen – Bluetooth-Verbindung wird beendet");
-                    OnLinkLost(bt);
-                }
-            }
             if (!Attach(link))
                 _retryAfter[path] = Environment.TickCount64 + 10000;
         }
@@ -687,17 +676,6 @@ internal sealed class ControllerManager : IAsyncDisposable
             timeout.CancelAfter(TimeSpan.FromSeconds(10));
             var link = await Switch2UsbLink.OpenAsync(device, timeout.Token);
             _unreachable.TryRemove(device.DeviceId, out _);
-            // Derselbe Controller noch per Bluetooth verbunden? Dann übernimmt das Kabel (schneller, lädt).
-            if (link.Info.SerialNumber is { } serial)
-            {
-                foreach (var ble in _links.Values.Where(l => l.Transport == Transport.BluetoothLE && l.Info.SerialNumber == serial).ToList())
-                {
-                    _suppressed[ble.Id] = Environment.TickCount64;
-                    _onCable[ble.Id] = serial;
-                    Log.Info($"{ble.Id}: per USB angeschlossen – Bluetooth-Verbindung wird beendet");
-                    OnLinkLost(ble);
-                }
-            }
             if (Attach(link))
             {
                 link.PlayConnectFeedbackAsync().Forget($"{device.DeviceId}: Verbindungs-Vibration");
@@ -744,8 +722,45 @@ internal sealed class ControllerManager : IAsyncDisposable
         return false;
     }
 
+    /// <summary>
+    /// Derselbe Controller noch per Bluetooth verbunden? Dann übernimmt das Kabel (schneller, lädt): Der Spieler behält
+    /// Platz und virtuellen Controller und bekommt nur die neue Verbindung. null = war nicht verbunden. Aufruf unter
+    /// <see cref="_playerGate"/>.
+    /// </summary>
+    private Player? TakeOverFromBluetooth(IControllerLink link)
+    {
+        if (link.Transport != Transport.Usb || link.Info.SerialNumber is not { } serial)
+            return null;
+        Player? taken = null;
+        foreach (var old in _links.Values.Where(l => l.Transport is Transport.BluetoothLE or Transport.Bluetooth
+                                                     && l.Info.SerialNumber == serial).ToList())
+        {
+            _suppressed[old.Id] = Environment.TickCount64;
+            _onCable[old.Id] = serial;
+            if (taken is not null)
+            {
+                OnLinkLost(old); // schon übernommen
+                continue;
+            }
+            // Wer den Eintrag entfernt, räumt auf: Meldet sich die Bluetooth-Verbindung gleichzeitig ab, macht das RemoveLinkAsync.
+            if (!_links.TryRemove(new KeyValuePair<string, IControllerLink>(old.Id, old)))
+                continue;
+            Log.Info($"{old.Id}: per USB angeschlossen – Bluetooth-Verbindung wird beendet");
+            old.Lost -= OnLinkLost;
+            if (_players.FirstOrDefault(p => p.Links.Contains(old)) is { } player && player.Replace(old, link))
+                taken = player;
+            Track(Task.Run(async () =>
+            {
+                await old.DisposeAsync();
+                _retryAfter[old.Id] = Environment.TickCount64 + 1500;
+                ControllerPairing.NoteDisconnected(old.Address); // eben getrennt ≠ Kopplungsmodus
+            }));
+        }
+        return taken;
+    }
+
     /// <summary>Verbindung einem Spieler zuordnen. false, wenn die App gerade beendet wird.</summary>
-    private bool Attach(IControllerLink link)
+    internal bool Attach(IControllerLink link)
     {
         // Steckt derselbe Controller schon am USB-Kabel, nicht zusätzlich per Bluetooth verwenden
         // (Switch 2 meldet die Seriennummer in beiden Wegen, Sony-Controller die Bluetooth-Adresse).
@@ -773,7 +788,11 @@ internal sealed class ControllerManager : IAsyncDisposable
             var partner = settings.CombineJoyCons && !settings.IsSingleJoyCon(link.Address)
                 ? _players.FirstOrDefault(p => p.CanPairWith(link) && !settings.IsSingleJoyCon(p.Links.FirstOrDefault()?.Address))
                 : null;
-            if (partner is not null)
+            if (TakeOverFromBluetooth(link) is { } same)
+            {
+                message = $"{link.Kind.DisplayName()} verbunden (Spieler {same.Index + 1})";
+            }
+            else if (partner is not null)
             {
                 partner.Add(link);
                 message = $"Joy-Con zusammengefasst (Spieler {partner.Index + 1})";

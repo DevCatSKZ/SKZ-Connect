@@ -49,7 +49,10 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 ### 2.2 Switch-2-Controller per USB
 - Pro Controller 2 (PID 0x2069) und GameCube-Controller (0x2073) über USB: WinUSB für Befehle, HID für Eingaben
   (bis ~500 Berichte/s). Steckt ein per Bluetooth verbundener Controller am Kabel, übernimmt USB und die
-  Bluetooth-Verbindung wird beendet.
+  Bluetooth-Verbindung wird beendet. Spieler und virtueller Controller bleiben dabei bestehen
+  (`ControllerManager.TakeOverFromBluetooth` → `Player.Replace`), das Spiel sieht keine Unterbrechung. Ausnahme: Für
+  Bluetooth und Kabel ist je Controller eine andere Ausgabeart eingestellt. Gilt auch für Sony-Controller; zurück auf
+  Bluetooth (Kabel abgezogen) verbindet sich der Controller neu.
 - Getrennt nach **3 s** ohne Eingabe (kurze Pause beim Wechsel Bluetooth → USB wird toleriert).
 - Spiele sehen den USB-Controller zusätzlich direkt → **„Doppelt angezeigt? Verstecken“** (HidHide, Abschnitt 9).
 
