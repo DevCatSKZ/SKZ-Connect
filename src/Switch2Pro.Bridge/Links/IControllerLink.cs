@@ -51,8 +51,10 @@ internal interface IControllerLink : IAsyncDisposable
     string? ProductName => null;
     /// <summary>HID-Instanz eines USB-Geräts, das Spiele zusätzlich direkt sehen (zum Verstecken per HidHide), sonst null.</summary>
     string? HidInstanceId => null;
+    /// <summary>Alle Geräteinstanzen, die Spiele direkt sehen (Xbox-Controller haben mehrere).</summary>
+    IReadOnlyList<string> HideIds => HidInstanceId is { } id ? [id] : [];
     /// <summary>
-    /// Controller ist für Spiele schon nativ sichtbar (Xbox über XInput): kein virtueller Controller,
+    /// Controller ist für Spiele schon nativ sichtbar (Xbox über XInput ohne „Belegung im Spiel“): kein virtueller Controller,
     /// damit nichts doppelt ankommt. Einstellungen wie Tastatur-Belegungen greifen trotzdem.
     /// </summary>
     bool Native => false;

@@ -22,7 +22,8 @@ Fundstellen in Klammern (`Datei`/`Klasse`), damit sich Details schnell nachschla
 | DualShock 4 (Sony) | USB und Bluetooth Classic HID (VID 054C, PID 05C4/09CC/0BA0) | Tasten, Touchpad (2 Finger, Klick), Sticks, analoge Trigger, Gyro/Beschl., Akku | Vibration, Lichtleiste |
 | DualSense / DualSense Edge (Sony) | USB und Bluetooth Classic HID (VID 054C, PID 0CE6/0DF2) | wie DualShock 4 + Mikro-Taste, Edge-Fn- und -Rücktasten | Vibration, Lichtleiste, Spieler-LEDs, Mikro-LED |
 | PlayStation-Controller anderer Hersteller (HORI, Razer, Nacon, Victrix, Qanba … – Liste in `PlayStationDevices.Known`) | USB, teils Bluetooth oder Funkempfänger | wie DualShock 4 bzw. DualSense, soweit vorhanden | Vibration, Lichtleiste, Spieler-LEDs, soweit vorhanden |
-| Xbox-Controller (360, One, Series, Elite, XInput-kompatible) | beliebig (USB, Bluetooth, Xbox-Wireless-Adapter) – über **XInput** | Tasten, Sticks, analoge Trigger, Guide-Taste, Akku | Vibration direkt über XInput; **nativ**, kein virtueller Controller |
+| Weitere Gamepads (8BitDo, Stadia, Logitech … – `GamepadDatabase`, Daten aus der SDL_GameControllerDB) | USB und Bluetooth HID | Tasten, Sticks, Trigger, Steuerkreuz | – |
+| Xbox-Controller (360, One, Series, Elite, XInput-kompatible) | beliebig (USB, Bluetooth, Xbox-Wireless-Adapter) – über **XInput** | Tasten, Sticks, analoge Trigger, Guide-Taste, Akku | Vibration direkt über XInput; **nativ**, virtueller Controller nur mit `Settings.XboxRemap` |
 
 Bis zu **8 Spieler** gleichzeitig (`ControllerManager.MaxPlayers`). Der 9. Controller wird abgewiesen (Einblendung
 je Gerät nur einmal) und auf jedem Weg (Bluetooth LE, Switch 1/NSO/Wii, Kabel-Pads, Sony, XInput, USB) erst nach 10 s
@@ -186,6 +187,13 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   virtueller würde doppelt zählen. `Player` erzeugt für `Native`-Links kein ViGEm-Pad; die Karte zeigt
   „Im Spiel: Xbox · Platz n · nativ“ und statt „Erscheint als“ einen Hinweis. Belegung wirkt nur auf
   Sonderaktionen (Tastatur, Makros, Gyro), nicht auf den Controller selbst.
+- **Belegung bei Xbox-Controllern im Spiel** (`Settings.XboxRemap`, Standard aus): Der Original-Controller wird mit HidHide
+  versteckt (`XboxDevice` findet das zum XInput-Platz gehörende Gerät), das Spiel sieht einen virtuellen Controller mit
+  Belegung, Profilen und Turbo. Höchstens zwei zugleich, weil Original und virtueller Controller je einen der vier
+  XInput-Plätze belegen. Ohne HidHide oder wenn das Gerät nicht eindeutig ist, bleibt der Controller nativ.
+- **Weitere Gamepads** (`GamepadHidLink`, `Settings.OtherGamepads`, Standard an): HID-Gamepads, die in der mitgelieferten
+  SDL_GameControllerDB stehen; Tasten und Achsen liest `HidGamepadReader` über den HID-Deskriptor, die Zuordnung macht
+  `HidGamepadLayout`/`GamepadMapping`. Unbekannte Modelle bleiben unberührt. Keine Vibration, kein Gyro.
 - **Eigene virtuelle Pads nie als echt melden:** ViGEm-Xbox-360-Controller melden sich ebenfalls über XInput.
   `XInput.SetVirtualSlot` markiert die von SKZ Connect angelegten Plätze (`Xbox360Pad` registriert seinen
   `UserIndex`, `IsVirtual` filtert sie) – ein virtueller Controller wird nie als physischer Xbox-Controller
@@ -227,8 +235,8 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 - **Metadaten:** Seriennummer/Adresse und Firmware über Feature-Berichte (DS4 0x12, DS5 0x09/0x20); die USB-Instanz-
   ID wird **nicht** als Seriennummer ausgegeben. Adressschlüssel: Bluetooth = MAC, USB = `USB:<Instanz>`.
 - **Verstecken:** Sony-HID-Controller stehen wie Nintendo-Geräte auf der HidHide-Whitelist (`HidHide.IsKnownController`
-  und die Aufgaben-Helfer-Prüfung) und werden mit aktivem virtuellen Ausgang versteckt. **Native Xbox-Controller
-  werden nie versteckt** – das native Gerät ist dort der Spiele-Eingang.
+  und die Aufgaben-Helfer-Prüfung) und werden mit aktivem virtuellen Ausgang versteckt. **Xbox-Controller
+  werden nur mit `XboxRemap` versteckt** – sonst ist das native Gerät der Spiele-Eingang.
 
 ### 2.6 Trennen und Schlafen
 - **Trennen** (Karte, Infobereich, „Alle Controller trennen“): Switch 1 wird schlafen gelegt (HCI-Befehl, sonst hielte

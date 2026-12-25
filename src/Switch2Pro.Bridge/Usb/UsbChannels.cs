@@ -209,6 +209,7 @@ internal sealed class HidChannel : IDisposable
             OutputLength = caps.OutputReportByteLength;
             FeatureLength = caps.FeatureReportByteLength;
             IsGamepad = caps is { UsagePage: 0x01, Usage: 0x04 or 0x05 };
+            _capsCount = new HidGamepadReader.CapsCount(caps.NumberInputButtonCaps, caps.NumberInputValueCaps);
             _stream = new FileStream(_file, FileAccess.ReadWrite, 0, isAsync: true);
         }
         catch
@@ -217,6 +218,11 @@ internal sealed class HidChannel : IDisposable
             throw;
         }
     }
+
+    private readonly HidGamepadReader.CapsCount _capsCount;
+
+    /// <summary>Eingaben anhand der HID-Beschreibung lesen (Gamepads ohne eigenes Protokoll).</summary>
+    public HidGamepadReader CreateGamepadReader() => new(_file, _capsCount);
 
     /// <summary>Produktname bzw. Seriennummer aus dem HID-Deskriptor; null, wenn nicht vorhanden.</summary>
     public string? GetString(bool serial) => UsbNative.GetHidString(_file, serial);

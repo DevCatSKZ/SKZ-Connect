@@ -565,8 +565,24 @@ internal static partial class Tr
         ["Wie allgemein"] = "일반 설정과 동일",
         ["Nur für diesen Controller. Xbox 360 läuft überall; DualShock 4 bringt zusätzlich Gyro nach Steam und in Emulatoren. „Wie allgemein“ folgt der Seite „Allgemein“."] =
             "이 컨트롤러만 적용됩니다. Xbox 360은 어디서나 작동하고, DualShock 4는 Steam과 에뮬레이터에 자이로를 추가합니다. „일반 설정과 동일“은 „일반“ 페이지를 따릅니다.",
-        ["Der echte Xbox-Controller – Spiele sehen ihn von Windows aus direkt. Belegungen hier wirken auf Sonderaktionen (Tastatur, Makros, Gyro), nicht auf den Controller selbst."] =
-            "실제 Xbox 컨트롤러 – 게임이 Windows를 통해 직접 인식합니다. 여기의 매핑은 특수 동작(키보드, 매크로, 자이로)에 작용하며 컨트롤러 자체에는 영향을 주지 않습니다.",
+        ["Der echte Xbox-Controller – Spiele sehen ihn von Windows aus direkt. Belegungen hier wirken auf Sonderaktionen (Tastatur, Makros), nicht auf den Controller selbst – außer mit „Belegung bei Xbox-Controllern im Spiel“ (Einstellungen → Allgemein)."] =
+            "실제 Xbox 컨트롤러 – 게임이 Windows를 통해 직접 인식합니다. 여기의 매핑은 특수 동작(키보드, 매크로)에 작용하며 컨트롤러 자체에는 영향을 주지 않습니다. 단, „게임에서 Xbox 컨트롤러 매핑 사용“(설정 → 일반)을 켠 경우는 예외입니다.",
+        ["Belegung bei Xbox-Controllern im Spiel"] = "게임에서 Xbox 컨트롤러 매핑 사용",
+        ["Tastenbelegung, Profile und Turbo wirken auch im Spiel. Spiele sehen dafür nur noch den virtuellen Controller – ohne laufendes SKZ Connect also keinen. Braucht HidHide und „Original-Controller verstecken“. Höchstens zwei Xbox-Controller gleichzeitig, ohne Vibration in den Triggern."] =
+            "버튼 매핑, 프로필, 터보가 게임에서도 적용됩니다. 이때 게임에는 가상 컨트롤러만 보이므로 SKZ Connect가 실행 중이 아니면 아무것도 보이지 않습니다. HidHide와 „원본 컨트롤러 숨기기“가 필요합니다. Xbox 컨트롤러는 동시에 최대 두 개이며 트리거 진동은 없습니다.",
+        ["Weitere Gamepads verwenden"] = "다른 게임패드 사용",
+        ["Controller von 8BitDo, Google (Stadia), Logitech und vielen anderen, die sich nicht als Xbox-, PlayStation- oder Nintendo-Controller melden."] =
+            "8BitDo, Google(Stadia), Logitech 등 Xbox, PlayStation 또는 Nintendo 컨트롤러로 인식되지 않는 컨트롤러.",
+        ["Untere Taste"] = "아래쪽 버튼",
+        ["Rechte Taste"] = "오른쪽 버튼",
+        ["Linke Taste"] = "왼쪽 버튼",
+        ["Obere Taste"] = "위쪽 버튼",
+        ["Die Belegung wirkt bei diesem Xbox-Controller nicht im Spiel: Windows hat nur vier Xbox-Plätze, oder der Controller lässt sich nicht eindeutig zuordnen."] =
+            "이 Xbox 컨트롤러는 게임에서 매핑이 적용되지 않습니다. Windows의 Xbox 자리가 네 개뿐이거나 컨트롤러를 명확히 식별할 수 없습니다.",
+        ["Xbox-Controller nicht versteckt (Abfrage abgebrochen) – die Belegung wirkt nicht im Spiel."] =
+            "Xbox 컨트롤러가 숨겨지지 않았습니다(요청 취소됨) – 게임에서 매핑이 적용되지 않습니다.",
+        ["Xbox-Controller nicht versteckt (Fehler, Details im Protokoll) – die Belegung wirkt nicht im Spiel."] =
+            "Xbox 컨트롤러가 숨겨지지 않았습니다(오류, 자세한 내용은 로그 참조) – 게임에서 매핑이 적용되지 않습니다.",
         ["Steam und manche Spiele sehen diesen Controller sonst doppelt. Abhilfe: HidHide installieren (Seite „Allgemein“ → „Original-Controller verstecken“)."] =
             "이것이 없으면 Steam과 일부 게임에서 이 컨트롤러가 이중으로 표시됩니다. 해결 방법: HidHide 설치(„일반“ 페이지 → „원본 컨트롤러 숨기기“).",
         ["Original-Controller vor Spielen versteckt. Steam bitte einmal neu starten – danach sieht es nur noch den virtuellen Controller."] =

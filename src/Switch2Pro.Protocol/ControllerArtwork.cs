@@ -9,7 +9,7 @@ public static class ControllerArtwork
         ControllerKind.GameCube2 => "gamecube", ControllerKind.SnesController => "snes",
         ControllerKind.NesController => "nes", ControllerKind.N64Controller => "n64", ControllerKind.MegaDrive => "megadrive",
         ControllerKind.WiiUPro => "wiiupro", ControllerKind.DualShock4 => "dualshock4", ControllerKind.DualSense => "dualsense",
-        ControllerKind.XboxController => "xbox",
+        ControllerKind.XboxController or ControllerKind.Gamepad => "xbox",
         ControllerKind.WiiRemote when extension.HasClassic() => "wii_classic",
         ControllerKind.WiiRemote when extension.HasNunchuk() && extension.HasMotionPlus() => "wii_motionplus_nunchuk",
         ControllerKind.WiiRemote when extension.HasNunchuk() => "wii_nunchuk",

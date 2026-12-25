@@ -42,6 +42,7 @@ Ohne Installation: [Portable Version](hilfe.md#portable-version).
 | Xbox | Wie gewohnt per USB, Bluetooth oder Xbox-Wireless-Adapter. Über Bluetooth kann auch „Controller koppeln …“ den Controller koppeln (Kopplungstaste oben halten). |
 | PlayStation-Controller anderer Hersteller (z. B. HORI, Razer, Nacon) | USB-Kabel oder Funkempfänger anstecken; Schalter am Controller auf PS4 bzw. PS5 stellen, falls vorhanden. |
 | Kabel-Controller für die Switch (HORI, PowerA, PDP, Turtle Beach) | USB-Kabel anstecken. |
+| Weitere Gamepads (z. B. 8BitDo, Google Stadia, Logitech) | Per USB oder in den Bluetooth-Einstellungen von Windows verbinden. SKZ Connect erkennt Modelle aus einer mitgelieferten Liste. Abschaltbar unter *Weitere Gamepads verwenden*. |
 | Bluetooth-Controller von PowerA u. a. („Lic Pro Controller“) | SYNC-Taste halten; Kopplung und Betrieb wie beim Switch Pro Controller – aber ohne NFC und meist ohne Vibration. |
 
 Danach genügt beim nächsten Mal ein Tastendruck. Bis zu 8 Controller laufen gleichzeitig.
@@ -53,7 +54,7 @@ Danach genügt beim nächsten Mal ein Tastendruck. Bis zu 8 Controller laufen gl
 - SKZ Connect sucht im Hintergrund, aber nicht, solange jemand spielt. Bekannte Controller koppelt es nach SYNC von
   selbst, neue meldet es – ein Klick auf die Meldung öffnet das Koppeln. Gezielt sucht „Controller
   suchen …“ auf der Controller-Seite oder „Controller koppeln …“ im Menü des Infobereichs (eine Minute lang).
-- PlayStation- und Xbox-Controller über Bluetooth, Joy-Con im Ladegriff und Kabel-Controller sind noch nicht mit echter
+- PlayStation- und Xbox-Controller über Bluetooth, Joy-Con im Ladegriff, Kabel-Controller und weitere Gamepads sind noch nicht mit echter
   Hardware geprüft. Rückmeldungen bitte als [Issue](https://github.com/DevCatSKZ/SKZ-Connect/issues).
 
 ## Fenster und Infobereich
@@ -72,8 +73,11 @@ Danach genügt beim nächsten Mal ein Tastendruck. Bis zu 8 Controller laufen gl
   oder **DualShock 4** (mit Bewegungsdaten für Steam und Emulatoren). Je Controller: Karte › Einstellungen › Tasten ›
   *Erscheint als*.
 - *Tastenanordnung A/B/X/Y*: Xbox (nach Position, die untere Taste ist A) oder Nintendo (nach Beschriftung).
-- Xbox-Controller bekommen keinen virtuellen Controller, Spiele sehen sie direkt. SKZ Connect zeigt Akku und
-  Spielerplatz und ergänzt Tastatur-, Maus-, Makro- und Gyro-Belegungen.
+- Xbox-Controller sehen Spiele normalerweise direkt. SKZ Connect zeigt Akku und Spielerplatz und ergänzt Tastatur-, Maus-
+  und Makro-Belegungen.
+- **Belegung bei Xbox-Controllern im Spiel** (Standard aus): Spiele sehen dann statt des Originals einen virtuellen
+  Controller – mit deiner Tastenbelegung und deinen Profilen. Braucht HidHide, weil das Original versteckt werden muss, und
+  gilt für höchstens zwei Xbox-Controller gleichzeitig. Lässt sich das Original nicht verstecken, bleibt alles wie bisher.
 
 ## Tasten und Profile
 
@@ -128,7 +132,7 @@ sähen sie sonst doppelt.
 - Ausschalten macht die von SKZ Connect versteckten Controller wieder sichtbar. Beim Beenden bleiben sie versteckt.
 - Nur einen Controller freigeben: *Karte › Einstellungen › Extras › Wieder sichtbar machen*.
 - Nachholen für einen Controller: Karte › Einstellungen › Extras › *Doppelt angezeigt?*.
-- Xbox-Controller und virtuelle Controller werden nie versteckt.
+- Virtuelle Controller werden nie versteckt, Xbox-Controller nur mit *Belegung bei Xbox-Controllern im Spiel*.
 - *Allgemein › Erweitert › HidHide aktuell halten* meldet neue HidHide-Versionen; installiert wird nur nach Rückfrage.
 
 ## Desktop-Modus und Widget

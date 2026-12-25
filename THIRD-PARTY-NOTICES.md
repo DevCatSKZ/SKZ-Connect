@@ -60,6 +60,7 @@ Inhaber. SKZ Connect ist ein unabhängiges Projekt und steht in keiner Verbindun
 | Switch2BTLink (über NS2Pro-Bridge-Windows) | Stand 2026 | alle | MIT | B.2 |
 | joycon2cpp (über NS2Pro-Bridge-Windows) | Stand 2026 | alle | MIT | B.2 |
 | Android CTS – HID-Deskriptor Xbox One S (Daten) | Stand 2026 | alle (genutzt unter Android) | Apache-2.0 | B.3 |
+| SDL_GameControllerDB (Tastenzuordnungen, Daten) | Stand 12/2026 | alle | zlib | B.4 |
 
 ---
 
@@ -323,7 +324,8 @@ Plattform: Android. Lizenz jeweils Apache-2.0 (Text: [D.2](#d2-apache-license-20
 ### B.1 SDL – Simple DirectMedia Layer
 
 - Quelle: SDL 3, Quelltextstand 2026 – `src/joystick/hidapi/SDL_hidapi_switch2.c`, `SDL_hidapi_switch.c`,
-  `SDL_hidapi_ps4.c`, `SDL_hidapi_ps5.c`
+  `SDL_hidapi_ps4.c`, `SDL_hidapi_ps5.c`, `SDL_hidapi_wii.c`, `src/joystick/SDL_gamepad.c`,
+  `src/joystick/linux/SDL_sysjoystick.c`, `src/joystick/windows/SDL_dinputjoystick.c`
 - Plattform: alle
 - Projekt: https://www.libsdl.org – https://github.com/libsdl-org/SDL
 - Lizenz: zlib (vollständiger Text: [D.7](#d7-zlib-lizenz--sdl))
@@ -345,6 +347,9 @@ Nach C# übertragen und angepasst (geänderte Fassung, nicht die Original-Softwa
   PlayStation-Controller anderer Hersteller, LED-Reset der DualSense (`SDL_hidapi_ps4.c`, `SDL_hidapi_ps5.c`)
 - `Switch2Pro.Protocol/Wii.cs` – Achsenzuordnung der Bewegungssensoren (`SDL_hidapi_wii.c`)
 - `Switch2Pro.Protocol/WiredSwitchPad.cs` – Berichtsformat lizenzierter Kabel-Gamepads
+- `Switch2Pro.Protocol/GamepadMapping.cs` – Schreibweise der Tastenzuordnungen und Aufbau der Gerätekennung (`SDL_gamepad.c`)
+- `Switch2Pro.Protocol/HidGamepadLayout.cs` – Zählweise der Tasten und Achsen unter Windows (`SDL_dinputjoystick.c`)
+- `Switch2Pro.Protocol/Evdev.cs` – Zählweise der Tasten und Achsen unter Linux und Android (`SDL_sysjoystick.c`)
 - Windows: `Links/Switch2UsbLink.cs`, `Links/Switch1HidLink.cs` – Abläufe und Zeitabstände
 
 ### B.2 NS2Pro-Bridge-Windows, Switch2BTLink, joycon2cpp
@@ -372,6 +377,15 @@ Laut THIRD_PARTY_NOTICES.md von NS2Pro-Bridge-Windows stammen diese Protokollkon
 - Copyright (C) The Android Open Source Project
 - In SKZ Connect: HID-Berichtsdeskriptor und Berichtsaufbau des Xbox One S Controllers (Bluetooth) in
   `Switch2Pro.Protocol/XboxBtReport.cs`
+
+### B.4 SDL_GameControllerDB
+
+- Quelle: `gamecontrollerdb.txt`, Stand 12/2026; in SKZ Connect: `src/Switch2Pro.Protocol/Data/gamecontrollerdb.txt`
+  (nur die Zeilen für Windows und Linux, sonst unverändert)
+- Plattform: alle
+- Projekt: https://github.com/mdqinc/SDL_GameControllerDB
+- Lizenz: zlib (vollständiger Text: [D.7](#d7-zlib-lizenz--sdl))
+- Copyright (C) 1997-2025 Sam Lantinga <slouken@libsdl.org>
 
 ---
 

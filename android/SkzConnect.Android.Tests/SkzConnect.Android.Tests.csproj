@@ -25,6 +25,8 @@
     <Compile Include="..\SkzConnect.Android\Core\BootReceiver.Actions.cs" Link="App\BootReceiver.Actions.cs" />
     <Compile Include="..\SkzConnect.Android\Core\Backoff.cs" Link="App\Backoff.cs" />
     <Compile Include="..\SkzConnect.Android\Ble\LossLatch.cs" Link="App\LossLatch.cs" />
+    <Compile Include="..\SkzConnect.Android\Evdev\GeteventParser.cs" Link="App\GeteventParser.cs" />
+    <Compile Include="..\SkzConnect.Android\Evdev\EvdevHelperProtocol.cs" Link="App\EvdevHelperProtocol.cs" />
     <Compile Include="..\SkzConnect.Android\Output\IVirtualPad.cs" Link="App\IVirtualPad.cs" />
     <Compile Include="..\SkzConnect.Android\Output\OutputSlot.cs" Link="App\OutputSlot.cs" />
     <Compile Include="..\SkzConnect.Android\Output\RootGrant.cs" Link="App\RootGrant.cs" />

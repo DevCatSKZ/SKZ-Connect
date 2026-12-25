@@ -333,15 +333,16 @@ internal static partial class HidHide
     private static partial Regex ViGEmDs4Id();
 
     /// <summary>
-    /// Darf SKZ Connect diese ID freigeben? Nur Nintendo-/Sony-Controller und bekannte Kabel-Pads (auch gerade nicht
+    /// Darf SKZ Connect diese ID freigeben? Nur Nintendo-, Sony- und Xbox-Controller sowie bekannte Gamepads (auch gerade nicht
     /// angeschlossene) sowie eigene virtuelle Pads. Die ID muss vollständig dem Aufbau einer HID-Instanz-ID entsprechen –
     /// der Helfer reicht sie vom Benutzer mit Adminrechten an HidHideCLI weiter (siehe <see cref="IsViGEmDs4Id"/>).
     /// </summary>
     internal static bool IsReleasable(string instanceId) =>
-        IsViGEmDs4Id(instanceId) || HidInstanceId().IsMatch(instanceId) && IsKnownController(instanceId);
+        IsViGEmDs4Id(instanceId) || XboxDevice.IsXboxInstance(instanceId) || HidInstanceId().IsMatch(instanceId) && IsKnownController(instanceId);
 
     [GeneratedRegex(@"\AHID\\(VID_[0-9A-F]{4}&PID_[0-9A-F]{4}(&REV_[0-9A-F]{4})?(&MI_[0-9A-F]{2})?" +
-                    @"|\{00001124-0000-1000-8000-00805F9B34FB\}_VID&[0-9A-F]{8}_PID&[0-9A-F]{4})(&COL[0-9A-F]{2})?" +
+                    @"|\{00001124-0000-1000-8000-00805F9B34FB\}_VID&[0-9A-F]{8}_PID&[0-9A-F]{4}" +
+                    @"|\{00001812-0000-1000-8000-00805F9B34FB\}[&_]DEV_VID&[0-9A-F]{6}_PID&[0-9A-F]{4}_REV&[0-9A-F]{4}_[0-9A-F]{12})(&COL[0-9A-F]{2})?" +
                     @"\\[0-9A-F]{1,8}(&[0-9A-F]{1,8}){1,6}\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex HidInstanceId();
 
@@ -360,7 +361,7 @@ internal static partial class HidHide
     /// Helfer der geplanten Aufgabe (läuft als SYSTEM, Aufruf <c>--hidhide-helper "id1|id2"</c> bzw.
     /// <c>--hidhide-helper "unhide|id1|id2"</c>). Die IDs kommen vom angemeldeten Benutzer und werden deshalb streng
     /// geprüft. Versteckt wird nur, was gerade als HID-Gerät angeschlossen, ein echtes Gerät (kein virtuelles Pad wie das
-    /// eigene ViGEm-DualShock-4) und ein Nintendo-/Sony-Controller bzw. bekanntes Kabel-Pad ist; freigegeben wird dabei nur
+    /// eigene ViGEm-DualShock-4) und ein Nintendo-, Sony- oder Xbox-Controller bzw. bekanntes Gamepad ist; freigegeben wird dabei nur
     /// diese EXE selbst. Aus der Sperrliste genommen werden nur Controller (<see cref="IsReleasable"/>) – auch gerade nicht
     /// angeschlossene, denn Ausschalten der Option gibt alle selbst versteckten frei – und virtuelle Pads. An
     /// HidHideCLI gehen nur IDs aus der Geräteliste von Windows bzw. nach festem Muster. Schreibt keine Dateien.
@@ -381,6 +382,9 @@ internal static partial class HidHide
             if (unhide ? Usb.DeviceTree.IsViGEmInstance(id) : Usb.DeviceTree.IsPhysicalInstance(id))
                 ids.Add(id);
         }
+        if (!unhide)
+            ids.AddRange(XboxDevice.Find().Where(d => d.Vendor != 0).SelectMany(d => d.HideIds)
+                .Where(id => requested.Contains(id) && !ids.Contains(id, StringComparer.OrdinalIgnoreCase)));
         if (ids.Count == 0)
             return 2;
         using var process = Process.Start(new ProcessStartInfo(cli, unhide ? UnhideArguments(ids) : HideArguments(self, ids))
@@ -478,7 +482,11 @@ internal static partial class HidHide
         || hidPath.Contains("vid_057e&pid_", StringComparison.OrdinalIgnoreCase)
         || Protocol.PlayStationPad.KindFromHidPath(hidPath) is not null
         || Protocol.WiredSwitchPad.NameFromHidPath(hidPath) is not null
-        || Switch1Devices.WirelessPadName(hidPath) is not null;
+        || Switch1Devices.WirelessPadName(hidPath) is not null
+        || IsOtherGamepad(hidPath);
+
+    /// <summary>Gamepad aus der Datenbank (8BitDo, Stadia, Logitech …), siehe <see cref="Links.GamepadHidLink"/>.</summary>
+    internal static bool IsOtherGamepad(string hidPath) => Links.GamepadHidLink.IsCandidate(hidPath, out _);
 
     private static string Quote(string s) => $"\"{s.Replace("\"", "")}\"";
 }

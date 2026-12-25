@@ -94,6 +94,8 @@ internal sealed class SettingsForm : UiForm
     private readonly Slider _mouseSpeed = Bar(1, 50, v => $"{v / 10f:0.0}×");
     private readonly ToggleSwitch _wiiPointer = new();
     private readonly ToggleSwitch _touchpadMouse = new();
+    private readonly ToggleSwitch _xboxRemap = new();
+    private readonly ToggleSwitch _otherGamepads = new();
     private readonly ToggleSwitch _switchCardHint = new();
 
     // ---------- Tastenbelegung ----------
@@ -446,6 +448,10 @@ internal sealed class SettingsForm : UiForm
         return page;
     }
 
+    /// <summary>Ohne HidHide käme jede Eingabe doppelt an – dann nicht einschaltbar (ausschalten geht immer).</summary>
+    private void EnableXboxRemap() =>
+        _xboxRemap.Enabled = _settings.XboxRemap || _settings.HideFromGames && HidHide.IsInstalled;
+
     private Control BuildGeneralPage()
     {
         var page = NewPage("Allgemein", "Wie Spiele die Controller sehen, Verbindung, Darstellung und Programm.");
@@ -469,6 +475,11 @@ internal sealed class SettingsForm : UiForm
                   "Läuft nach der Installation ohne Rückfrage (sonst fragt Windows nach Adminrechten)."
                 : "Steam und viele Spiele sehen Switch-1-, NSO- und USB-Controller sonst doppelt. Dafür wird das kostenlose " +
                   "HidHide gebraucht (bei der SKZ-Connect-Installation dabei, hier nachträglich).", hideContent, Glyph.Eye),
+            Row("Belegung bei Xbox-Controllern im Spiel", "Tastenbelegung, Profile und Turbo wirken auch im Spiel. Spiele sehen dafür nur noch den " +
+                "virtuellen Controller – ohne laufendes SKZ Connect also keinen. Braucht HidHide und „Original-Controller verstecken“. Höchstens " +
+                "zwei Xbox-Controller gleichzeitig, ohne Vibration in den Triggern.", _xboxRemap, Glyph.Swap),
+            Row("Weitere Gamepads verwenden", "Controller von 8BitDo, Google (Stadia), Logitech und vielen anderen, die sich nicht als Xbox-, " +
+                "PlayStation- oder Nintendo-Controller melden.", _otherGamepads, Glyph.Gamepad),
             Row("Spieler-LED und Lichtleiste vom Spiel", "Die Spieler-LEDs zeigen den Xbox-Platz, den Windows vergibt. Bei DualShock 4 " +
                 "steuert die Lichtleiste des Spiels die HOME-LED (Switch 1 Pro Controller, rechter Joy-Con).", _gameLeds, Glyph.Flash));
         var pair = new GlyphButton("Controller koppeln …", Glyph.Bluetooth) { Enabled = _wiiPairing is not null };
@@ -794,6 +805,21 @@ internal sealed class SettingsForm : UiForm
                 _manager?.HideConnected(); // schon verbundene Controller gleich mit verstecken
             else
                 _manager?.ReleaseHidden(); // sonst blieben sie für alle anderen Programme unsichtbar
+            EnableXboxRemap();
+            if (_settings.XboxRemap)
+                _manager?.ApplyXboxMode();
+        };
+        _xboxRemap.CheckedChanged += (_, _) =>
+        {
+            Apply(() => _settings.XboxRemap = _xboxRemap.Checked);
+            if (!_loading)
+                _manager?.ApplyXboxMode();
+        };
+        _otherGamepads.CheckedChanged += (_, _) =>
+        {
+            Apply(() => _settings.OtherGamepads = _otherGamepads.Checked);
+            if (!_loading)
+                _manager?.ApplyOtherGamepads();
         };
         _autostart.CheckedChanged += (_, _) => { if (!_loading) Autostart.Set(_autostart.Checked); };
         _dsu.CheckedChanged += (_, _) => Apply(() => _settings.DsuServer = _dsu.Checked);
@@ -908,6 +934,9 @@ internal sealed class SettingsForm : UiForm
         _autoReconnect.Checked = _settings.AutoReconnect;
         _autoPair.Checked = _settings.AutoPair;
         _hideOriginals.Checked = _settings.HideFromGames;
+        _xboxRemap.Checked = _settings.XboxRemap;
+        _otherGamepads.Checked = _settings.OtherGamepads;
+        EnableXboxRemap();
         _autostart.Checked = Autostart.IsEnabled || Autostart.IsEnabledForAllUsers;
         _autostart.Enabled = !Autostart.IsEnabledForAllUsers; // alte Installation: für alle Benutzer eingetragen
         _dsu.Checked = _settings.DsuServer;

@@ -1,4 +1,3 @@
-using SkzConnect.Android.Ble;
 using SkzConnect.Android.Output;
 using Switch2Pro.Protocol;
 
@@ -13,11 +12,11 @@ public sealed class Player : IDisposable
     private readonly object _lock = new();
     /// <summary>Druckzeiten für Turbo (beginnt bei jedem Drücken mit „an“).</summary>
     private readonly TurboClock _turbo = new();
-    private readonly Dictionary<Switch2Device, ControllerState> _states = [];
+    private readonly Dictionary<IPadDevice, ControllerState> _states = [];
     private readonly OutputSlot _output;
 
     public int Index { get; set; }
-    public List<Switch2Device> Devices { get; } = [];
+    public List<IPadDevice> Devices { get; } = [];
     public bool IsPair => Devices.Count == 2;
 
     /// <summary>Zuletzt ausgegebener Gamepad-Zustand (für die Testanzeige).</summary>
@@ -34,7 +33,7 @@ public sealed class Player : IDisposable
         _output = new OutputSlot(OnRumble);
     }
 
-    public string Name => IsPair ? "Joy-Con-Paar" : Texts.ShortName(Devices.FirstOrDefault()?.Kind ?? ControllerKind.Unknown);
+    public string Name => IsPair ? "Joy-Con-Paar" : Devices.FirstOrDefault()?.Name ?? Texts.ShortName(ControllerKind.Unknown);
 
     public int BatteryPercent
     {
@@ -83,20 +82,20 @@ public sealed class Player : IDisposable
     }
 
     /// <summary>Kann <paramref name="device"/> mit dem einzelnen Joy-Con dieses Spielers ein Paar bilden?</summary>
-    public bool CanPairWith(Switch2Device device) =>
+    public bool CanPairWith(IPadDevice device) =>
         Devices.Count == 1 && Devices[0].Kind.IsJoyCon() && device.Kind.IsJoyCon()
         && Devices[0].Kind.IsLeftJoyCon() != device.Kind.IsLeftJoyCon();
 
     /// <summary>Ausgabe setzen bzw. ersetzen; ist der Spieler schon getrennt, wird <paramref name="pad"/> sofort entsorgt.</summary>
     public void AttachOutput(IVirtualPad? pad) => _output.Attach(pad);
 
-    public void Add(Switch2Device device)
+    public void Add(IPadDevice device)
     {
         lock (_lock)
             Devices.Add(device);
     }
 
-    public void Remove(Switch2Device device)
+    public void Remove(IPadDevice device)
     {
         lock (_lock)
         {
@@ -105,7 +104,7 @@ public sealed class Player : IDisposable
         }
     }
 
-    public void OnState(Switch2Device source, ControllerState state)
+    public void OnState(IPadDevice source, ControllerState state)
     {
         var settings = AppPrefs.Settings;
         PadInput input;
@@ -114,7 +113,7 @@ public sealed class Player : IDisposable
             _states[source] = state;
             if (Devices.Count == 2)
             {
-                Switch2Device? left = null, right = null;
+                IPadDevice? left = null, right = null;
                 bool missing = false;
                 foreach (var d in Devices)
                 {

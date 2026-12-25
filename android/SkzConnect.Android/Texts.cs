@@ -16,6 +16,13 @@ public static class Texts
         ControllerKind.JoyCon2Right => "Joy-Con 2 (R)",
         ControllerKind.GameCube2 => "GameCube-Controller",
         ControllerKind.JoyConPair => "Joy-Con-Paar",
+        ControllerKind.Pro1 => "Switch Pro Controller",
+        ControllerKind.DualShock4 => "DualShock 4",
+        ControllerKind.DualSense => "DualSense",
+        ControllerKind.XboxController => "Xbox-Controller",
+        ControllerKind.WiiRemote => "Wii-Fernbedienung",
+        ControllerKind.WiiUPro => "Wii U Pro Controller",
+        ControllerKind.Gamepad => "Weitere Gamepads",
         _ => "Controller",
     });
 

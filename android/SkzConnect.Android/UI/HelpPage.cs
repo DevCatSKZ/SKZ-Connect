@@ -41,12 +41,7 @@ public sealed class HelpPage(MainActivity host) : IPage
             "per Bluetooth mit deinem Handy oder Tablet und gibt sie an Spiele weiter.<br><br>" +
             "Android kann diese Controller nicht von selbst nutzen – SKZ Connect übersetzt sie in einen ganz normalen " +
             "<b>Xbox-Controller</b>, den praktisch jedes Spiel und jeder Emulator versteht. Für Spiele ohne " +
-            "Controller-Unterstützung gibt es zusätzlich die <b>Touch-Steuerung</b>.<br><br>" +
-            "<b>Andere Controller:</b> SKZ Connect für Android unterstützt nur Switch-2-Controller (über Bluetooth LE). " +
-            "<b>Xbox- und PlayStation-Controller</b> laufen unter Android direkt – einfach in den Bluetooth-Einstellungen " +
-            "von Android koppeln. <b>Ältere Switch-Controller</b> (Pro Controller der Switch 1, Joy-Con der ersten Generation, " +
-            "Nachbauten) verbindest du dort ebenfalls direkt mit Android – SKZ Connect erkennt sie nicht. Dann gehen in der " +
-            "Regel nur Tasten und Sticks; Bewegungssteuerung und Vibration je nach Gerät nicht."));
+            "Controller-Unterstützung gibt es zusätzlich die <b>Touch-Steuerung</b>."));
 
         col.AddView(Topic("Controller verbinden",
             "<b>Beim ersten Mal:</b> Halte die kleine runde <b>SYNC-Taste</b> am Controller gedrückt, bis die Lichter " +
@@ -56,6 +51,15 @@ public sealed class HelpPage(MainActivity host) : IPage
             "(abschaltbar in den Einstellungen).<br><br>" +
             "<b>Wichtig:</b> Ein Controller merkt sich immer nur <b>ein</b> Gerät. Willst du ihn wieder an der Switch 2 " +
             "nutzen, drücke dort erneut SYNC – danach am Handy ebenfalls."));
+
+        col.AddView(Topic("PlayStation-, Xbox- und andere Controller",
+            "<b>1.</b> Kopple den Controller in den <b>Bluetooth-Einstellungen von Android</b> oder schließe ihn per USB an.<br>" +
+            "<b>2.</b> SKZ Connect erkennt ihn von selbst und übernimmt ihn: Spiele sehen nur noch „SKZ Connect Spieler 1“ usw. – " +
+            "mit deiner Belegung und deinen Profilen.<br><br>" +
+            "Das geht mit DualShock 4, DualSense, Xbox-, Switch-Pro- und Wii-Controllern sowie vielen anderen Gamepads " +
+            "(z. B. 8BitDo). Nötig ist <b>Shizuku oder Root</b>; ohne sie nutzt Android den Controller wie gewohnt.<br><br>" +
+            "Mit <b>Trennen</b> gibst du ihn wieder an Android zurück, bis du ihn neu verbindest. " +
+            "Abschaltbar unter Einstellungen → Controller."));
 
         var shizuku = Topic("Shizuku einrichten (ohne Root)",
             "Shizuku gibt SKZ Connect die Rechte, einen virtuellen Xbox-Controller anzulegen – ganz ohne Root.<br><br>" +

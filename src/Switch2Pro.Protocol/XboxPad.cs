@@ -72,6 +72,9 @@ public static class XboxPad
         if ((buttons & XButtonDown) != 0) b |= ProButtons.Down;
         if ((buttons & XButtonLeft) != 0) b |= ProButtons.Left;
         if ((buttons & XButtonRight) != 0) b |= ProButtons.Right;
+        // Trigger zugleich als Tasten – nur so lassen sie sich umbelegen (siehe ControllerKinds.HasTriggerButtons).
+        if (leftTrigger > GamepadMapping.TriggerPressed) b |= ProButtons.ZL;
+        if (rightTrigger > GamepadMapping.TriggerPressed) b |= ProButtons.ZR;
 
         static int Axis(short v) => Math.Clamp((v + 32768) * 4095 / 65535, 0, 4095);
         return new ControllerState

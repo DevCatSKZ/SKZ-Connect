@@ -398,6 +398,7 @@ internal static class RenderCheck
             (ControllerKind.DualShock4, WiiExtension.None, "dualshock4"),
             (ControllerKind.DualSense, WiiExtension.None, "dualsense"),
             (ControllerKind.XboxController, WiiExtension.None, "xbox"),
+            (ControllerKind.Gamepad, WiiExtension.None, "gamepad"),
         };
         foreach (var (kind, ext, name) in kinds)
         {

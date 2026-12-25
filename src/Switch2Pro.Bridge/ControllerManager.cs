@@ -479,7 +479,10 @@ internal sealed class ControllerManager : IAsyncDisposable
             // Dazu PlayStation-Controller anderer Hersteller (HORI, Razer, Nacon …).
             PlayStationModel? sony = kind == ControllerKind.Unknown && wiredPad is null && !_notGamepads.ContainsKey(path)
                 && PlayStationDevices.FromHidPath(path) is { } ps && DeviceTree.IsPhysical(path) ? ps : null;
-            if (kind == ControllerKind.Unknown && wiredPad is null && sony is null || _links.ContainsKey(path) || _connecting.ContainsKey(path)
+            // Alles Übrige, was die Gamepad-Datenbank kennt (8BitDo, Stadia, Logitech …).
+            HidPath? other = kind == ControllerKind.Unknown && wiredPad is null && sony is null && _settings().OtherGamepads
+                && !_notGamepads.ContainsKey(path) && GamepadHidLink.IsCandidate(path, out var model) && DeviceTree.IsPhysical(path) ? model : null;
+            if (kind == ControllerKind.Unknown && wiredPad is null && sony is null && other is null || _links.ContainsKey(path) || _connecting.ContainsKey(path)
                 || _locks.Contains(path) || IsOnCable(path))
                 continue;
             if (_retryAfter.TryGetValue(path, out long until) && Environment.TickCount64 < until)
@@ -491,6 +494,7 @@ internal sealed class ControllerManager : IAsyncDisposable
                 continue;
             Track(wiredPad is not null ? ConnectWiredPadAsync(path, wiredPad)
                 : sony is not null ? ConnectPlayStationAsync(path, sony)
+                : other is { } gamepad ? ConnectGamepadAsync(path, gamepad)
                 : ConnectHidAsync(path, kind, licensedName ?? Switch1Devices.WirelessPadName(path)));
         }
     }
@@ -613,6 +617,49 @@ internal sealed class ControllerManager : IAsyncDisposable
         }
     }
 
+    private async Task ConnectGamepadAsync(string path, HidPath model)
+    {
+        Changed?.Invoke();
+        try
+        {
+            var link = await Task.Run(() => GamepadHidLink.Open(path, model));
+            _unreachable.TryRemove(path, out _);
+            if (link is null)
+            {
+                _notGamepads.TryAdd(path, 0);
+                return;
+            }
+            if (!Attach(link))
+                _retryAfter[path] = Environment.TickCount64 + 10000;
+        }
+        catch (Exception e)
+        {
+            // Z. B. gekoppelt, aber ausgeschaltet, oder von einem anderen Programm belegt – einmal melden, still weiter versuchen.
+            if (_unreachable.TryAdd(path, 0))
+                Log.Warn($"Gamepad {model.Vendor:X4}:{model.Product:X4}: nicht erreichbar ({Log.Reason(e)}) – wird still weiter versucht");
+            _retryAfter[path] = Environment.TickCount64 + 5000;
+        }
+        finally
+        {
+            _connecting.TryRemove(path, out _);
+            Changed?.Invoke();
+        }
+    }
+
+    /// <summary>Einstellung „Weitere Gamepads“ ausgeschaltet: verbundene loslassen (und wieder für Spiele freigeben).</summary>
+    public void ApplyOtherGamepads()
+    {
+        if (_settings().OtherGamepads || _disposed)
+            return;
+        Track(Task.Run(async () =>
+        {
+            var links = _links.Values.OfType<GamepadHidLink>().ToList();
+            foreach (var link in links)
+                await RemoveLinkAsync(link);
+            await ReleaseOwnAsync(HidHide.IsOtherGamepad);
+        }));
+    }
+
     // ---------- Xbox (XInput: USB, Bluetooth, Xbox-Wireless-Adapter) ----------
 
     private void ScanXInput()
@@ -638,10 +685,30 @@ internal sealed class ControllerManager : IAsyncDisposable
         Log.Info($"Xbox-Controller gefunden (XInput-Platz {slot + 1})");
         try
         {
-            var link = await Task.Run(() => XInputLink.Open(slot));
-            _unreachable.TryRemove(id, out _);
-            if (!Attach(link))
-                _retryAfter[id] = Environment.TickCount64 + 10000;
+            // Nacheinander: Welches Gerät hinter welchem Platz steckt, ist nur eindeutig, wenn der vorige Controller schon
+            // zugeordnet ist und sein virtuelles Pad seinen Platz hat.
+            await _xboxGate.WaitAsync(_cts.Token);
+            try
+            {
+                var device = await TakeOverXboxAsync(slot);
+                if (!await Task.Run(() => XInputLink.IsConnected(slot)))
+                {
+                    // Eigenes virtuelles Pad (inzwischen erkannt) oder wieder weg.
+                    _retryAfter[id] = Environment.TickCount64 + 1000;
+                    return;
+                }
+                var link = await Task.Run(() => XInputLink.Open(slot, device));
+                _unreachable.TryRemove(id, out _);
+                if (!Attach(link))
+                    _retryAfter[id] = Environment.TickCount64 + 10000;
+            }
+            finally
+            {
+                _xboxGate.Release();
+            }
+        }
+        catch (OperationCanceledException) when (_disposed)
+        {
         }
         catch (Exception e)
         {
@@ -654,6 +721,84 @@ internal sealed class ControllerManager : IAsyncDisposable
             _connecting.TryRemove(id, out _);
             Changed?.Invoke();
         }
+    }
+
+    private readonly SemaphoreSlim _xboxGate = new(1, 1);
+    private bool _xboxAmbiguousNoted;
+
+    /// <summary>Soll die Belegung bei Xbox-Controllern im Spiel wirken (und lässt sich das Original dafür verstecken)?</summary>
+    private bool WantsXboxRemap => _settings() is { XboxRemap: true, HideFromGames: true } && HidHide.IsInstalled;
+
+    /// <summary>
+    /// „Belegung im Spiel“ für den Xbox-Controller an diesem Platz: das Original vor Spielen verstecken. Erst danach entsteht
+    /// der virtuelle Controller – sonst käme jede Eingabe doppelt an. null = Controller bleibt für Spiele, wie er ist
+    /// (nicht gewünscht, nicht eindeutig zuzuordnen, abgelehnt). Aufruf unter <see cref="_xboxGate"/>.
+    /// </summary>
+    private async Task<XboxDevice?> TakeOverXboxAsync(int slot)
+    {
+        if (!WantsXboxRemap)
+        {
+            // Rest von früher (Freigeben war gescheitert): Ohne virtuellen Controller sähen Spiele gar nichts.
+            await ReleaseOwnAsync(XboxDevice.IsXboxInstance);
+            return null;
+        }
+        for (int i = 0; i < 25 && XInput.UnassignedPads > 0; i++)
+            await Task.Delay(200, _cts.Token);
+        if (XInput.UnassignedPads > 0)
+            return null;
+        var device = await Task.Run(() =>
+        {
+            var links = _links.Values.OfType<XInputLink>().Where(l => l.Device is not null).ToList();
+            var taken = links.Select(l => l.Device!.InstanceId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var takenSlots = links.Select(l => l.Slot).ToHashSet();
+            var used = Enumerable.Range(0, XInput.MaxControllers).Where(i => XInput.GetState(i, out _) == XInput.ErrorSuccess).ToList();
+            return XboxDevice.Pick([.. XboxDevice.Find().Where(d => !taken.Contains(d.InstanceId))],
+                used.Count(i => !takenSlots.Contains(i) && !XInput.IsVirtual(i)), XInput.MaxControllers - used.Count, XInput.GetModel(slot));
+        });
+        if (device is null)
+        {
+            Log.Info($"Xbox-Controller (Platz {slot + 1}): nicht eindeutig zuzuordnen oder zu wenig XInput-Plätze – bleibt direkt im Spiel");
+            if (!_xboxAmbiguousNoted)
+            {
+                _xboxAmbiguousNoted = true;
+                Notify?.Invoke("Die Belegung wirkt bei diesem Xbox-Controller nicht im Spiel: Windows hat nur vier Xbox-Plätze, oder der " +
+                               "Controller lässt sich nicht eindeutig zuordnen.");
+            }
+            return null;
+        }
+        if (device.HideIds.Any(_settings().IsKeptVisible))
+            return null;
+        lock (_hidePending)
+            if (device.HideIds.Any(_hideDeclined.Contains))
+                return null;
+        var result = await HideNowAsync(device.HideIds);
+        if (result == HidHide.Outcome.Done)
+            return device;
+        lock (_hidePending)
+            _hideDeclined.UnionWith(device.HideIds);
+        Notify?.Invoke(result == HidHide.Outcome.Declined
+            ? "Xbox-Controller nicht versteckt (Abfrage abgebrochen) – die Belegung wirkt nicht im Spiel."
+            : "Xbox-Controller nicht versteckt (Fehler, Details im Protokoll) – die Belegung wirkt nicht im Spiel.");
+        return null;
+    }
+
+    /// <summary>
+    /// „Belegung im Spiel“ oder „Original-Controller verstecken“ umgeschaltet: verbundene Xbox-Controller neu aufnehmen
+    /// (die Suche findet sie nach etwa zwei Sekunden wieder, jetzt mit bzw. ohne virtuellen Controller).
+    /// </summary>
+    public void ApplyXboxMode()
+    {
+        lock (_hidePending)
+            _hideDeclined.RemoveWhere(XboxDevice.IsXboxInstance);
+        _xboxAmbiguousNoted = false;
+        Track(Task.Run(async () =>
+        {
+            bool wanted = WantsXboxRemap;
+            foreach (var link in _links.Values.OfType<XInputLink>().Where(l => l.Native == wanted).ToList())
+                await RemoveLinkAsync(link);
+            if (!wanted)
+                await ReleaseOwnAsync(XboxDevice.IsXboxInstance);
+        }));
     }
 
     // ---------- USB (Pro Controller 2, GameCube) ----------
@@ -896,7 +1041,8 @@ internal sealed class ControllerManager : IAsyncDisposable
     {
         // Ob er schon versteckt ist, entscheidet HideSoonAsync an HidHides eigener Liste – die Einstellungen können
         // veraltet sein (HidHide neu installiert, Haken dort entfernt).
-        if (!_settings().HideFromGames || link.HidInstanceId is not { } id || _disposed || _settings().IsKeptVisible(id))
+        // Übernommene Xbox-Controller sind schon versteckt (TakeOverXboxAsync).
+        if (!_settings().HideFromGames || link is XInputLink || link.HidInstanceId is not { } id || _disposed || _settings().IsKeptVisible(id))
             return;
         // Doppelter Schutz: ein virtuelles Pad (eigenes ViGEm-Pad o. Ä.) nie verstecken – sonst sähen Spiele
         // die eigene Ausgabe von SKZ Connect nicht mehr.
@@ -998,6 +1144,10 @@ internal sealed class ControllerManager : IAsyncDisposable
                 settings.SetKeptVisible(ids, visible: true);
                 RequestSave();
                 Log.Info($"HidHide: {string.Join(' ', ids)} wieder sichtbar");
+                // Ein sichtbarer Xbox-Controller braucht keinen virtuellen mehr – ohne ihn neu aufnehmen.
+                foreach (var link in _links.Values.OfType<XInputLink>()
+                             .Where(l => l.Device is { } d && d.HideIds.Any(id => ids.Contains(id, StringComparer.OrdinalIgnoreCase))).ToList())
+                    OnLinkLost(link);
                 return true;
             }
             finally
@@ -1013,6 +1163,77 @@ internal sealed class ControllerManager : IAsyncDisposable
         {
             Log.Error("HidHide: Freigeben fehlgeschlagen", e);
             return false;
+        }
+    }
+
+    /// <summary>Verstecken, was noch nicht versteckt ist, und es merken. Rückgabe auch: was neu versteckt werden musste. Aufruf unter <see cref="_hideGate"/>.</summary>
+    private async Task<(HidHide.Outcome Result, List<string> Hidden)> HideCoreAsync(IReadOnlyList<string> ids)
+    {
+        var before = await HidHide.ReadStateAsync();
+        var own = HidHide.StillHidden(_settings().HiddenDevices, before);
+        if (own.Count != _settings().HiddenDevices.Count)
+        {
+            _settings().HiddenDevices = own;
+            RequestSave();
+        }
+        var missing = HidHide.NeedsHiding(ids, own, before);
+        if (missing.Count == 0)
+            return (HidHide.Outcome.Done, missing);
+        var result = await HidHide.HideAsync(missing);
+        if (result == HidHide.Outcome.Done)
+        {
+            _settings().HiddenDevices = HidHide.OwnAfterHiding(_settings().HiddenDevices, missing, before);
+            RequestSave();
+        }
+        return (result, missing);
+    }
+
+    private async Task<HidHide.Outcome> HideNowAsync(IReadOnlyList<string> ids)
+    {
+        await _hideGate.WaitAsync(_cts.Token);
+        try
+        {
+            return (await HideCoreAsync(ids)).Result;
+        }
+        catch (Exception e) when (e is not (OutOfMemoryException or OperationCanceledException))
+        {
+            Log.Error("HidHide: Verstecken fehlgeschlagen", e);
+            return HidHide.Outcome.Failed;
+        }
+        finally
+        {
+            _hideGate.Release();
+        }
+    }
+
+    /// <summary>Selbst versteckte Geräte einer Art wieder freigeben (ohne sie als „sichtbar lassen“ zu merken).</summary>
+    private async Task ReleaseOwnAsync(Func<string, bool> which)
+    {
+        if (!_settings().HiddenDevices.Any(which) || !HidHide.IsInstalled)
+            return;
+        await _hideGate.WaitAsync(_cts.Token);
+        try
+        {
+            var own = HidHide.StillHidden(_settings().HiddenDevices, await HidHide.ReadStateAsync());
+            var release = own.Where(id => which(id) && HidHide.IsReleasable(id)).ToList();
+            if (release.Count > 0 && await HidHide.ReleaseAsync(release) != HidHide.Outcome.Done)
+            {
+                Notify?.Invoke("Original-Controller bleiben versteckt (abgebrochen oder Fehler, Details im Protokoll). Zum Freigeben " +
+                               "„Original-Controller verstecken“ ein- und wieder ausschalten.");
+                return;
+            }
+            _settings().HiddenDevices = own.Except(release).ToList();
+            RequestSave();
+            if (release.Count > 0)
+                Log.Info($"HidHide: {string.Join(' ', release)} wieder freigegeben");
+        }
+        catch (Exception e) when (e is not (OutOfMemoryException or OperationCanceledException))
+        {
+            Log.Error("HidHide: Freigeben fehlgeschlagen", e);
+        }
+        finally
+        {
+            _hideGate.Release();
         }
     }
 
@@ -1037,21 +1258,11 @@ internal sealed class ControllerManager : IAsyncDisposable
             if (!_settings().HideFromGames)
                 return; // inzwischen ausgeschaltet
             ids.RemoveAll(_settings().IsKeptVisible); // inzwischen einzeln sichtbar gemacht
-            var before = await HidHide.ReadStateAsync();
-            var own = HidHide.StillHidden(_settings().HiddenDevices, before);
-            if (own.Count != _settings().HiddenDevices.Count)
-            {
-                _settings().HiddenDevices = own;
-                RequestSave();
-            }
-            ids = HidHide.NeedsHiding(ids, own, before);
+            (var result, ids) = await HideCoreAsync(ids);
             if (ids.Count == 0)
-                return;
-            var result = await HidHide.HideAsync(ids);
+                return; // schon versteckt
             if (result == HidHide.Outcome.Done)
             {
-                _settings().HiddenDevices = HidHide.OwnAfterHiding(_settings().HiddenDevices, ids, before);
-                RequestSave();
                 bool steam = System.Diagnostics.Process.GetProcessesByName("steam").Length > 0;
                 Notify?.Invoke(steam
                     ? "Original-Controller vor Spielen versteckt. Steam bitte einmal neu starten – danach sieht es nur noch den virtuellen Controller."

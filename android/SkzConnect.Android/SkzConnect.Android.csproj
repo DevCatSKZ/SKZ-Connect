@@ -32,6 +32,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Läuft per app_process mit Shell-Rechten (EvdevDevice); aus C# nicht aufgerufen, daher keine Bindung und vor dem Kürzen geschützt. -->
+    <AndroidJavaSource Update="Evdev\EvdevHelper.java" Bind="false" />
+    <ProguardConfiguration Include="proguard.cfg" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Shizuku: Shell-Rechte ohne Root (für den hid-Befehl). Nur paketiert, Aufruf per Reflection (ShizukuShell). -->
     <AndroidMavenLibrary Include="dev.rikka.shizuku:api" Version="13.1.5" Bind="false" VerifyDependencies="false" />
     <AndroidMavenLibrary Include="dev.rikka.shizuku:provider" Version="13.1.5" Bind="false" VerifyDependencies="false" />

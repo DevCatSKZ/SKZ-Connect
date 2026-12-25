@@ -115,7 +115,7 @@ public readonly record struct HidPath(ushort Vendor, ushort Product, bool Blueto
 {
     /// <summary>
     /// USB: …vid_054c&amp;pid_09cc…, Bluetooth: …vid&amp;0002054c_pid&amp;09cc… (vor der Herstellerkennung steht vierstellig,
-    /// wer sie vergeben hat). Es zählt die erste Kennung im Pfad.
+    /// wer sie vergeben hat), Bluetooth LE: …vid&amp;02054c_pid&amp;0ce6… (davor zweistellig). Es zählt die erste Kennung im Pfad.
     /// </summary>
     public static bool TryParse(string path, out HidPath id)
     {
@@ -127,7 +127,7 @@ public readonly record struct HidPath(ushort Vendor, ushort Product, bool Blueto
             if (rest.IsEmpty || rest[0] is not ('_' or '&'))
                 continue;
             bool bluetooth = rest[0] == '&';
-            int vendorAt = bluetooth ? 5 : 1;
+            int vendorAt = !bluetooth ? 1 : rest.Length > 7 && rest[7] == '_' ? 3 : 5;
             var separator = rest.Length >= vendorAt + 13 ? rest.Slice(vendorAt + 4, 5) : default;
             if (!separator.Equals(bluetooth ? "_pid&" : "&pid_", StringComparison.OrdinalIgnoreCase)
                 || !Hex(rest.Slice(vendorAt, 4), out ushort vendor) || !Hex(rest.Slice(vendorAt + 9, 4), out ushort product))

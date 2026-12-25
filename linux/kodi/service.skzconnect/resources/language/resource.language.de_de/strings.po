@@ -679,3 +679,11 @@ msgstr "Nur Anzeige – SKZ Connect gibt es für {0} nicht"
 msgctxt "#30668"
 msgid "Start SKZ Connect for Android (0.9.1 or newer) on this device – it reports the status here"
 msgstr "SKZ Connect für Android (ab 0.9.1) auf diesem Gerät starten – die App meldet den Status hierher"
+
+msgctxt "#30336"
+msgid "Mapping for all controllers"
+msgstr "Belegung für alle Controller"
+
+msgctxt "#30337"
+msgid "PlayStation, Xbox, Wii, Switch 1 and many other controllers – via cable or Bluetooth – also run through SKZ Connect: with player slot, button mapping, gyro and rumble, and as an Xbox 360 controller for Kodi and games. The original stays visible but no longer sends button presses. When off, Kodi sees these controllers directly."
+msgstr "Auch PlayStation-, Xbox-, Wii-, Switch-1- und viele andere Controller laufen über SKZ Connect – am Kabel oder per Bluetooth: mit Spielerplatz, Tastenbelegung, Gyro und Vibration und als Xbox-360-Controller für Kodi und Spiele. Das Original bleibt sichtbar, sendet aber keine Tasten mehr. Aus: Kodi sieht diese Controller direkt."

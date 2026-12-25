@@ -90,7 +90,7 @@ public sealed class HidHideTests
 
     [Theory]
     [InlineData(@"HID\VID_046D&PID_C52B&MI_00\8&2a1b3c4d&0&0000")] // Tastatur
-    [InlineData(@"HID\VID_045E&PID_02FF&IG_00\8&2a1b3c4d&0&0000")]
+    [InlineData(@"HID\VID_045E&PID_07A5&MI_00\8&2a1b3c4d&0&0000")] // Microsoft-Tastatur
     [InlineData(@"HID\VID_1532&PID_0084&MI_00\8&2a1b3c4d&0&0000")] // Razer-Maus
     [InlineData(@"USB\VID_057E&PID_2009\000000000001")]
     [InlineData("HID\\VID_057E&PID_2009\\a&35c399e5&0&0000\" --cloak-off \"")]

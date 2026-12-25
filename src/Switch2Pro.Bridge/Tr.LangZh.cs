@@ -565,8 +565,24 @@ internal static partial class Tr
         ["Wie allgemein"] = "同常规设置",
         ["Nur für diesen Controller. Xbox 360 läuft überall; DualShock 4 bringt zusätzlich Gyro nach Steam und in Emulatoren. „Wie allgemein“ folgt der Seite „Allgemein“."] =
             "仅此控制器。Xbox 360 各处通用；DualShock 4 为 Steam 和模拟器额外提供陀螺仪。“同常规设置”遵循“常规”页面。",
-        ["Der echte Xbox-Controller – Spiele sehen ihn von Windows aus direkt. Belegungen hier wirken auf Sonderaktionen (Tastatur, Makros, Gyro), nicht auf den Controller selbst."] =
-            "原生 Xbox 控制器 – 游戏通过 Windows 直接识别。此处的映射作用于特殊操作（键盘、宏、陀螺仪），不影响控制器本身。",
+        ["Der echte Xbox-Controller – Spiele sehen ihn von Windows aus direkt. Belegungen hier wirken auf Sonderaktionen (Tastatur, Makros), nicht auf den Controller selbst – außer mit „Belegung bei Xbox-Controllern im Spiel“ (Einstellungen → Allgemein)."] =
+            "原生 Xbox 控制器 – 游戏通过 Windows 直接识别。此处的映射作用于特殊操作（键盘、宏），不影响控制器本身，除非开启“在游戏中使用 Xbox 控制器映射”（设置 → 常规）。",
+        ["Belegung bei Xbox-Controllern im Spiel"] = "在游戏中使用 Xbox 控制器映射",
+        ["Tastenbelegung, Profile und Turbo wirken auch im Spiel. Spiele sehen dafür nur noch den virtuellen Controller – ohne laufendes SKZ Connect also keinen. Braucht HidHide und „Original-Controller verstecken“. Höchstens zwei Xbox-Controller gleichzeitig, ohne Vibration in den Triggern."] =
+            "按键映射、配置文件和连发在游戏中同样有效。此时游戏只能看到虚拟控制器，因此未运行 SKZ Connect 时看不到任何控制器。需要 HidHide 和“隐藏原始控制器”。最多同时使用两个 Xbox 控制器，扳机没有振动。",
+        ["Weitere Gamepads verwenden"] = "使用其他手柄",
+        ["Controller von 8BitDo, Google (Stadia), Logitech und vielen anderen, die sich nicht als Xbox-, PlayStation- oder Nintendo-Controller melden."] =
+            "8BitDo、Google（Stadia）、Logitech 等品牌的控制器，它们不会识别为 Xbox、PlayStation 或 Nintendo 控制器。",
+        ["Untere Taste"] = "下方按键",
+        ["Rechte Taste"] = "右侧按键",
+        ["Linke Taste"] = "左侧按键",
+        ["Obere Taste"] = "上方按键",
+        ["Die Belegung wirkt bei diesem Xbox-Controller nicht im Spiel: Windows hat nur vier Xbox-Plätze, oder der Controller lässt sich nicht eindeutig zuordnen."] =
+            "此 Xbox 控制器的映射在游戏中无效：Windows 只有四个 Xbox 位置，或无法明确识别该控制器。",
+        ["Xbox-Controller nicht versteckt (Abfrage abgebrochen) – die Belegung wirkt nicht im Spiel."] =
+            "未隐藏 Xbox 控制器（已取消请求）– 映射在游戏中无效。",
+        ["Xbox-Controller nicht versteckt (Fehler, Details im Protokoll) – die Belegung wirkt nicht im Spiel."] =
+            "未隐藏 Xbox 控制器（出错，详见日志）– 映射在游戏中无效。",
         ["Steam und manche Spiele sehen diesen Controller sonst doppelt. Abhilfe: HidHide installieren (Seite „Allgemein“ → „Original-Controller verstecken“)."] =
             "否则 Steam 和部分游戏会重复显示此控制器。解决方法：安装 HidHide（“常规”页面 →“隐藏原始控制器”）。",
         ["Original-Controller vor Spielen versteckt. Steam bitte einmal neu starten – danach sieht es nur noch den virtuellen Controller."] =

@@ -18,6 +18,8 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <!-- Vibration von PlayStation-, Xbox- und anderen Controllern, die Android selbst anbindet. -->
+  <uses-permission android:name="android.permission.VIBRATE" />
   <!-- Für „DevCatSKZ Repository für Kodi herunterladen“ und den Update-Check. -->
   <uses-permission android:name="android.permission.INTERNET" />
   <!-- Direkter System-Dialog „Akku: nicht einschränken“ (verhindert Abbrüche beim Spielen). -->

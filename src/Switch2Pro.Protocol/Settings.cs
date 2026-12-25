@@ -250,6 +250,15 @@ public sealed class Settings
     public bool WiiPointerMouse { get; set; }
     /// <summary>PlayStation-Controller: Das Touchpad steuert die Maus und geht dann nicht ans Spiel.</summary>
     public bool TouchpadMouse { get; set; }
+
+    /// <summary>
+    /// Windows: Belegung, Profile und Turbo auch bei Xbox-Controllern im Spiel anwenden. Dafür wird das Original versteckt
+    /// (HidHide, nur mit <see cref="HideFromGames"/>), Spiele bekommen stattdessen den virtuellen Controller.
+    /// </summary>
+    public bool XboxRemap { get; set; }
+
+    /// <summary>Weitere Gamepads (8BitDo, Google Stadia, Logitech …) nach der mitgelieferten Datenbank verwenden.</summary>
+    public bool OtherGamepads { get; set; } = true;
     /// <summary>Hinweis „an der Switch 2 neu koppeln“ wurde schon einmal gezeigt.</summary>
     public bool ConsoleHintShown { get; set; }
     /// <summary>Autostart wurde beim ersten Start eingerichtet (danach entscheidet nur noch der Benutzer).</summary>
@@ -652,6 +661,8 @@ public sealed class Settings
         HidHideVersion = other.HidHideVersion;
         WiiPointerMouse = other.WiiPointerMouse;
         TouchpadMouse = other.TouchpadMouse;
+        XboxRemap = other.XboxRemap;
+        OtherGamepads = other.OtherGamepads;
         ConsoleHintShown = other.ConsoleHintShown;
         AutostartConfigured = other.AutostartConfigured;
         Theme = other.Theme;

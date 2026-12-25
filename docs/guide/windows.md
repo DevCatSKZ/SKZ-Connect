@@ -43,6 +43,7 @@ Without installing: [portable version](troubleshooting.md#portable-version).
 | Xbox | As usual via USB, Bluetooth or the Xbox Wireless Adapter. Over Bluetooth, “Pair controller …” can also pair the controller (hold the pairing button on top). |
 | PlayStation controllers by other brands (e.g. HORI, Razer, Nacon) | Plug in the USB cable or wireless receiver; set the switch on the controller to PS4 or PS5, if there is one. |
 | Wired Switch controllers (HORI, PowerA, PDP, Turtle Beach) | Plug in the USB cable. |
+| Other gamepads (e.g. 8BitDo, Google Stadia, Logitech) | Connect via USB or in the Windows Bluetooth settings. SKZ Connect recognizes models from a bundled list. Can be turned off under *Use other gamepads*. |
 | Bluetooth controllers by PowerA and others (“Lic Pro Controller”) | Hold the SYNC button; pairing and use like a Switch Pro Controller – but no NFC and usually no rumble. |
 
 After that, a single button press is enough next time. Up to 8 controllers work at the same time.
@@ -55,7 +56,7 @@ After that, a single button press is enough next time. Up to 8 controllers work 
   SYNC and reports new ones – clicking the message opens pairing. For a targeted search, use
   “Search for controllers …” on the Controllers page or “Pair controller …” in the notification area menu (for one
   minute).
-- PlayStation and Xbox controllers via Bluetooth, Joy-Con in the charging grip and wired controllers have not yet been
+- PlayStation and Xbox controllers via Bluetooth, Joy-Con in the charging grip, wired controllers and other gamepads have not yet been
   tested with real hardware. Please send feedback as an [issue](https://github.com/DevCatSKZ/SKZ-Connect/issues).
 
 ## Window and notification area
@@ -74,8 +75,11 @@ After that, a single button press is enough next time. Up to 8 controllers work 
   **DualShock 4** (with motion data for Steam and emulators). Per controller: card › Settings › Buttons ›
   *Appears as*.
 - *A/B/X/Y layout*: Xbox (by position, the bottom button is A) or Nintendo (by label).
-- Xbox controllers do not get a virtual controller; games see them directly. SKZ Connect shows battery and player slot
-  and adds keyboard, mouse, macro and gyro mappings.
+- Games normally see Xbox controllers directly. SKZ Connect shows battery and player slot and adds keyboard, mouse and
+  macro mappings.
+- **Mapping for Xbox controllers in games** (off by default): games then see a virtual controller instead of the original –
+  with your button mapping and profiles. Requires HidHide, because the original has to be hidden, and works for at most two
+  Xbox controllers at a time. If the original cannot be hidden, everything stays as before.
 
 ## Buttons and profiles
 
@@ -130,7 +134,7 @@ would otherwise see them twice.
 - Turning it off makes the controllers hidden by SKZ Connect visible again. They stay hidden when you exit the program.
 - To release a single controller: *card › Settings › Extras › Make visible again*.
 - To do this later for one controller: card › Settings › Extras › *Shown twice?*.
-- Xbox controllers and virtual controllers are never hidden.
+- Virtual controllers are never hidden, Xbox controllers only with *Mapping for Xbox controllers in games*.
 - *General › Advanced › Keep HidHide up to date* reports new HidHide versions; it only installs one after you confirm.
 
 ## Desktop mode and widget

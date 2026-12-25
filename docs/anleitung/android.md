@@ -9,14 +9,18 @@ Xbox-Controller; für Spiele ohne Controller-Unterstützung gibt es eine Touch-S
 
 ## Andere Controller
 
-Die App unterstützt nur Switch-2-Controller. Sie sprechen ein eigenes Bluetooth-LE-Protokoll, das Android nicht von
-sich aus nutzen kann. Alle anderen Controller koppelt man in den Bluetooth-Einstellungen von Android direkt mit dem
-System; SKZ Connect sieht sie nicht.
+PlayStation- (DualShock 4, DualSense), Xbox-, Switch-Pro- und viele andere Controller (z. B. 8BitDo) koppelt man in den
+Bluetooth-Einstellungen von Android oder schließt sie per USB an. Mit Shizuku oder Root übernimmt SKZ Connect sie von
+selbst: Spiele sehen dann nur noch „SKZ Connect Spieler 1“ usw., mit deiner Belegung und deinen Profilen.
 
-- **Xbox- und PlayStation-Controller** laufen dort mit den Treibern von Android.
-- **Ältere Switch-Controller** (Pro Controller und Joy-Con der Switch 1, Nachbauten des Pro Controllers) nutzen
-  Bluetooth Classic. Direkt mit Android gekoppelt liefern sie meist nur Tasten und Sticks; ob Bewegungssteuerung und
-  Vibration gehen, hängt vom Gerät ab. Einen eigenen Weg für Bluetooth-Classic-Controller hat die App derzeit nicht.
+- Ohne Shizuku oder Root nutzt Android diese Controller wie gewohnt, SKZ Connect ändert daran nichts.
+- *Trennen* gibt einen Controller an Android zurück, bis er neu verbunden wird. Ganz abschalten: *Einstellungen ›
+  Controller › PlayStation-, Xbox- und andere Controller verwenden*.
+- Vibration, Akkustand und Spieler-LEDs gehen, soweit Android sie für den Controller anbietet (Akku ab Android 12, LEDs ab
+  Android 13). Bewegungssteuerung gibt es nur bei DualShock 4, DualSense und Wii-Fernbedienungen.
+- **Wii-Fernbedienungen** lassen sich mit vielen Android-Geräten gar nicht erst koppeln; darauf hat SKZ Connect keinen
+  Einfluss.
+- Noch nicht mit echten Controllern geprüft.
 
 ## Voraussetzungen
 

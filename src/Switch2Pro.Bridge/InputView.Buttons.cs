@@ -53,8 +53,6 @@ internal sealed partial class InputView
         }
         if (kind == ControllerKind.Pro1 && _input?.Has(ProButtons.C) != true)
             keys.Remove(ProButtons.C); // hat nur ein Teil der Pads anderer Hersteller
-        if (kind == ControllerKind.XboxController)
-            keys.AddRange([ProButtons.ZL, ProButtons.ZR]);
         if (_joyCons is { Count: 2 } parts && parts.All(p => !p.Kind.IsSwitch2()))
             keys.RemoveAll(b => b is ProButtons.C or ProButtons.GL or ProButtons.GR);
         if (_joyCons is { Count: 2 } pair && !pair.All(p => p.InGrip))
@@ -66,8 +64,8 @@ internal sealed partial class InputView
             {
                 (ControllerKind.GameCube2, ProButtons.L) => _input?.LeftTrigger,
                 (ControllerKind.GameCube2, ProButtons.R) => _input?.RightTrigger,
-                (_, ProButtons.ZL) when kind is ControllerKind.XboxController or ControllerKind.DualShock4 or ControllerKind.DualSense => _input?.LeftTrigger,
-                (_, ProButtons.ZR) when kind is ControllerKind.XboxController or ControllerKind.DualShock4 or ControllerKind.DualSense => _input?.RightTrigger,
+                (_, ProButtons.ZL) when kind.HasTriggerButtons() => _input?.LeftTrigger,
+                (_, ProButtons.ZR) when kind.HasTriggerButtons() => _input?.RightTrigger,
                 _ => null,
             };
             result.Add(new ButtonIndicator(ButtonLabel(key, upright ? ControllerKind.Pro2 : labelKind), _input?.Has(key) == true || level > 0.02f, level));

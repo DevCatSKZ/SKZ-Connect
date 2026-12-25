@@ -565,8 +565,24 @@ internal static partial class Tr
         ["Wie allgemein"] = "As in General",
         ["Nur für diesen Controller. Xbox 360 läuft überall; DualShock 4 bringt zusätzlich Gyro nach Steam und in Emulatoren. „Wie allgemein“ folgt der Seite „Allgemein“."] =
             "Only for this controller. Xbox 360 works everywhere; DualShock 4 adds gyro in Steam and emulators. “As in General” follows the “General” page.",
-        ["Der echte Xbox-Controller – Spiele sehen ihn von Windows aus direkt. Belegungen hier wirken auf Sonderaktionen (Tastatur, Makros, Gyro), nicht auf den Controller selbst."] =
-            "The real Xbox controller – Windows already shows it to games directly. Mappings here apply to special actions (keyboard, macros, gyro), not to the controller itself.",
+        ["Der echte Xbox-Controller – Spiele sehen ihn von Windows aus direkt. Belegungen hier wirken auf Sonderaktionen (Tastatur, Makros), nicht auf den Controller selbst – außer mit „Belegung bei Xbox-Controllern im Spiel“ (Einstellungen → Allgemein)."] =
+            "The real Xbox controller – Windows already shows it to games directly. Mappings here apply to special actions (keyboard, macros), not to the controller itself – unless “Mapping for Xbox controllers in games” is on (Settings → General).",
+        ["Belegung bei Xbox-Controllern im Spiel"] = "Mapping for Xbox controllers in games",
+        ["Tastenbelegung, Profile und Turbo wirken auch im Spiel. Spiele sehen dafür nur noch den virtuellen Controller – ohne laufendes SKZ Connect also keinen. Braucht HidHide und „Original-Controller verstecken“. Höchstens zwei Xbox-Controller gleichzeitig, ohne Vibration in den Triggern."] =
+            "Button mapping, profiles and turbo also apply in games. Games then only see the virtual controller – so none at all while SKZ Connect is not running. Needs HidHide and “Hide original controllers”. At most two Xbox controllers at once, no vibration in the triggers.",
+        ["Weitere Gamepads verwenden"] = "Use other gamepads",
+        ["Controller von 8BitDo, Google (Stadia), Logitech und vielen anderen, die sich nicht als Xbox-, PlayStation- oder Nintendo-Controller melden."] =
+            "Controllers from 8BitDo, Google (Stadia), Logitech and many others that do not identify as an Xbox, PlayStation or Nintendo controller.",
+        ["Untere Taste"] = "Bottom button",
+        ["Rechte Taste"] = "Right button",
+        ["Linke Taste"] = "Left button",
+        ["Obere Taste"] = "Top button",
+        ["Die Belegung wirkt bei diesem Xbox-Controller nicht im Spiel: Windows hat nur vier Xbox-Plätze, oder der Controller lässt sich nicht eindeutig zuordnen."] =
+            "The mapping does not apply in games for this Xbox controller: Windows has only four Xbox slots, or the controller cannot be identified unambiguously.",
+        ["Xbox-Controller nicht versteckt (Abfrage abgebrochen) – die Belegung wirkt nicht im Spiel."] =
+            "Xbox controller not hidden (prompt cancelled) – the mapping does not apply in games.",
+        ["Xbox-Controller nicht versteckt (Fehler, Details im Protokoll) – die Belegung wirkt nicht im Spiel."] =
+            "Xbox controller not hidden (error, details in the log) – the mapping does not apply in games.",
         ["Steam und manche Spiele sehen diesen Controller sonst doppelt. Abhilfe: HidHide installieren (Seite „Allgemein“ → „Original-Controller verstecken“)."] =
             "Otherwise Steam and some games see this controller twice. Fix: install HidHide (“General” page → “Hide original controllers”).",
         ["Original-Controller vor Spielen versteckt. Steam bitte einmal neu starten – danach sieht es nur noch den virtuellen Controller."] =

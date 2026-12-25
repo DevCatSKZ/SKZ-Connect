@@ -671,3 +671,11 @@ msgstr "표시 전용 – SKZ Connect는 {0}용이 없습니다"
 msgctxt "#30668"
 msgid "Start SKZ Connect for Android (0.9.1 or newer) on this device – it reports the status here"
 msgstr "이 기기에서 SKZ Connect for Android(0.9.1 이상)를 실행하세요 – 여기로 상태를 보냅니다"
+
+msgctxt "#30336"
+msgid "Mapping for all controllers"
+msgstr "모든 컨트롤러에 매핑 적용"
+
+msgctxt "#30337"
+msgid "PlayStation, Xbox, Wii, Switch 1 and many other controllers – via cable or Bluetooth – also run through SKZ Connect: with player slot, button mapping, gyro and rumble, and as an Xbox 360 controller for Kodi and games. The original stays visible but no longer sends button presses. When off, Kodi sees these controllers directly."
+msgstr "PlayStation, Xbox, Wii, Switch 1 등 많은 컨트롤러도 케이블이든 블루투스든 SKZ Connect를 거쳐 작동합니다. 플레이어 자리, 버튼 매핑, 자이로, 진동을 지원하며 Kodi와 게임에는 Xbox 360 컨트롤러로 보입니다. 원본은 계속 보이지만 버튼 입력은 보내지 않습니다. 끄면 Kodi가 이 컨트롤러를 직접 인식합니다."

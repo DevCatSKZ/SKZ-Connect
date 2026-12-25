@@ -55,6 +55,13 @@ public sealed class SettingsPage(MainActivity host) : IPage
 
         // ---- Controller ----
         col.AddView(Ui.Section(host, "CONTROLLER"));
+        col.AddView(Ui.SwitchRow(host, "PlayStation-, Xbox- und andere Controller verwenden",
+            "Controller, die mit Android gekoppelt oder per USB angeschlossen sind, bekommen Belegung und Profile. Braucht Shizuku oder Root.",
+            AppPrefs.TakeOverGamepads, on =>
+            {
+                AppPrefs.TakeOverGamepads = on;
+                ControllerService.Instance?.RefreshGamepads();
+            }));
         col.AddView(Ui.ClickRow(host, "Tastenbelegung A/B/X/Y",
             S.Layout == FaceButtonLayout.Xbox ? "Nach Position wie am Xbox-Controller (untere Taste = A)"
                 : "Nach Beschriftung wie an der Switch (A bleibt A)", ChooseLayout));

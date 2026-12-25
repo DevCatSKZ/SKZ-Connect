@@ -7,21 +7,12 @@ SKZ Connect für Android verbindet **Switch-2-Controller** (Pro Controller 2, Jo
 Bluetooth LE mit Android-Geräten und gibt sie als **virtuellen Xbox-Controller** an Spiele, Emulatoren und
 Cloud-Gaming weiter – oder als **Touch-Steuerung** für Spiele ohne Controller-Unterstützung.
 
-**Nur Switch-2-Controller.** Sie sprechen kein HID, sondern ein eigenes BLE-GATT-Protokoll, das Android von sich aus
-nicht nutzen kann – das ist der Mehrwert der App. Alle anderen Controller verbindet man in den Bluetooth-Einstellungen
-von Android direkt mit Android, SKZ Connect sieht sie nicht:
+**Switch-2-Controller** sprechen kein HID, sondern ein eigenes BLE-GATT-Protokoll, das Android von sich aus nicht nutzen
+kann – das ist der Kern der App.
 
-- **Xbox- und PlayStation-Controller** laufen dort nativ (Kernel-Treiber `hid-microsoft`, `hid-playstation`/`hid-sony`).
-- **Ältere Switch-Controller** (Pro Controller der Switch 1, Joy-Con der ersten Generation, Nachbauten wie der
-  ShanWan-Klon 057e:2009 aus Issue #1) koppeln über Bluetooth Classic ebenfalls direkt mit Android. Dann gehen in der
-  Regel nur Tasten und Sticks; ob Bewegungssteuerung und Vibration funktionieren, hängt vom Gerät bzw. Kernel
-  (`hid-nintendo`) ab – unter Android 15 waren es laut Issue #1 nur Tasten.
-- Ein eigener Bluetooth-Classic-Weg ist **derzeit nicht umgesetzt**: Den HID-Kanal eines klassisch gekoppelten
-  Controllers hält der Android-Bluetooth-Stack, eine öffentliche API für HID-Host-Berichte gibt es nicht. Mögliche
-  Wege – `/dev/hidraw*` (Root; ob Shizuku-/Shell-Rechte genügen, hängt von den Gerätedateirechten ab) oder nur für die
-  Bewegungsdaten `/dev/input/event*`, falls der Kernel `hid-nintendo` bindet – sind gerätespezifisch und **ungeprüft**
-  (siehe offene Punkte). Hilfe und Einrichtungs-Assistent sagen das so (vorher hieß es fälschlich, ältere
-  Switch-Controller liefen „meist schon direkt“).
+**Alle anderen Controller** (PlayStation, Xbox, Switch 1 Pro, Wii, 8BitDo …) verbindet Android selbst über seine
+Kernel-Treiber. Mit Shizuku oder Root übernimmt SKZ Connect sie von dort, siehe
+[Andere Controller übernehmen](#andere-controller-übernehmen). Ohne beides sieht die App sie nicht.
 
 ## Was geht, was offen ist
 
@@ -35,6 +26,7 @@ von Android direkt mit Android, SKZ Connect sieht sie nicht:
 | Switch-2-Controller verbinden und spielen | ✅ auf dem Pixel 10a geprüft (vom Nutzer bestätigt), keine Hänger beim Minimieren |
 | Gekoppelte Controller merken (Liste mit Name, Seriennummer, „Vergessen“) | ✅ `Core/KnownControllers.cs` |
 | Wiederverbinden ohne SYNC | ⚙️ eingebaut (braucht die eigene BT-Adresse: Shizuku/Root oder Eingabe) |
+| Andere Controller übernehmen (PlayStation, Xbox, Wii, 8BitDo …) | ⚙️ gebaut, Logik per Unit-Test geprüft, auf keinem Gerät getestet |
 | Root-Weg | ⚙️ gebaut, mangels gerootetem Gerät ungetestet |
 | Touch-Steuerung + Overlay-Editor | ⚙️ gebaut, auf dem Gerät noch nicht vollständig geprüft |
 | Zweites Testgerät Samsung Galaxy A52s (One UI) | ⚙️ verbunden, noch nicht getestet |
@@ -96,6 +88,7 @@ Neu in der gemeinsamen Bibliothek (`src/Switch2Pro.Protocol`, auch unter Windows
 
 ```
 Controller ──BLE (GATT, Bericht 0x05)──▶ Switch2Device ──ControllerState──▶ Player
+andere ──▶ Kernel ──▶ /dev/input/event* ──▶ EvdevHelper (Shell-Rechte) ──stdout──▶ EvdevDevice ──ControllerState──▶ Player
   Player: Mapping.Merge/Normalize ─▶ Mapping.Evaluate (Belegung, Profil je Spiel) ─▶ Makros ─▶ Gyro-Stick ─▶ GamepadState
   GamepadState ─▶ UhidPad: XboxBtReport.Build ─▶ JSON-Zeile ─▶ stdin von `hid -` (Shell-Rechte) ─▶ /dev/uhid
               ├─▶ TouchPad: gehaltene/ziehende Finger ─▶ AccessibilityService.dispatchGesture
@@ -111,6 +104,7 @@ Vibration: Spiel ─▶ Kernel (hid-microsoft FF) ─▶ UHID-Ausgabebericht 0x0
 | `POST_NOTIFICATIONS` (ab Android 13) | Statusbenachrichtigung, Akku-Warnungen | Assistent |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `WAKE_LOCK` | Verbindung beim Spielen halten | automatisch |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Direktdialog „Akku: nicht einschränken“ | Assistent (empfohlen) |
+| `VIBRATE` | Vibration anderer Controller | automatisch |
 | `INTERNET` | DevCatSKZ Repository, Update-Prüfung | automatisch |
 | `RECEIVE_BOOT_COMPLETED` | „Mit Android starten“ | automatisch (wirkt nur, wenn eingeschaltet) |
 | `REQUEST_INSTALL_PACKAGES` | geladene Update-APK über den System-Installer einspielen | erst beim Installieren („Unbekannte Apps installieren“) |
@@ -169,6 +163,23 @@ Fingern um einen Mittelpunkt. Layout in `files/touch-layout.json` (Anteile der B
 
 Android 13+: Bedienungshilfen von Apps außerhalb des Play Store sind zunächst gesperrt („Eingeschränkte Einstellung“)
 – der Assistent erklärt den Weg über App-Info → ⋮ → „Eingeschränkte Einstellungen zulassen“.
+
+## Andere Controller übernehmen
+
+Einstellung *PlayStation-, Xbox- und andere Controller verwenden* (`AppPrefs.TakeOverGamepads`, Standard an). Wirkt nur, solange ein
+virtueller Controller möglich ist (Shizuku oder Root) – sonst käme ein übernommener Controller in keinem Spiel mehr an.
+
+- **Finden** (`ControllerService.Gamepads.cs`, `Evdev/EvdevSystem.cs`): `InputManager` meldet neue Geräte. Erst wenn ein möglicher
+  Controller dabei ist, liest SKZ Connect einmal `getevent -i` mit Shell-Rechten (`GeteventParser`); erkannt wird mit
+  `EvdevControllers` aus der gemeinsamen Bibliothek. Nur USB und Bluetooth – eingebaute Tasten von Spiele-Handhelds bleiben unberührt.
+- **Lesen** (`Evdev/EvdevHelper.java`): läuft je Controller als eigener Prozess über `app_process` mit der APK als `CLASSPATH`, weil
+  Apps `/dev/input` nicht öffnen dürfen. Er übernimmt das Gerät exklusiv (`EVIOCGRAB` über `android.system.Os.ioctlInt` per
+  Reflection; drei Signaturen: Android 8, 9–11, ab 12), aber erst, wenn keine Taste mehr gedrückt ist, und reicht die Ereignisse
+  in 8-Byte-Blöcken weiter (`EvdevHelperProtocol`). Endet die App oder Shizuku, endet der Helfer und Android bekommt den Controller zurück.
+- **Zurück zum Controller:** Vibration über `InputDevice` (ab Android 12 beide Motoren getrennt, davor nur an/aus), Akku ab
+  Android 12, Spieler-LED ab Android 13.
+- *Trennen* gibt den Controller frei, bis er neu verbunden wird; die Bluetooth-Verbindung selbst kann eine App nicht beenden.
+- Lässt sich kein virtueller Controller anlegen, bleibt der Controller bei Android (neuer Versuch mit wachsender Pause).
 
 ## Bluetooth-Verbindung
 
@@ -338,7 +349,7 @@ dotnet build -t:Install -c Debug "-p:AdbTarget=-s <DEVICE_ID>"
 
 `dotnet test android/SkzConnect.Android.Tests` (xUnit, net10.0, braucht kein Android-Workload) kompiliert die
 Android-freien Quelldateien direkt mit (`UpdateCheck.Releases.cs`, `ProfileEdit.cs`, `GameProfileWatcher.Pick.cs`,
-`KodiStatusWriter.Contract.cs`, `L.Texts.cs`) und prüft:
+`KodiStatusWriter.Contract.cs`, `GeteventParser.cs`, `EvdevHelperProtocol.cs`, `L.Texts.cs`) und prüft:
 
 - Update-Prüfung: Version aus dem APK-Namen, Releases ohne APK/Entwürfe/Vorabversionen/fremde Adressen übersprungen,
   höchste APK gewinnt unabhängig vom Tag, kein erneutes Angebot nach der Installation.
@@ -347,6 +358,8 @@ Android-freien Quelldateien direkt mit (`UpdateCheck.Releases.cs`, `ProfileEdit.
   eindeutige Namen, Umbenennen/Löschen mit fest gewähltem und erkanntem Profil, Speichern und Laden.
 - Vordergrund-App ohne SKZ Connect und Startbildschirme; status.json-Werte `bluetooth`/`platform`, Änderungsprüfung ohne
   `rate`.
+- Andere Controller: Geräteliste von `getevent -i`, Zusammenfassen, eigener virtueller Controller ausgeschlossen, Weg vom
+  Helfer bis zur Belegung im Profil, Java- und C#-Seite des Helfers passen zusammen.
 - Übersetzungen: alle Tabellen gleich lang, Tastennamen und Editor-Ziele in allen 11 Sprachen.
 
 Dazu `python android/i18n/generate.py --check` (Abbruch bei fehlenden/doppelten Texten oder veralteter `L.Texts.cs`)
@@ -371,9 +384,7 @@ status.json mit Kodi (insbesondere ab Android 11 und nach Neuinstallation), Andr
    z. B. `status (1).json`); bis dahin hilft nur der Hinweis in Hilfe › Kodi.
 5. DSU: Android-Emulatoren mit DSU-Client ermitteln und in Hilfe/Doku nennen.
 6. Verteilung über F-Droid oder Play Store prüfen.
-7. Bluetooth-Classic-Controller (Issue #1, ShanWan-Klon 057e:2009): Issue beantworten (Android 0.9 kann nur
-   Switch 2 über BLE), das angehängte Diagnose-ZIP auswerten, auf einem Testgerät `ls -l /dev/hidraw*` und
-   `getevent -lp` prüfen bzw. vom Nutzer erfragen und erst dann über einen eigenen Weg (hidraw/evdev) entscheiden.
-   Dafür fehlt unter Android auch ein Gegenstück zu HidHide (Original und virtueller Xbox-Controller erschienen sonst
-   doppelt).
+7. Andere Controller übernehmen auf echten Geräten prüfen: `getevent` und `app_process` über Shizuku, exklusives Lesen
+   (Original darf im Spiel nichts mehr senden), Vibration, Akku, Trennen, Shizuku-Neustart. Danach Issue #1 (ShanWan-Klon
+   057e:2009) beantworten: Er sollte über `hid-nintendo` erkannt werden.
 8. GameCube-Trigger prüfen.

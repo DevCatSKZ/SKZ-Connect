@@ -1,6 +1,7 @@
 using System.Text;
 using Android.Bluetooth;
 using Android.Content;
+using SkzConnect.Android.Core;
 using Switch2Pro.Protocol;
 using Java.Util;
 
@@ -13,7 +14,7 @@ namespace SkzConnect.Android.Ble;
 /// Gerät koppeln (Befehl 0x15, danach Wiederverbinden ohne SYNC).
 /// Android erlaubt nur eine GATT-Operation gleichzeitig; alle Schritte laufen deshalb nacheinander über <see cref="Op"/>.
 /// </summary>
-public sealed class Switch2Device : IDisposable
+public sealed class Switch2Device : IPadDevice
 {
     private const int CommandTimeoutMs = 600;
     private const int CommandAttempts = 3;
@@ -44,6 +45,7 @@ public sealed class Switch2Device : IDisposable
     private sealed record Pending(byte Command, byte Subcommand, uint? Address, TaskCompletionSource<byte[]> Reply);
 
     public ControllerKind Kind { get; }
+    public string Name => Texts.ShortName(Kind);
     public string Address => _device.Address ?? "?";
     public DeviceCalibration Calibration { get; private set; } = DeviceCalibration.Default;
     public string? SerialNumber { get; private set; }
@@ -52,8 +54,8 @@ public sealed class Switch2Device : IDisposable
     public double ReportRate { get; private set; }
     public bool IsLost => _loss.IsLost;
 
-    public event Action<Switch2Device, ControllerState>? StateReceived;
-    public event Action<Switch2Device>? Lost;
+    public event Action<IPadDevice, ControllerState>? StateReceived;
+    public event Action<IPadDevice>? Lost;
 
     private Switch2Device(Context context, BluetoothDevice device, ControllerKind kind)
     {

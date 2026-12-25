@@ -17,6 +17,8 @@ internal static class UsbNative
     /// <summary>Allgemeine WinUSB-Schnittstelle (GUID_DEVINTERFACE_WINUSB), falls die Firmware keine eigene meldet.</summary>
     public static readonly Guid GenericWinUsbInterface = new("dee824ef-729b-4a0e-9c14-b7117d33a817");
     public static readonly Guid HidInterface = new("4d1e55b2-f16f-11cf-88cb-001111000030");
+    /// <summary>XUSB: die Schnittstelle, über die XInput mit Xbox-Controllern spricht (Kabel, Bluetooth, Xbox-Adapter).</summary>
+    public static readonly Guid XusbInterface = new("ec87f1e3-c13b-4100-b5f7-8b84d54260cb");
 
     private const int CR_SUCCESS = 0;
     private const int CR_BUFFER_SMALL = 0x1A;

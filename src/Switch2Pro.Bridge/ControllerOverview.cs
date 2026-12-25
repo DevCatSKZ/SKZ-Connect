@@ -21,11 +21,12 @@ internal sealed class ControllerOverview : Panel
         var state = HideState.NotPossible;
         foreach (var link in links)
         {
-            if (link.HidInstanceId is not { } id)
-                continue;
-            if (!settings.IsHidden(id))
-                return HideState.Visible;
-            state = HideState.Hidden;
+            foreach (string id in link.HideIds)
+            {
+                if (!settings.IsHidden(id))
+                    return HideState.Visible;
+                state = HideState.Hidden;
+            }
         }
         return state;
     }
@@ -658,7 +659,8 @@ internal sealed class ControllerOverview : Panel
             {
                 // Xbox über XInput ist in Spielen schon der Controller selbst – nichts umzuleiten.
                 outputRow = new SettingRow("Erscheint als", "Der echte Xbox-Controller – Spiele sehen ihn von Windows aus direkt. " +
-                    "Belegungen hier wirken auf Sonderaktionen (Tastatur, Makros, Gyro), nicht auf den Controller selbst.",
+                    "Belegungen hier wirken auf Sonderaktionen (Tastatur, Makros), nicht auf den Controller selbst – außer mit " +
+                    "„Belegung bei Xbox-Controllern im Spiel“ (Einstellungen → Allgemein).",
                     null, Glyph.Gamepad);
             }
             else
@@ -1307,7 +1309,7 @@ internal sealed class ControllerOverview : Panel
         /// <summary>Original-Controller per HidHide vor Steam und Spielen verstecken (einmal Adminrechte).</summary>
         private async Task HideAsync()
         {
-            var ids = _player?.Links.Select(l => l.HidInstanceId).OfType<string>().ToList() ?? [];
+            var ids = _player?.Links.SelectMany(l => l.HideIds).ToList() ?? [];
             if (ids.Count == 0 || _hide is null)
                 return;
             if (!HidHide.IsInstalled)
@@ -1358,7 +1360,7 @@ internal sealed class ControllerOverview : Panel
         /// <summary>Den Original-Controller wieder für alle Programme freigeben – auch für künftige Verbindungen.</summary>
         private async Task MakeVisibleAsync()
         {
-            var ids = _player?.Links.Select(l => l.HidInstanceId).OfType<string>().ToList() ?? [];
+            var ids = _player?.Links.SelectMany(l => l.HideIds).ToList() ?? [];
             if (ids.Count == 0 || _hide is null)
                 return;
             _hide.Enabled = false;

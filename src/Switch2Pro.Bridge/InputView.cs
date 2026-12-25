@@ -141,6 +141,7 @@ internal sealed partial class InputView : Control
         var (lt, rt, lb, rb) = p?.Kind switch
         {
             ControllerKind.XboxController => ("LT", "RT", "LB", "RB"),
+            ControllerKind.Gamepad => ("L2", "R2", "L1", "R1"),
             _ => ("ZL", "ZR", "L", "R"),
         };
         DrawPro2Body(g, f);
@@ -157,7 +158,8 @@ internal sealed partial class InputView : Control
         // Rechts: Tasten oben außen (X oben, A rechts, B unten, Y links), Stick darunter weiter innen.
         // Beschriftung je nach Controller-Art: Xbox = A/B/X/Y in den Originalfarben, Nintendo = A/B/X/Y.
         bool xbox = p?.Kind == ControllerKind.XboxController;
-        var (top, right, bottom, left) = xbox ? ("Y", "B", "A", "X") : ("X", "A", "B", "Y");
+        // Andere Gamepads: ohne Beschriftung, denn sie ist je nach Hersteller verschieden.
+        var (top, right, bottom, left) = p?.Kind == ControllerKind.Gamepad ? ("", "", "", "") : xbox ? ("Y", "B", "A", "X") : ("X", "A", "B", "Y");
         Face(g, f.P(1292, 278), On(ProButtons.X), top, f.S(50), xbox ? XboxYellow : null);
         Face(g, f.P(1388, 372), On(ProButtons.A), right, f.S(50), xbox ? XboxRed : null);
         Face(g, f.P(1290, 462), On(ProButtons.B), bottom, f.S(50), xbox ? XboxGreen : null);

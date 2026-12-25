@@ -77,13 +77,20 @@ Xbox/PlayStation/Switch 1/Wii ──► BlueZ (bluetoothd, D-Bus) ◄───�
   Einrichtung wird nach dem Anlegen des Spielers noch einmal geprüft – kein Geist-Controller.
 - **Andere Controller** ([GamepadManager.cs](../linux/SkzConnect.Linux/Ble/GamepadManager.cs)): Die Kernel-Treiber
   (xpad, hid-microsoft, hid-playstation, hid-sony, hid-nintendo, hid-wiimote, hid-steam) übernehmen Eingaben, Vibration
-  und Akku; SKZ Connect koppelt nur.
+  und Akku; dieser Teil koppelt nur.
   - Erkennen an Geräteklasse (Peripherie/Joystick/Gamepad), LE-Erscheinungsbild 0x03C3/0x03C4 oder bekanntem Namen.
   - Koppeln, als vertrauenswürdig markieren, verbinden – danach verbindet sich das Gamepad per Tastendruck selbst.
   - [PairingAgent.cs](../linux/SkzConnect.Linux/Ble/PairingAgent.cs): „NoInputNoOutput“ mit eigener D-Bus-Verbindung,
     nicht als Standard-Agent angemeldet. Koppelt gerade die LibreELEC-Seite („InProgress“/„AlreadyExists“), hält sich
     SKZ Connect heraus. Nicht-Gamepads und der Adapter-Strom werden nie angefasst.
   - Wii-Fernbedienung / Wii U Pro: Die feste Wii-PIN setzt BlueZ selbst (Modul „wiimote“, in LibreELEC enthalten).
+- **Übernahme anderer Controller** ([Evdev/](../linux/SkzConnect.Linux/Evdev/), Einstellung `TakeOverGamepads`; im Add-on
+  „take_over_gamepads“, Standard an, ohne Kodi aus): Alle 2 s sucht `EvdevScanner` unter `/dev/input/event*` nach
+  Controllern (per USB oder Bluetooth). `EvdevDevice` liest sie exklusiv (`EVIOCGRAB`, erst wenn keine Taste gedrückt ist), danach
+  gilt dieselbe Kette wie bei Switch-2-Controllern: Belegung, Profile, Turbo, Gyro, DSU, virtueller Controller.
+  - Vibration über `FF_RUMBLE`, Akku und Spieler-LEDs über `/sys`. Berührungsfeld und Bewegungssensoren bleiben für andere lesbar.
+  - Das Original bleibt in Kodi sichtbar, sendet aber nichts mehr. Endet der Dienst, gibt der Kernel es wieder frei.
+  - Controller am Kabel werden bei Inaktivität nicht getrennt. Geräte von Valve und virtuelle Controller bleiben unberührt.
 - **Virtueller Controller** ([UInputPad.cs](../linux/SkzConnect.Linux/Output/UInputPad.cs)):
   - Name, Kennung und Belegung wie beim Kernel-Treiber xpad: „Microsoft X-Box 360 pad“, USB 045E:028E, Version 0x0114.
   - 11 Tasten, Sticks ±32767 (Y nach unten positiv), Trigger 0…255, Steuerkreuz als HAT0X/Y.
@@ -102,7 +109,7 @@ Xbox/PlayStation/Switch 1/Wii ──► BlueZ (bluetoothd, D-Bus) ◄───�
   **Akku-Warnung** (`battery-low` bei 20 % und 10 %), **Trennen nach Inaktivität** (`InactivityMinutes`), nach einem
   Trennen von Hand werden Controller 15 s ignoriert; fällt der Adapter weg, beginnt eine neue Sitzung.
 - **Einstellungen:** dieselbe `settings.json`/`Settings`-Klasse wie unter Windows und Android, dazu Linux-eigene
-  Schlüssel (`AutoPairGamepads`, `BackgroundScan`, `BatteryWarning`, `DsuNetwork`). Die Datei wird überwacht und bei
+  Schlüssel (`AutoPairGamepads`, `TakeOverGamepads`, `BackgroundScan`, `BatteryWarning`, `DsuNetwork`). Die Datei wird überwacht und bei
   Änderung neu geladen.
 - **Aufrufe:** `skzconnect [--data DIR] [--adapter hci0] [--kodi]`, `--selftest` (JSON-Diagnose: uinput, BlueZ, Adapter,
   Bluetooth LE, Einstellungen), `--test-pad [s]` (Testcontroller ohne Bluetooth, gibt Vibration aus), `--version`.
@@ -126,7 +133,8 @@ Xbox/PlayStation/Switch 1/Wii ──► BlueZ (bluetoothd, D-Bus) ◄───�
     in `Roles` kein `central`): Switch-2-Controller gehen nicht, klassische schon. `off` auch, wenn bluetoothd nicht läuft
     (LibreELEC: Bluetooth in den Einstellungen aus).
   - Außerdem `version`, `adapter`, `scanning`, `connecting`, `players` (mit `devices`: Adresse, Art, Akku, Seriennummer,
-    Firmware, Rate), `known`, `elsewhere` (mit anderem Gerät gekoppelt), `gamepads`, `autoPairGamepads`, `backgroundScan`.
+    Firmware, Rate), `known`, `elsewhere` (mit anderem Gerät gekoppelt), `gamepads`, `autoPairGamepads`, `takeOverGamepads`,
+    `backgroundScan`.
 - **Ereignisse** als JSON-Zeilen auf stdout: `connecting`, `connected`, `paired`, `disconnected`, `disconnected-all`,
   `failed`, `elsewhere`, `bluetooth` (Zustand wie oben), `error`, `button` (Capture/C/GL/GR), `battery-low`, `wifi-hint`,
   `gamepad-paired`, `gamepad-pair-failed`, `gamepad-connected`, `gamepad-disconnected`.
@@ -357,6 +365,8 @@ Damals (0.1/0.2) geprüft und bestanden:
 - **Ungetestete Geräte und Controller:** Pi 2/3 (`linux-arm`), Pi 5, 64-Bit-Boxen, PCs; Kopplung von Xbox-, PlayStation-,
   Switch-1- und Wii-Controllern, Vibration im Spiel; Klone wie der ShanWan-Pro-Controller (Issue #1, nur klassisches
   Bluetooth) laufen unter Linux vermutlich über `hid-nintendo` – ungeprüft.
+- **Übernahme anderer Controller** (`TakeOverGamepads`) auf echter Hardware prüfen: Tasten, Vibration, Akku, LEDs, Nunchuk
+  an- und abstecken, Kodi mit sichtbarem, aber stummem Original.
 - **Batocera** auf echter Hardware prüfen.
 - **Desktop-Linux:** systemd-Dienst oder udev-Regel, damit `skzconnect` ohne root-Kodi läuft.
 - **Kodi unter Android:** prüfen, ob Kodi ab Android 11 `/sdcard/Documents/SKZ-Connect/status.json` lesen darf

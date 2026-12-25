@@ -565,8 +565,24 @@ internal static partial class Tr
         ["Wie allgemein"] = "全般と同じ",
         ["Nur für diesen Controller. Xbox 360 läuft überall; DualShock 4 bringt zusätzlich Gyro nach Steam und in Emulatoren. „Wie allgemein“ folgt der Seite „Allgemein“."] =
             "このコントローラーのみ。Xbox 360 はどこでも動作し、DualShock 4 は Steam とエミュレーターにジャイロを追加します。「全般と同じ」は「全般」ページに従います。",
-        ["Der echte Xbox-Controller – Spiele sehen ihn von Windows aus direkt. Belegungen hier wirken auf Sonderaktionen (Tastatur, Makros, Gyro), nicht auf den Controller selbst."] =
-            "本物の Xbox コントローラー – ゲームは Windows から直接認識します。ここの割り当ては特別な操作（キーボード、マクロ、ジャイロ）に作用し、コントローラー自体には影響しません。",
+        ["Der echte Xbox-Controller – Spiele sehen ihn von Windows aus direkt. Belegungen hier wirken auf Sonderaktionen (Tastatur, Makros), nicht auf den Controller selbst – außer mit „Belegung bei Xbox-Controllern im Spiel“ (Einstellungen → Allgemein)."] =
+            "本物の Xbox コントローラー – ゲームは Windows から直接認識します。ここの割り当ては特別な操作（キーボード、マクロ）に作用し、コントローラー自体には影響しません。「ゲーム内での Xbox コントローラーの割り当て」（設定 → 全般）をオンにした場合は除きます。",
+        ["Belegung bei Xbox-Controllern im Spiel"] = "ゲーム内での Xbox コントローラーの割り当て",
+        ["Tastenbelegung, Profile und Turbo wirken auch im Spiel. Spiele sehen dafür nur noch den virtuellen Controller – ohne laufendes SKZ Connect also keinen. Braucht HidHide und „Original-Controller verstecken“. Höchstens zwei Xbox-Controller gleichzeitig, ohne Vibration in den Triggern."] =
+            "ボタン割り当て、プロファイル、連射がゲーム内でも有効になります。その場合、ゲームには仮想コントローラーだけが見えるため、SKZ Connect が起動していないと何も見えません。HidHide と「元のコントローラーを隠す」が必要です。Xbox コントローラーは同時に 2 台まで、トリガーの振動はありません。",
+        ["Weitere Gamepads verwenden"] = "その他のゲームパッドを使う",
+        ["Controller von 8BitDo, Google (Stadia), Logitech und vielen anderen, die sich nicht als Xbox-, PlayStation- oder Nintendo-Controller melden."] =
+            "8BitDo、Google（Stadia）、Logitech など、Xbox・PlayStation・Nintendo のコントローラーとして認識されないコントローラー。",
+        ["Untere Taste"] = "下のボタン",
+        ["Rechte Taste"] = "右のボタン",
+        ["Linke Taste"] = "左のボタン",
+        ["Obere Taste"] = "上のボタン",
+        ["Die Belegung wirkt bei diesem Xbox-Controller nicht im Spiel: Windows hat nur vier Xbox-Plätze, oder der Controller lässt sich nicht eindeutig zuordnen."] =
+            "この Xbox コントローラーではゲーム内で割り当てが効きません。Windows の Xbox 枠は 4 つだけか、コントローラーを一意に特定できません。",
+        ["Xbox-Controller nicht versteckt (Abfrage abgebrochen) – die Belegung wirkt nicht im Spiel."] =
+            "Xbox コントローラーは隠されていません（確認がキャンセルされました）– ゲーム内で割り当ては効きません。",
+        ["Xbox-Controller nicht versteckt (Fehler, Details im Protokoll) – die Belegung wirkt nicht im Spiel."] =
+            "Xbox コントローラーは隠されていません（エラー、詳細はログを参照）– ゲーム内で割り当ては効きません。",
         ["Steam und manche Spiele sehen diesen Controller sonst doppelt. Abhilfe: HidHide installieren (Seite „Allgemein“ → „Original-Controller verstecken“)."] =
             "これがないと Steam と一部のゲームでこのコントローラーが二重表示されます。対策：HidHide をインストール（「全般」ページ →「元のコントローラーを隠す」）。",
         ["Original-Controller vor Spielen versteckt. Steam bitte einmal neu starten – danach sieht es nur noch den virtuellen Controller."] =

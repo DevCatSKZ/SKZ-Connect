@@ -173,8 +173,13 @@ public static class ControllerButtons
         ],
         ControllerKind.XboxController =>
         [
-            .. Face, ProButtons.L, ProButtons.R, ProButtons.Minus, ProButtons.Plus,
+            .. Face, ProButtons.L, ProButtons.R, ProButtons.ZL, ProButtons.ZR, ProButtons.Minus, ProButtons.Plus,
             ProButtons.LeftStick, ProButtons.RightStick, ProButtons.Home, .. Dpad,
+        ],
+        ControllerKind.Gamepad =>
+        [
+            .. Face, ProButtons.L, ProButtons.R, ProButtons.ZL, ProButtons.ZR, ProButtons.Minus, ProButtons.Plus,
+            ProButtons.LeftStick, ProButtons.RightStick, ProButtons.Home, ProButtons.Capture, ProButtons.GL, ProButtons.GR, .. Dpad,
         ],
         _ => Enum.GetValues<ProButtons>().Where(b => b != ProButtons.None).ToArray(),
     };
@@ -267,6 +272,23 @@ public static class ControllerButtons
                 case ProButtons.LeftStick: return "Linker Stick drücken";
                 case ProButtons.RightStick: return "Rechter Stick drücken";
                 case ProButtons.Home: return "Xbox-Taste";
+            }
+        }
+        if (kind == ControllerKind.Gamepad)
+        {
+            // Beschriftung je nach Hersteller verschieden – daher nach Lage.
+            switch (button)
+            {
+                case ProButtons.B: return "Untere Taste";
+                case ProButtons.A: return "Rechte Taste";
+                case ProButtons.Y: return "Linke Taste";
+                case ProButtons.X: return "Obere Taste";
+                case ProButtons.L: return "L1";
+                case ProButtons.R: return "R1";
+                case ProButtons.ZL: return "L2";
+                case ProButtons.ZR: return "R2";
+                case ProButtons.Minus: return "SELECT";
+                case ProButtons.Plus: return "START";
             }
         }
         if (kind.IsJoyCon() && kind != ControllerKind.JoyConPair)

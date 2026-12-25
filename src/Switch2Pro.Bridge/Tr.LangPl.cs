@@ -565,8 +565,24 @@ internal static partial class Tr
         ["Wie allgemein"] = "Jak w Ogólne",
         ["Nur für diesen Controller. Xbox 360 läuft überall; DualShock 4 bringt zusätzlich Gyro nach Steam und in Emulatoren. „Wie allgemein“ folgt der Seite „Allgemein“."] =
             "Tylko dla tego kontrolera. Xbox 360 działa wszędzie; DualShock 4 dodaje żyroskop w Steam i emulatorach. „Jak w Ogólne” podąża za stroną „Ogólne”.",
-        ["Der echte Xbox-Controller – Spiele sehen ihn von Windows aus direkt. Belegungen hier wirken auf Sonderaktionen (Tastatur, Makros, Gyro), nicht auf den Controller selbst."] =
-            "Prawdziwy kontroler Xbox – gry widzą go już bezpośrednio z Windows. Przypisania tutaj działają na akcje specjalne (klawiatura, makra, żyroskop), nie na sam kontroler.",
+        ["Der echte Xbox-Controller – Spiele sehen ihn von Windows aus direkt. Belegungen hier wirken auf Sonderaktionen (Tastatur, Makros), nicht auf den Controller selbst – außer mit „Belegung bei Xbox-Controllern im Spiel“ (Einstellungen → Allgemein)."] =
+            "Prawdziwy kontroler Xbox – gry widzą go już bezpośrednio z Windows. Przypisania tutaj działają na akcje specjalne (klawiatura, makra), nie na sam kontroler – chyba że włączono „Przypisanie kontrolerów Xbox w grze” (Ustawienia → Ogólne).",
+        ["Belegung bei Xbox-Controllern im Spiel"] = "Przypisanie kontrolerów Xbox w grze",
+        ["Tastenbelegung, Profile und Turbo wirken auch im Spiel. Spiele sehen dafür nur noch den virtuellen Controller – ohne laufendes SKZ Connect also keinen. Braucht HidHide und „Original-Controller verstecken“. Höchstens zwei Xbox-Controller gleichzeitig, ohne Vibration in den Triggern."] =
+            "Przypisanie przycisków, profile i turbo działają także w grze. Gry widzą wtedy tylko kontroler wirtualny – czyli żadnego, gdy SKZ Connect nie działa. Wymaga HidHide i „Ukryj oryginalne kontrolery”. Najwyżej dwa kontrolery Xbox jednocześnie, bez wibracji w spustach.",
+        ["Weitere Gamepads verwenden"] = "Używaj innych gamepadów",
+        ["Controller von 8BitDo, Google (Stadia), Logitech und vielen anderen, die sich nicht als Xbox-, PlayStation- oder Nintendo-Controller melden."] =
+            "Kontrolery 8BitDo, Google (Stadia), Logitech i wielu innych, które nie zgłaszają się jako kontroler Xbox, PlayStation ani Nintendo.",
+        ["Untere Taste"] = "Dolny przycisk",
+        ["Rechte Taste"] = "Prawy przycisk",
+        ["Linke Taste"] = "Lewy przycisk",
+        ["Obere Taste"] = "Górny przycisk",
+        ["Die Belegung wirkt bei diesem Xbox-Controller nicht im Spiel: Windows hat nur vier Xbox-Plätze, oder der Controller lässt sich nicht eindeutig zuordnen."] =
+            "Przypisanie nie działa w grze dla tego kontrolera Xbox: Windows ma tylko cztery miejsca Xbox albo kontrolera nie da się jednoznacznie rozpoznać.",
+        ["Xbox-Controller nicht versteckt (Abfrage abgebrochen) – die Belegung wirkt nicht im Spiel."] =
+            "Kontroler Xbox nie ukryty (anulowano pytanie) – przypisanie nie działa w grze.",
+        ["Xbox-Controller nicht versteckt (Fehler, Details im Protokoll) – die Belegung wirkt nicht im Spiel."] =
+            "Kontroler Xbox nie ukryty (błąd, szczegóły w dzienniku) – przypisanie nie działa w grze.",
         ["Steam und manche Spiele sehen diesen Controller sonst doppelt. Abhilfe: HidHide installieren (Seite „Allgemein“ → „Original-Controller verstecken“)."] =
             "W przeciwnym razie Steam i niektóre gry widzą ten kontroler podwójnie. Rozwiązanie: zainstaluj HidHide (strona „Ogólne” → „Ukryj oryginalne kontrolery”).",
         ["Original-Controller vor Spielen versteckt. Steam bitte einmal neu starten – danach sieht es nur noch den virtuellen Controller."] =

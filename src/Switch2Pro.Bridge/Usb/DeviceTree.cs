@@ -79,7 +79,7 @@ internal static class DeviceTree
 
     /// <summary>
     /// Adresse aus der Kette: Dienstknoten <c>BTHENUM\{00001124-…}_VID&amp;…\8&amp;…&amp;0&amp;AABBCCDDEEFF_C00000000</c> oder
-    /// Geräteknoten <c>BTHENUM\DEV_AABBCCDDEEFF\…</c>.
+    /// Geräteknoten <c>BTHENUM\DEV_AABBCCDDEEFF\…</c> bzw. bei Bluetooth LE <c>BTHLE\DEV_AABBCCDDEEFF\…</c>.
     /// </summary>
     public static string? BluetoothAddress(IReadOnlyList<DeviceNode> chain)
     {
@@ -93,7 +93,7 @@ internal static class DeviceTree
     }
 
     private static readonly Regex BluetoothNode = new(
-        @"^BTHENUM\\(DEV_(?<mac>[0-9A-F]{12})\\|.*&(?<mac>[0-9A-F]{12})_C[0-9A-F]{8}$)",
+        @"^(BTHLE\\DEV_(?<mac>[0-9A-F]{12})\\|BTHENUM\\(DEV_(?<mac>[0-9A-F]{12})\\|.*&(?<mac>[0-9A-F]{12})_C[0-9A-F]{8}$))",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static bool Starts(string id, string prefix) => id.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);

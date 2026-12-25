@@ -10,7 +10,9 @@ public static class ProfileEdit
 {
     /// <summary>Controller-Arten, die SKZ Connect für Android verbindet (ein hochkant gehaltener Joy-Con gilt als Paar).</summary>
     public static readonly ControllerKind[] Kinds =
-        [ControllerKind.Pro2, ControllerKind.JoyConPair, ControllerKind.JoyCon2Left, ControllerKind.JoyCon2Right, ControllerKind.GameCube2];
+        [ControllerKind.Pro2, ControllerKind.JoyConPair, ControllerKind.JoyCon2Left, ControllerKind.JoyCon2Right, ControllerKind.GameCube2,
+         ControllerKind.Pro1, ControllerKind.DualShock4, ControllerKind.DualSense, ControllerKind.XboxController,
+         ControllerKind.WiiRemote, ControllerKind.WiiUPro, ControllerKind.Gamepad];
 
     /// <summary>
     /// Ziele, die unter Android wirken (virtueller Xbox-Controller; Touchpad-Klick nur über DSU), mit deutschem Namen für

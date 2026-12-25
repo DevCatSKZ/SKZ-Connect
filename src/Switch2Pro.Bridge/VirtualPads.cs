@@ -103,7 +103,16 @@ internal sealed class Xbox360Pad : IVirtualPad
         _pad = pad;
         _pad.AutoSubmitReport = false;
         _pad.FeedbackReceived += OnFeedback;
-        _pad.Connect();
+        XInput.PadCreated();
+        try
+        {
+            _pad.Connect();
+        }
+        catch
+        {
+            SlotSettled();
+            throw;
+        }
         // Platz merken und als „virtuell“ kennzeichnen, damit die XInput-Suche unser eigenes Pad nicht
         // für einen echten Xbox-Controller hält. UserIndex ist direkt nach Connect() oft noch nicht
         // vergeben – dann kurz im Hintergrund nachlesen, sonst bliebe ein Geist-Controller in der Übersicht.
@@ -113,6 +122,7 @@ internal sealed class Xbox360Pad : IVirtualPad
             {
                 for (int i = 0; i < 80 && !_disposed && !TryMarkVirtual(); i++)
                     await Task.Delay(50);
+                SlotSettled();
                 if (!_disposed && _slot < 0)
                     Log.Warn("Xbox-Pad: Platz nicht lesbar – XInput-Slot nicht als virtuell markiert");
             });
@@ -129,6 +139,7 @@ internal sealed class Xbox360Pad : IVirtualPad
             {
                 _slot = slot;
                 XInput.SetVirtualSlot(slot, true);
+                SlotSettled();
                 _playerIndexAssigned?.Invoke(slot);
                 return true;
             }
@@ -137,6 +148,15 @@ internal sealed class Xbox360Pad : IVirtualPad
         {
         }
         return false;
+    }
+
+    private int _settled;
+
+    /// <summary>Platz bekannt (oder nicht zu ermitteln) – siehe <see cref="XInput.UnassignedPads"/>.</summary>
+    private void SlotSettled()
+    {
+        if (Interlocked.Exchange(ref _settled, 1) == 0)
+            XInput.PadAssigned();
     }
 
     private void OnFeedback(object? sender, Xbox360FeedbackReceivedEventArgs e)
@@ -186,6 +206,7 @@ internal sealed class Xbox360Pad : IVirtualPad
             if (_disposed)
                 return;
             _disposed = true;
+            SlotSettled();
             _pad.FeedbackReceived -= OnFeedback;
             if (_slot is >= 0 and <= 3)
                 XInput.SetVirtualSlot(_slot, false);

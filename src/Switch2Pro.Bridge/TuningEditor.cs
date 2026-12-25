@@ -11,7 +11,7 @@ internal static class KindInfo
         k is not (ControllerKind.NesController or ControllerKind.SnesController or ControllerKind.MegaDrive);
 
     public static bool HasAnalogTriggers(ControllerKind k) =>
-        k is ControllerKind.GameCube2 or ControllerKind.DualShock4 or ControllerKind.DualSense or ControllerKind.XboxController;
+        k == ControllerKind.GameCube2 || k.HasTriggerButtons();
 
     public static bool HasRumble(ControllerKind k) =>
         k is not (ControllerKind.NesController or ControllerKind.SnesController or ControllerKind.MegaDrive);
@@ -28,7 +28,7 @@ internal static class KindInfo
         ControllerKind.GameCube2, ControllerKind.Pro1, ControllerKind.JoyCon1Left, ControllerKind.JoyCon1Right,
         ControllerKind.NesController, ControllerKind.SnesController, ControllerKind.N64Controller, ControllerKind.MegaDrive,
         ControllerKind.WiiRemote, ControllerKind.WiiUPro,
-        ControllerKind.DualShock4, ControllerKind.DualSense, ControllerKind.XboxController,
+        ControllerKind.DualShock4, ControllerKind.DualSense, ControllerKind.XboxController, ControllerKind.Gamepad,
     ];
 }
 

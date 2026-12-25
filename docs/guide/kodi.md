@@ -81,7 +81,10 @@ widget add-on without internet and adds a menu item with widget to the Aeon Nox 
 - **Other controllers** (untested): If *Settings › Connection › Pair other controllers automatically* is on (default),
   pairing mode is enough – Xbox: hold the pairing button on top until the logo blinks quickly; PlayStation 4: hold
   SHARE + PS; PlayStation 5: hold CREATE + PS; Switch 1: SYNC; Wii: red SYNC button; 8BitDo: as described in its
-  manual. The Linux drivers handle the input.
+  manual. USB cables work too.
+  - With *Settings › Connection › Mapping for all controllers* (on by default), button mapping, profiles and turbo
+    apply to these controllers as well. The original stays visible in Kodi but no longer sends anything – select the Xbox
+    360 controller in games.
 - **Back to the Switch 2:** A controller remembers only one device. On the Switch 2, attach the controller or press
   SYNC under *Controllers › Change Grip/Order*; for Kodi, press SYNC again afterwards.
 

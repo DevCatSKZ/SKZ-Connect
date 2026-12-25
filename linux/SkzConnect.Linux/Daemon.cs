@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using Linux.Bluetooth;
 using SkzConnect.Linux.Ble;
 using SkzConnect.Linux.Core;
+using SkzConnect.Linux.Evdev;
 using SkzConnect.Linux.Output;
 using Switch2Pro.Protocol;
 using Tmds.DBus;
@@ -13,7 +14,8 @@ namespace SkzConnect.Linux;
 
 /// <summary>
 /// Der Dienst: wartet auf einen Bluetooth-Adapter, sucht Switch-2-Controller, verbindet sie und legt je Spieler einen
-/// virtuellen Xbox-360-Controller an. Schreibt den Zustand nach status.json, meldet Ereignisse als JSON-Zeilen auf
+/// virtuellen Xbox-360-Controller an. Controller, die der Kernel anbindet (PlayStation, Xbox, Wii …), übernimmt er
+/// ebenso – unabhängig vom Bluetooth-Adapter. Schreibt den Zustand nach status.json, meldet Ereignisse als JSON-Zeilen auf
 /// stdout und nimmt Befehle zeilenweise über stdin an (für das Kodi-Add-on):
 ///   reload | disconnect &lt;Spieler 1…8&gt; | disconnect-all | status | scan
 ///   | gamepad-disconnect &lt;Adresse&gt; | gamepad-forget &lt;Adresse&gt;
@@ -81,6 +83,7 @@ public sealed class Daemon : IAsyncDisposable
         _ = Task.Run(() => StatusWriterAsync(_statusSignal, () => WriteStatus("running"), stop), stop);
         _ = Task.Run(() => ReadCommandsAsync(stop), stop);
         _ = Task.Run(() => InactivityAsync(stop), stop);
+        _ = Task.Run(() => EvdevLoopAsync(stop), stop);
         if (_withKodi)
             _ = Task.Run(() => WatchParentAsync(stop), stop);
         RequestStatus();
@@ -474,7 +477,7 @@ public sealed class Daemon : IAsyncDisposable
         List<Player> players;
         lock (_players)
             players = [.. _players];
-        var seen = new HashSet<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var p in players)
             if (p.Devices.FirstOrDefault()?.Address is { } key)
             {
@@ -482,9 +485,8 @@ public sealed class Daemon : IAsyncDisposable
                 Check(key, p.Name, p.BatteryPercent, p.Charging, p.Index + 1);
             }
         foreach (var g in _gamepads?.Known ?? [])
-            if (g.Connected)
+            if (g.Connected && seen.Add(g.Address)) // übernommene sind schon als Spieler geprüft
             {
-                seen.Add(g.Address);
                 Check(g.Address, g.Name, g.Battery, charging: false, player: 0);
             }
         foreach (var gone in _batteryWarned.Keys.Where(k => !seen.Contains(k)).ToList())
@@ -571,10 +573,94 @@ public sealed class Daemon : IAsyncDisposable
 
     private void OnGamepadChanged(string what, string address, string name)
     {
+        if (what is "connected" or "disconnected" && _takenOver.ContainsKey(address))
+            return; // schon als Spieler gemeldet
         Emit("gamepad-" + what, new JsonObject { ["address"] = address, ["name"] = name });
         if (what is "paired" or "pair-failed")
             KickScan();
         RequestStatus();
+    }
+
+    // ---------- Controller des Kernels übernehmen (PlayStation, Xbox, Wii …) ----------
+
+    private const int EvdevRetryMs = 30_000;
+    /// <summary>Adressen übernommener Controller – ihre BlueZ-Meldungen wären doppelt.</summary>
+    private readonly ConcurrentDictionary<string, byte> _takenOver = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Am Kabel von Hand getrennt: erst nach dem Abziehen wieder übernehmen.</summary>
+    private readonly ConcurrentDictionary<string, byte> _evdevReleased = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Das Kodi-Add-on schaltet es ein (Standard dort). Ohne Kodi (SteamOS, systemd) bleibt es aus, bis man es in
+    /// settings.json einschaltet: Dort liest meist schon Steam Input die Controller, sie kämen sonst doppelt an.
+    /// </summary>
+    private bool TakeOverGamepads() => LinuxSetting("TakeOverGamepads", false);
+
+    private async Task EvdevLoopAsync(CancellationToken stop)
+    {
+        var scanner = new EvdevScanner();
+        try
+        {
+            while (!stop.IsCancellationRequested)
+            {
+                try
+                {
+                    if (TakeOverGamepads())
+                        await TakeOverFoundAsync(scanner.Scan(), stop).ConfigureAwait(false);
+                    else
+                        await DisconnectAllAsync(quiet: false, p => p.Devices.Any(d => d is EvdevDevice)).ConfigureAwait(false);
+                }
+                catch (Exception e) when (e is not OperationCanceledException)
+                {
+                    Log.Warn($"Eingabegeräte: {Log.Reason(e)}");
+                }
+                await Task.Delay(2000, stop).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private async Task TakeOverFoundAsync(List<EvdevController> found, CancellationToken stop)
+    {
+        foreach (string gone in _evdevReleased.Keys.Where(a => found.All(c => !string.Equals(c.Address, a, StringComparison.OrdinalIgnoreCase))).ToList())
+            _evdevReleased.TryRemove(gone, out _);
+        foreach (var c in found)
+        {
+            EvdevDevice? own;
+            lock (_players)
+                own = _players.SelectMany(p => p.Devices).OfType<EvdevDevice>()
+                    .FirstOrDefault(d => string.Equals(d.Address, c.Address, StringComparison.OrdinalIgnoreCase));
+            if (own is not null)
+            {
+                await own.UpdateNodesAsync(c, stop).ConfigureAwait(false);
+                continue;
+            }
+            if (_evdevReleased.ContainsKey(c.Address) || _quietUntil.TryGetValue(c.Address, out long until) && Environment.TickCount64 < until)
+                continue;
+            try
+            {
+                await TakeOverAsync(await EvdevDevice.OpenAsync(c, stop).ConfigureAwait(false)).ConfigureAwait(false);
+                _takenOver[c.Address] = 0;
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                Log.Warn($"{c.Name} nicht übernommen: {Log.Reason(e)}");
+                _quietUntil[c.Address] = Environment.TickCount64 + EvdevRetryMs;
+            }
+        }
+    }
+
+    /// <summary>Losgelassene Controller: per Bluetooth ausschalten (spart Akku), am Kabel dem System überlassen.</summary>
+    private async Task SwitchOffAsync(List<EvdevDevice> devices, bool byUser)
+    {
+        foreach (var d in devices)
+        {
+            if (d.IsBluetooth && _gamepads is { } gamepads)
+                await gamepads.DisconnectAsync(d.Address).ConfigureAwait(false);
+            else if (byUser)
+                _evdevReleased[d.Address] = 0;
+        }
     }
 
     private async Task<Adapter?> FindAdapterAsync()
@@ -611,7 +697,7 @@ public sealed class Daemon : IAsyncDisposable
             }
             _scanner = null;
         }
-        await DisconnectAllAsync(quiet: false).ConfigureAwait(false);
+        await DisconnectAllAsync(quiet: false, p => p.Devices.Any(d => d is Switch2Device)).ConfigureAwait(false);
         if (_gamepads is not null)
             _gamepads.Changed -= OnGamepadChanged;
         _gamepads = null;
@@ -658,7 +744,7 @@ public sealed class Daemon : IAsyncDisposable
     private bool IsConnected(string address)
     {
         lock (_players)
-            return _players.Any(p => p.Devices.Any(d => d.Address == address));
+            return _players.Any(p => p.Devices.Any(d => string.Equals(d.Address, address, StringComparison.OrdinalIgnoreCase)));
     }
 
     private async Task ConnectAsync(FoundController f, ulong pairHost, CancellationToken ct)
@@ -697,7 +783,7 @@ public sealed class Daemon : IAsyncDisposable
     }
 
     /// <summary>Fertig eingerichteten Controller einem Spieler geben – oder trennen, wenn das nicht geht.</summary>
-    internal async Task TakeOverAsync(Switch2Device device)
+    internal async Task TakeOverAsync(IPadDevice device)
     {
         if (device.IsLost)
         {
@@ -774,7 +860,7 @@ public sealed class Daemon : IAsyncDisposable
         });
     }
 
-    internal void AddToPlayer(Switch2Device device)
+    internal void AddToPlayer(IPadDevice device)
     {
         var settings = _settings;
         Player player;
@@ -806,7 +892,8 @@ public sealed class Daemon : IAsyncDisposable
             player.Add(device);
         }
         RememberSlot(device.Address, player.Index);
-        RememberKnown(device);
+        if (device is Switch2Device switch2) // andere führt BlueZ unter „gamepads“
+            RememberKnown(switch2);
         device.StateReceived += player.OnState;
         if (!pairing)
         {
@@ -818,6 +905,14 @@ public sealed class Daemon : IAsyncDisposable
             {
                 Log.Error($"Spieler {player.Index + 1}: virtueller Controller nicht angelegt", e);
                 Emit("error", new JsonObject { ["reason"] = e.Message });
+                if (device is EvdevDevice)
+                {
+                    // Ohne virtuellen Controller käme nirgends mehr etwas an – lieber so lassen, wie er war.
+                    lock (_players)
+                        _players.Remove(player);
+                    player.Remove(device);
+                    throw;
+                }
             }
         }
         if (settings.GameLeds)
@@ -825,7 +920,7 @@ public sealed class Daemon : IAsyncDisposable
         if (settings.ConnectFeedback)
             _ = device.PlayConnectFeedbackAsync();
         Log.Info(pairing ? $"Joy-Con zusammengefasst (Spieler {player.Index + 1})"
-            : $"{device.Kind.DisplayName()} verbunden (Spieler {player.Index + 1})");
+            : $"{device.Name} verbunden (Spieler {player.Index + 1})");
         Emit(pairing ? "paired" : "connected", new JsonObject
         {
             ["player"] = player.Index + 1,
@@ -843,7 +938,7 @@ public sealed class Daemon : IAsyncDisposable
             OnLost(device);
     }
 
-    private void OnLost(Switch2Device device) => _ = Task.Run(async () =>
+    private void OnLost(IPadDevice device) => _ = Task.Run(async () =>
     {
         Player? emptied = null;
         int index;
@@ -863,13 +958,14 @@ public sealed class Daemon : IAsyncDisposable
         await device.DisposeAsync().ConfigureAwait(false);
         if (emptied is not null)
             await emptied.DisposeAsync().ConfigureAwait(false);
-        Log.Info($"{device.Kind.DisplayName()} getrennt (Spieler {index + 1})");
-        Emit("disconnected", new JsonObject { ["player"] = index + 1, ["name"] = device.Kind.DisplayName(), ["address"] = device.Address });
+        Log.Info($"{device.Name} getrennt (Spieler {index + 1})");
+        Emit("disconnected", new JsonObject { ["player"] = index + 1, ["name"] = device.Name, ["address"] = device.Address });
         KickScan();
         RequestStatus();
     });
 
-    private async Task DisconnectPlayerAsync(int index, string reason)
+    /// <param name="byUser">Von Hand: Ein Controller am Kabel bleibt danach frei, bis er abgezogen wurde.</param>
+    private async Task DisconnectPlayerAsync(int index, string reason, bool byUser = false)
     {
         Player? player;
         lock (_players)
@@ -881,26 +977,31 @@ public sealed class Daemon : IAsyncDisposable
         }
         Quiet(player);
         string name = player.Name;
+        var evdev = player.Devices.OfType<EvdevDevice>().ToList();
         await player.DisposeAsync().ConfigureAwait(false);
+        await SwitchOffAsync(evdev, byUser).ConfigureAwait(false);
         Log.Info($"Spieler {index + 1} getrennt ({reason})");
         Emit("disconnected", new JsonObject { ["player"] = index + 1, ["name"] = name, ["reason"] = reason });
         KickScan();
         RequestStatus();
     }
 
-    private async Task DisconnectAllAsync(bool quiet)
+    private async Task DisconnectAllAsync(bool quiet, Func<Player, bool>? which = null)
     {
         List<Player> all;
         lock (_players)
         {
-            all = [.. _players];
-            _players.Clear();
+            all = _players.Where(which ?? (_ => true)).ToList();
+            _players.RemoveAll(all.Contains);
         }
         foreach (var p in all)
         {
+            var evdev = p.Devices.OfType<EvdevDevice>().ToList();
             if (quiet)
                 Quiet(p);
             await p.DisposeAsync().ConfigureAwait(false);
+            if (quiet)
+                await SwitchOffAsync(evdev, byUser: true).ConfigureAwait(false);
         }
         if (all.Count > 0)
             RequestStatus();
@@ -926,7 +1027,8 @@ public sealed class Daemon : IAsyncDisposable
                     continue;
                 List<Player> idle;
                 lock (_players)
-                    idle = _players.Where(p => Environment.TickCount64 - p.LastActivityTicks > minutes * 60000L).ToList();
+                    idle = _players.Where(p => p.Devices.All(d => d is not EvdevDevice { IsBluetooth: false }) // Kabel: spart nichts
+                                               && Environment.TickCount64 - p.LastActivityTicks > minutes * 60000L).ToList();
                 foreach (var p in idle)
                     await DisconnectPlayerAsync(p.Index, $"{minutes} min ohne Eingabe").ConfigureAwait(false);
             }
@@ -1062,7 +1164,7 @@ public sealed class Daemon : IAsyncDisposable
                 ReloadSettings();
                 break;
             case "disconnect" when parts.Length > 1 && int.TryParse(parts[1], out int player):
-                await DisconnectPlayerAsync(player - 1, "von Hand").ConfigureAwait(false);
+                await DisconnectPlayerAsync(player - 1, "von Hand", byUser: true).ConfigureAwait(false);
                 break;
             case "disconnect-all":
                 await DisconnectAllAsync(quiet: true).ConfigureAwait(false);
@@ -1170,7 +1272,7 @@ public sealed class Daemon : IAsyncDisposable
                 {
                     ["address"] = d.Address,
                     ["kind"] = d.Kind.ToString(),
-                    ["name"] = d.Kind.DisplayName(),
+                    ["name"] = d.Name,
                     ["battery"] = d.LastState?.BatteryPercent ?? -1,
                     ["serial"] = d.SerialNumber,
                     ["firmware"] = d.Firmware,
@@ -1190,9 +1292,12 @@ public sealed class Daemon : IAsyncDisposable
                 ["address"] = f.Address,
                 ["name"] = f.Kind.DisplayName(),
             })]),
+            ["takeOverGamepads"] = TakeOverGamepads(),
             ["autoPairGamepads"] = _gamepads?.Enabled ?? false,
             ["backgroundScan"] = _backgroundScan,
-            ["gamepads"] = new JsonArray([.. (_gamepads?.Known ?? []).Select(g => (JsonNode)new JsonObject
+            ["gamepads"] = new JsonArray([.. (_gamepads?.Known ?? [])
+                .Where(g => !players.Any(p => p.Devices.ToList().Any(d => string.Equals(d.Address, g.Address, StringComparison.OrdinalIgnoreCase))))
+                .Select(g => (JsonNode)new JsonObject
             {
                 ["address"] = g.Address,
                 ["name"] = g.Name,
@@ -1226,6 +1331,7 @@ public sealed class Daemon : IAsyncDisposable
     {
         _settingsWatcher?.Dispose();
         await EndSessionAsync().ConfigureAwait(false);
+        await DisconnectAllAsync(quiet: false).ConfigureAwait(false);
         DsuServer.Instance?.Dispose();
         WriteStatus("stopped");
     }

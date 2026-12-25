@@ -565,8 +565,24 @@ internal static partial class Tr
         ["Wie allgemein"] = "Comme dans Général",
         ["Nur für diesen Controller. Xbox 360 läuft überall; DualShock 4 bringt zusätzlich Gyro nach Steam und in Emulatoren. „Wie allgemein“ folgt der Seite „Allgemein“."] =
             "Seulement pour cette manette. Xbox 360 fonctionne partout ; DualShock 4 ajoute le gyro dans Steam et les émulateurs. « Comme dans Général » suit la page « Général ».",
-        ["Der echte Xbox-Controller – Spiele sehen ihn von Windows aus direkt. Belegungen hier wirken auf Sonderaktionen (Tastatur, Makros, Gyro), nicht auf den Controller selbst."] =
-            "La vraie manette Xbox – les jeux la voient déjà directement depuis Windows. Les attributions ici agissent sur les actions spéciales (clavier, macros, gyro), pas sur la manette elle-même.",
+        ["Der echte Xbox-Controller – Spiele sehen ihn von Windows aus direkt. Belegungen hier wirken auf Sonderaktionen (Tastatur, Makros), nicht auf den Controller selbst – außer mit „Belegung bei Xbox-Controllern im Spiel“ (Einstellungen → Allgemein)."] =
+            "La vraie manette Xbox – les jeux la voient déjà directement depuis Windows. Les attributions ici agissent sur les actions spéciales (clavier, macros), pas sur la manette elle-même – sauf avec « Attribution des manettes Xbox en jeu » (Paramètres → Général).",
+        ["Belegung bei Xbox-Controllern im Spiel"] = "Attribution des manettes Xbox en jeu",
+        ["Tastenbelegung, Profile und Turbo wirken auch im Spiel. Spiele sehen dafür nur noch den virtuellen Controller – ohne laufendes SKZ Connect also keinen. Braucht HidHide und „Original-Controller verstecken“. Höchstens zwei Xbox-Controller gleichzeitig, ohne Vibration in den Triggern."] =
+            "L'attribution des boutons, les profils et le turbo agissent aussi en jeu. Les jeux ne voient alors que la manette virtuelle – donc aucune si SKZ Connect n'est pas lancé. Nécessite HidHide et « Masquer les manettes d'origine ». Deux manettes Xbox au maximum en même temps, sans vibration dans les gâchettes.",
+        ["Weitere Gamepads verwenden"] = "Utiliser d'autres manettes",
+        ["Controller von 8BitDo, Google (Stadia), Logitech und vielen anderen, die sich nicht als Xbox-, PlayStation- oder Nintendo-Controller melden."] =
+            "Manettes 8BitDo, Google (Stadia), Logitech et bien d'autres qui ne se présentent pas comme une manette Xbox, PlayStation ou Nintendo.",
+        ["Untere Taste"] = "Bouton du bas",
+        ["Rechte Taste"] = "Bouton de droite",
+        ["Linke Taste"] = "Bouton de gauche",
+        ["Obere Taste"] = "Bouton du haut",
+        ["Die Belegung wirkt bei diesem Xbox-Controller nicht im Spiel: Windows hat nur vier Xbox-Plätze, oder der Controller lässt sich nicht eindeutig zuordnen."] =
+            "L'attribution n'agit pas en jeu pour cette manette Xbox : Windows n'a que quatre emplacements Xbox, ou la manette ne peut pas être identifiée avec certitude.",
+        ["Xbox-Controller nicht versteckt (Abfrage abgebrochen) – die Belegung wirkt nicht im Spiel."] =
+            "Manette Xbox non masquée (demande annulée) – l'attribution n'agit pas en jeu.",
+        ["Xbox-Controller nicht versteckt (Fehler, Details im Protokoll) – die Belegung wirkt nicht im Spiel."] =
+            "Manette Xbox non masquée (erreur, détails dans le journal) – l'attribution n'agit pas en jeu.",
         ["Steam und manche Spiele sehen diesen Controller sonst doppelt. Abhilfe: HidHide installieren (Seite „Allgemein“ → „Original-Controller verstecken“)."] =
             "Sinon, Steam et certains jeux voient cette manette en double. Solution : installer HidHide (page « Général » → « Masquer les manettes d'origine »).",
         ["Original-Controller vor Spielen versteckt. Steam bitte einmal neu starten – danach sieht es nur noch den virtuellen Controller."] =

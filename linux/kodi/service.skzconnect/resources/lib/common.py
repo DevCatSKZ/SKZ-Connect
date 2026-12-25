@@ -294,6 +294,7 @@ def write_settings_json():
     data['GameLeds'] = _setting_bool(s, 'player_leds', True)
     data['ConnectFeedback'] = _setting_bool(s, 'connect_feedback', True)
     data['AutoPairGamepads'] = _setting_bool(s, 'auto_pair_gamepads', True)
+    data['TakeOverGamepads'] = _setting_bool(s, 'take_over_gamepads', True)
     data['BackgroundScan'] = _setting_bool(s, 'background_scan', True)
     data['BatteryWarning'] = _setting_bool(s, 'battery_warning', True)
     data['DsuServer'] = _setting_bool(s, 'dsu_server', True)

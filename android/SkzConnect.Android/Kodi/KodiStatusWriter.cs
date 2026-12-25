@@ -99,7 +99,7 @@ public sealed partial class KodiStatusWriter : IDisposable
                 {
                     ["address"] = d.Address,
                     ["kind"] = d.Kind.ToString(),
-                    ["name"] = d.Kind.DisplayName(),
+                    ["name"] = d.Kind == ControllerKind.Gamepad ? d.Name : d.Kind.DisplayName(),
                     ["battery"] = d.LastState?.BatteryPercent ?? -1,
                     ["charging"] = d.LastState?.Charging ?? false,
                     ["serial"] = d.SerialNumber,

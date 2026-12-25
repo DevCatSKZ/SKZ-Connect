@@ -67,6 +67,8 @@ public enum ControllerKind
     DualSense,
     /// <summary>Xbox-Controller (360, One, Series, Elite …) über XInput – Bluetooth, USB oder Microsoft-Adapter.</summary>
     XboxController,
+    /// <summary>Anderes Gamepad (8BitDo, Google Stadia, Logitech …) nach der <see cref="GamepadDatabase"/>.</summary>
+    Gamepad,
 }
 
 public static class ControllerKinds
@@ -116,6 +118,7 @@ public static class ControllerKinds
         ControllerKind.DualShock4 => "Sony DualShock 4",
         ControllerKind.DualSense => "Sony DualSense",
         ControllerKind.XboxController => "Xbox-Controller",
+        ControllerKind.Gamepad => "Gamepad",
         _ => "Nintendo Controller",
     };
 
@@ -127,9 +130,14 @@ public static class ControllerKinds
     public static bool IsPlayStation(this ControllerKind k) =>
         k is ControllerKind.DualShock4 or ControllerKind.DualSense;
 
-    /// <summary>Xbox-Controller über XInput (Bluetooth, USB oder Microsoft-Adapter). Wird von Windows schon
-    /// als Xbox-Controller geführt – SKZ Connect erzeugt keinen virtuellen Controller, um Doppeleingaben zu vermeiden.</summary>
+    /// <summary>Xbox-Controller (unter Windows über XInput).</summary>
     public static bool IsXbox(this ControllerKind k) => k == ControllerKind.XboxController;
+
+    /// <summary>
+    /// Analoge Trigger, die zugleich als Tasten ZL/ZR gemeldet werden: Der Analogwert folgt der Belegung dieser Tasten
+    /// (siehe <see cref="Mapping.Evaluate"/>).
+    /// </summary>
+    public static bool HasTriggerButtons(this ControllerKind k) => k.IsPlayStation() || k.IsXbox() || k == ControllerKind.Gamepad;
 
     /// <summary>
     /// Art aus dem Gerätetyp der Antwort auf „Geräteinfo“ (Switch-1-Protokoll, Byte 2): NES-Controller melden
@@ -161,7 +169,7 @@ public sealed record ControllerState
     public int LeftY { get; init; } = 2048;
     public int RightX { get; init; } = 2048;
     public int RightY { get; init; } = 2048;
-    /// <summary>Analoge Trigger 0–255 (nur GameCube-Controller), sonst −1.</summary>
+    /// <summary>Analoge Trigger 0–255 (GameCube, PlayStation, Xbox, andere Gamepads), sonst −1.</summary>
     public int LeftTrigger { get; init; } = -1;
     public int RightTrigger { get; init; } = -1;
     public Motion? Motion { get; init; }

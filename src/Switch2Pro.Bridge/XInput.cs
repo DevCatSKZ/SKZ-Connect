@@ -174,6 +174,11 @@ internal static partial class XInput
         return info;
     }
 
+    /// <summary>Hersteller und Modell des Controllers an diesem Platz; null, wenn Windows sie nicht nennt.</summary>
+    public static (ushort Vendor, ushort Product)? GetModel(int index) =>
+        HasCapabilitiesEx && XInputGetCapabilitiesEx14(1, (uint)index, 0, out var caps) == ErrorSuccess && caps.VendorId != 0
+            ? (caps.VendorId, caps.ProductId) : null;
+
     // ---------- virtuelle Slots (ViGEm) ----------
 
     /// <summary>XInput-Slots, die unsere eigenen virtuellen Xbox-360-Controller belegen – die sind keine Hardware.</summary>
@@ -189,6 +194,16 @@ internal static partial class XInput
             else _virtualSlots.Remove(index);
         }
     }
+
+    private static int _unassignedPads;
+
+    /// <summary>
+    /// Virtuelle Controller, die schon angelegt sind, deren Platz aber noch nicht bekannt ist. Solange es welche gibt, könnte
+    /// ein belegter Platz auch ein eigener sein – dann keinen Xbox-Controller übernehmen.
+    /// </summary>
+    public static int UnassignedPads => Volatile.Read(ref _unassignedPads);
+    public static void PadCreated() => Interlocked.Increment(ref _unassignedPads);
+    public static void PadAssigned() => Interlocked.Decrement(ref _unassignedPads);
 
     /// <summary>Gehört der Slot zu einem unserer virtuellen Controller?</summary>
     public static bool IsVirtual(int index)
@@ -231,7 +246,14 @@ internal static partial class XInput
             0x0738 => "Mad Catz Xbox-Controller",
             0x0E6F => "PDP/Afterglow Xbox-Controller",
             0x0F0D => "HORI Xbox-Controller",
+            0x046D => "Logitech Xbox-Controller",
+            0x1038 => "SteelSeries Xbox-Controller",
+            0x10F5 => "Turtle Beach Xbox-Controller",
+            0x1532 => "Razer Xbox-Controller",
             0x1BB9 => "PDP Xbox-Controller",
+            0x20D6 => "PowerA Xbox-Controller",
+            0x3285 => "Nacon Xbox-Controller",
+            0x3537 => "GameSir Xbox-Controller",
             0x24C6 => "PowerA Xbox-Controller",
             0x2DC8 => "8BitDo Xbox-Controller",
             _ => null,

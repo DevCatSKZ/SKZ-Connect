@@ -45,7 +45,9 @@ reboot. For Joy-Con 2, pair one controller per side; SKZ Connect combines pairs 
 ## Notes
 
 - Classic controllers (Switch 1, Wii, PlayStation, Xbox) are usually handled by the Linux kernel drivers and Steam
-  Input already – SKZ Connect is for the Switch 2 controllers.
+  Input already, so SKZ Connect leaves them alone. To have it take them over with button mapping and profiles, add
+  `"TakeOverGamepads": true` to `settings.json` (then turn off Steam Input for these controllers, otherwise they arrive
+  twice).
 - The service does not register a default pairing agent: pairing other devices (keyboard, headset) through the
   system is unaffected.
 - Settings (remapping, gyro etc.) live in `/var/lib/skzconnect/settings.json` in the same format as on Windows; the

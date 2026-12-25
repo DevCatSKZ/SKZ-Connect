@@ -1,4 +1,5 @@
 using System.Text;
+using SkzConnect.Linux.Core;
 using Switch2Pro.Protocol;
 
 namespace SkzConnect.Linux.Ble;
@@ -10,7 +11,7 @@ namespace SkzConnect.Linux.Ble;
 /// → Dienst und Merkmale → Antworten abonnieren → Funktionen einschalten → Eingaben abonnieren → Kalibrierung und
 /// Gerätedaten → ggf. mit diesem Gerät koppeln (Befehl 0x15, danach ohne SYNC).
 /// </summary>
-public sealed class Switch2Device : IAsyncDisposable
+public sealed class Switch2Device : IPadDevice
 {
     private const int CommandTimeoutMs = 600;
     private const int CommandAttempts = 3;
@@ -34,6 +35,7 @@ public sealed class Switch2Device : IAsyncDisposable
     private sealed record Pending(byte Command, byte Subcommand, uint? Address, TaskCompletionSource<byte[]> Reply);
 
     public ControllerKind Kind { get; }
+    public string Name => Kind.DisplayName();
     public string Address { get; }
     public DeviceCalibration Calibration { get; private set; } = DeviceCalibration.Default;
     public string? SerialNumber { get; private set; }
@@ -43,8 +45,8 @@ public sealed class Switch2Device : IAsyncDisposable
     public bool IsLost => Volatile.Read(ref _lostRaised) == 1;
     internal bool IsClosed => Volatile.Read(ref _closed) == 1;
 
-    public event Action<Switch2Device, ControllerState>? StateReceived;
-    public event Action<Switch2Device>? Lost;
+    public event Action<IPadDevice, ControllerState>? StateReceived;
+    public event Action<IPadDevice>? Lost;
 
     /// <summary>Nur das Objekt, noch ohne Verbindung (verbunden wird in <see cref="ConnectAsync"/>; Tests nutzen es direkt).</summary>
     internal Switch2Device(string address, ControllerKind kind)

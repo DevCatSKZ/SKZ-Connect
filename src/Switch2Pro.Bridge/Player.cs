@@ -409,7 +409,7 @@ internal sealed class Player : IDisposable
     /// brauchen dann einen eigenen Takt – sonst bliebe z. B. eine Makrotaste gedrückt, bis sich am Controller etwas tut.
     /// </summary>
     private static bool ReportsOnlyChanges(IControllerLink link) =>
-        link.Native || link is WiredPadLink || link.Kind is ControllerKind.WiiRemote or ControllerKind.WiiUPro;
+        link is XInputLink or WiredPadLink or GamepadHidLink || link.Kind is ControllerKind.WiiRemote or ControllerKind.WiiUPro;
 
     /// <summary>Ist etwas gedrückt oder ausgelenkt? In Ruhe gibt es (außer für laufende Makros) nichts zu wiederholen.</summary>
     private static bool IsHeld(PadInput p) =>

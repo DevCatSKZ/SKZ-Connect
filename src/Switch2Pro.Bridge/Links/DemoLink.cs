@@ -84,7 +84,7 @@ internal sealed class DemoLink : IControllerLink
     }
 
     /// <summary>Analoge Trigger zeigen (GameCube, DualShock 4, DualSense, Xbox).</summary>
-    private bool Analog => Kind is ControllerKind.GameCube2 or ControllerKind.DualShock4 or ControllerKind.DualSense or ControllerKind.XboxController;
+    private bool Analog => Kind == ControllerKind.GameCube2 || Kind.HasTriggerButtons();
 
     public void SetRumble(byte large, byte small, float strength) => Rumble = (large, small);
 

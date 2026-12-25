@@ -4,6 +4,10 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Tastenzuordnung bekannter Gamepads (SDL_GameControllerDB); siehe GamepadDatabase. -->
+    <EmbeddedResource Include="Data/gamecontrollerdb.txt" LogicalName="gamecontrollerdb.txt" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Switch2Pro.Protocol.Tests" />
   </ItemGroup>
 </Project>

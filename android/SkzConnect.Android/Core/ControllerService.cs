@@ -7,6 +7,7 @@ using Android.OS;
 using Android.Runtime;
 using AndroidX.Core.App;
 using SkzConnect.Android.Ble;
+using SkzConnect.Android.Evdev;
 using SkzConnect.Android.Output;
 using SkzConnect.Android.Touch;
 using SkzConnect.Android.UI;
@@ -19,7 +20,7 @@ namespace SkzConnect.Android.Core;
 /// (Android beendet Apps im Hintergrund sonst). Zeigt eine dauerhafte Benachrichtigung mit Status und Schnellaktionen.
 /// </summary>
 [Service(Exported = false, ForegroundServiceType = ForegroundService.TypeConnectedDevice)]
-public sealed class ControllerService : Service
+public sealed partial class ControllerService : Service
 {
     public const string ActionStop = "com.devcatskz.skzconnect.STOP";
     public const string ActionEditTouch = "com.devcatskz.skzconnect.EDIT_TOUCH";
@@ -88,7 +89,7 @@ public sealed class ControllerService : Service
         _scanner.Found += OnFound;
         _btReceiver = new BluetoothStateReceiver(this);
         RegisterReceiver(_btReceiver, new IntentFilter(BluetoothAdapter.ActionStateChanged));
-        OutputRouter.Changed += UpdateNotification;
+        OutputRouter.Changed += OnOutputChanged;
         OutputRouter.PadBroken += WakeOutputWatch;
         TouchService.StateChanged += OnTouchStateChanged;
         _kodiStatus = new Kodi.KodiStatusWriter(this);
@@ -122,6 +123,7 @@ public sealed class ControllerService : Service
             _outputWatch = true;
             _ = Task.Run(() => WatchOutputAsync(_cts.Token));
             _ = Task.Run(() => MaintenanceLoopAsync(_cts.Token));
+            _ = Task.Run(() => GamepadLoopAsync(_cts.Token));
         }
         if (AppPrefs.DsuEnabled)
             DsuServer.Start(network: false, Log.Info, Log.Warn);
@@ -438,7 +440,7 @@ public sealed class ControllerService : Service
     }
 
     /// <summary>Controller einem Spieler zuordnen. false = kein Platz frei oder der Dienst endet gerade.</summary>
-    private bool AddToPlayer(Switch2Device device)
+    private bool AddToPlayer(IPadDevice device)
     {
         var settings = AppPrefs.Settings;
         Player player;
@@ -477,19 +479,20 @@ public sealed class ControllerService : Service
             OnLost(device);
             return true;
         }
-        KnownControllers.Remember(device.Address, device.Kind, device.SerialNumber);
+        if (device is Switch2Device) // die übrigen koppelt und merkt sich Android
+            KnownControllers.Remember(device.Address, device.Kind, device.SerialNumber);
         if (!pairing)
             player.AttachOutput(OutputRouter.CreatePad(player.Index, L.F("SKZ Connect Spieler {0}", player.Index + 1)));
         _ = device.SetPlayerAsync(player.Index);
         _ = device.PlayConnectFeedbackAsync();
         Log.Info(pairing ? $"Joy-Con zusammengefasst (Spieler {player.Index + 1})"
-            : $"{Texts.ShortName(device.Kind)} verbunden (Spieler {player.Index + 1})");
+            : $"{device.Name} verbunden (Spieler {player.Index + 1})");
         UpdateScanning();
         RaiseChanged();
         return true;
     }
 
-    private void OnLost(Switch2Device device)
+    private void OnLost(IPadDevice device)
     {
         Player? emptied = null;
         lock (_players)
@@ -507,7 +510,7 @@ public sealed class ControllerService : Service
         device.Dispose();
         emptied?.Dispose();
         DsuServer.Instance?.Clear(emptied?.Index ?? -1);
-        Log.Info($"{Texts.ShortName(device.Kind)} getrennt");
+        Log.Info($"{device.Name} getrennt");
         if (emptied is not null)
             _fastScanUntil = System.Environment.TickCount64 + FastScanMs;
         UpdateScanning();
@@ -538,13 +541,18 @@ public sealed class ControllerService : Service
     }
 
     /// <summary>Alle Controller trennen (bleiben gekoppelt und verbinden sich per Tastendruck neu).</summary>
-    public void DisconnectAll()
+    public void DisconnectAll() => Disconnect(_ => true);
+
+    /// <summary>Bluetooth ist aus: Controller am Kabel bleiben verbunden.</summary>
+    private void DisconnectBluetoothLe() => Disconnect(p => p.Devices.Any(d => d is Switch2Device));
+
+    private void Disconnect(Func<Player, bool> which)
     {
         List<Player> all;
         lock (_players)
         {
-            all = [.. _players];
-            _players.Clear();
+            all = [.. _players.Where(which)];
+            _players.RemoveAll(all.Contains);
         }
         foreach (var p in all)
             Quiet(p);
@@ -563,7 +571,12 @@ public sealed class ControllerService : Service
     {
         long until = System.Environment.TickCount64 + 15000;
         foreach (var d in player.Devices)
-            _quietUntil[d.Address] = until;
+        {
+            if (d is EvdevDevice pad)
+                _releasedPads[pad.Path] = pad.Address; // gehört wieder Android, bis er neu verbunden wird
+            else
+                _quietUntil[d.Address] = until;
+        }
     }
 
     /// <summary>Ausgabeweg wurde geändert: virtuelle Controller neu anlegen.</summary>
@@ -618,7 +631,8 @@ public sealed class ControllerService : Service
             UnregisterReceiver(_btReceiver);
         _kodiStatus?.Dispose();
         _kodiStatus = null;
-        OutputRouter.Changed -= UpdateNotification;
+        OutputRouter.Changed -= OnOutputChanged;
+        _gamepadWatch?.Dispose();
         OutputRouter.PadBroken -= WakeOutputWatch;
         TouchService.StateChanged -= OnTouchStateChanged;
         Instance = null;
@@ -762,7 +776,7 @@ public sealed class ControllerService : Service
                 service.StartScan();
             else if (state == State.Off)
             {
-                service.DisconnectAll();
+                service.DisconnectBluetoothLe();
                 service._scanner.Stop();
                 service.RaiseChanged();
             }

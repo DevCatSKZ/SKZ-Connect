@@ -5,9 +5,10 @@ namespace Switch2Pro.Bridge.Links;
 /// <summary>
 /// Ein Xbox-Controller, den Windows selbst sieht (XInput): Xbox 360, One, Series, Elite – über USB,
 /// Bluetooth oder den Xbox-Wireless-Adapter. XInput deckt vier Slots ab; der Slot ist zugleich der
-/// Platz, den der Controller in Spielen einnimmt. Es wird <b>kein</b> virtueller Controller erzeugt
-/// (<see cref="Native"/> = true), damit nichts doppelt ankommt. Vibration geht direkt ans Gerät;
-/// die Guide-Taste kommt über die erweiterte XInput-Abfrage, der Akkustand über XInputGetBatteryInformation.
+/// Platz, den der Controller in Spielen einnimmt. Normalerweise wird <b>kein</b> virtueller Controller erzeugt
+/// (<see cref="Native"/> = true), damit nichts doppelt ankommt. Soll die Belegung im Spiel wirken
+/// (<see cref="Settings.XboxRemap"/>), ist das Original dagegen per HidHide versteckt (<see cref="XboxDevice"/>), und Spiele
+/// bekommen den virtuellen Controller. Vibration geht direkt ans Gerät; die Guide-Taste kommt über die erweiterte XInput-Abfrage, der Akkustand über XInputGetBatteryInformation.
 /// </summary>
 internal sealed class XInputLink : IControllerLink
 {
@@ -25,10 +26,16 @@ internal sealed class XInputLink : IControllerLink
     public string Id { get; }
     public string? Address { get; }
     public string? ProductName { get; }
+    /// <summary>Übernommenes, für Spiele verstecktes Gerät; null = Spiele sehen den Controller selbst.</summary>
+    public XboxDevice? Device { get; }
     /// <summary>Nativ in Spielen sichtbar – weder verstecken noch ein virtuelles Pad nötig.</summary>
-    public bool Native => true;
+    public bool Native => Device is null;
+    public string? HidInstanceId => Device?.InstanceId;
+    public IReadOnlyList<string> HideIds => Device?.HideIds ?? [];
+    /// <summary>XInput-Platz (0–3) des echten Controllers.</summary>
+    public int Slot => _index;
     /// <summary>Der XInput-Platz (0–3), den der Controller in Windows/Spielen einnimmt.</summary>
-    public int? NativeSlot => _index;
+    public int? NativeSlot => Native ? _index : null;
     public DeviceCalibration Calibration => XboxPad.Calibration;
     public ControllerInfo Info { get; }
     public ControllerState? LastState { get; private set; }
@@ -38,9 +45,10 @@ internal sealed class XInputLink : IControllerLink
     public event Action<IControllerLink, ControllerState>? StateReceived;
     public event Action<IControllerLink>? Lost;
 
-    private XInputLink(int index)
+    private XInputLink(int index, XboxDevice? device)
     {
         _index = index;
+        Device = device;
         Id = $"XINPUT:{index}";
         Address = Id; // Kennung für Einstellungen (Name, Platz) – der Slot bleibt pro Sitzung stabil.
         string? name = null;
@@ -63,9 +71,10 @@ internal sealed class XInputLink : IControllerLink
     public static bool IsConnected(int index) =>
         XInput.GetState(index, out _) == XInput.ErrorSuccess && !XInput.IsVirtual(index);
 
-    public static XInputLink Open(int index)
+    /// <param name="device">Bereits verstecktes Original, wenn die Belegung im Spiel wirken soll, sonst null.</param>
+    public static XInputLink Open(int index, XboxDevice? device = null)
     {
-        var link = new XInputLink(index);
+        var link = new XInputLink(index, device);
         _ = Task.Run(() => link.PollLoopAsync(link._cts.Token));
         return link;
     }
@@ -137,7 +146,7 @@ internal sealed class XInputLink : IControllerLink
         }
     }
 
-    /// <summary>Vibration direkt am echten Controller (für „Identifizieren“; Spiele vibrieren selbst).</summary>
+    /// <summary>Vibration direkt am echten Controller (für „Identifizieren“ und übernommene Controller; sonst vibrieren Spiele selbst).</summary>
     public void SetRumble(byte large, byte small, float strength)
     {
         if (_closed != 0)

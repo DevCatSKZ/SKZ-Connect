@@ -46,8 +46,8 @@ public class ControllerButtonsTests
         }
         Assert.Contains(ProButtons.C, ControllerButtons.For(ControllerKind.JoyCon2Right)); // C-Taste nur am Joy-Con 2 (R)
         Assert.DoesNotContain(ProButtons.C, ControllerButtons.For(ControllerKind.JoyCon1Right));
-        // Xbox: Trigger sind analog (LT/RT kommen nicht als Taste), keine Aufnahme-Taste.
-        Assert.DoesNotContain(ProButtons.ZL, ControllerButtons.For(ControllerKind.XboxController));
+        // Xbox: LT/RT sind analog und zugleich als Taste belegbar; keine Aufnahme-Taste.
+        Assert.Contains(ProButtons.ZL, ControllerButtons.For(ControllerKind.XboxController));
         Assert.DoesNotContain(ProButtons.Capture, ControllerButtons.For(ControllerKind.XboxController));
         Assert.Contains(ProButtons.Headset, ControllerButtons.For(ControllerKind.DualSense));
         Assert.DoesNotContain(ProButtons.Headset, ControllerButtons.For(ControllerKind.DualShock4));

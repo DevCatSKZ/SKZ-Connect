@@ -1,3 +1,5 @@
+// Teile nach SDL (zlib-Lizenz), angepasst – siehe THIRD-PARTY-NOTICES.md, Abschnitt B.1.
+
 namespace Switch2Pro.Protocol;
 
 /// <summary>Was an der Wii-Fernbedienung steckt (Kennung im Erweiterungsregister 0xA400FA).</summary>
@@ -509,7 +511,7 @@ public sealed class WiiParser
     /// Gyro-Nullpunkt: Das MotionPlus hat keinen festen Nullpunkt. Liegt die Fernbedienung ruhig (wenig Schwankung über
     /// ~0,5 s), wird der Mittelwert als neuer Nullpunkt übernommen – wie die „kontinuierliche Kalibrierung“ in Steam.
     /// </summary>
-    private sealed class GyroZero
+    internal sealed class GyroZero
     {
         private const int Window = 50;
         private readonly Queue<(float Y, float R, float P)> _samples = new();

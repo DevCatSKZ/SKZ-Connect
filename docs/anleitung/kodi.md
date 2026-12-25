@@ -79,7 +79,10 @@ Widget-Add-on ohne Internet und trägt im Skin Aeon Nox Silvo einen Menüpunkt m
 - **Andere Controller** (ungetestet): Ist *Einstellungen › Verbindung › Andere Controller automatisch koppeln* an
   (Standard), genügt der Kopplungsmodus – Xbox: Kopplungstaste oben halten, bis das Logo schnell blinkt;
   PlayStation 4: SHARE + PS halten; PlayStation 5: ERSTELLEN + PS halten; Switch 1: SYNC; Wii: rote SYNC-Taste;
-  8BitDo laut Anleitung. Die Eingaben übernehmen die Linux-Treiber.
+  8BitDo laut Anleitung. Auch per USB-Kabel.
+  - Mit *Einstellungen › Verbindung › Belegung für alle Controller* (Standard an) gelten Belegung, Profile und Turbo
+    auch für diese Controller. Das Original bleibt in Kodi sichtbar, sendet aber nichts mehr – in Spielen den
+    Xbox-360-Controller auswählen.
 - **Zurück an die Switch 2:** Ein Controller merkt sich nur ein Gerät. An der Switch 2 den Controller anstecken oder
   unter *Controller › Griff/Reihenfolge ändern* SYNC drücken; für Kodi danach wieder SYNC.
 

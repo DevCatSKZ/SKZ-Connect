@@ -50,6 +50,8 @@ braucht deshalb keine Android-Workload.
 | `PlayStationPad.cs` | DualShock 4 / DualSense (Edge): USB- und BT-Berichte, CRC32, Effekt-Berichte, Seriennummer/Firmware |
 | `PlayStationDevices.cs` | Liste der PlayStation-Controller (auch HORI, Razer, Nacon …), Fähigkeiten, Funkempfänger, LED-Reset |
 | `Touch.cs` | Touchpad: Finger lesen/schreiben, Touchpad als Maus |
+| `GamepadDatabase.cs`, `GamepadMapping.cs`, `HidGamepadLayout.cs` | Weitere Gamepads: Zuordnungen aus der SDL_GameControllerDB (`Data/gamecontrollerdb.txt`), rohe Tasten/Achsen → Controller-Zustand, Zählweise unter Windows |
+| `Evdev.cs`, `EvdevDecoder.cs` | Eingabegeräte des Linux-Kernels: Controller erkennen, zusammengehörige Geräte zusammenfassen, Ereignisse → `ControllerState` (Linux und Android) |
 | `XboxPad.cs` | XInput-Zustand → `ControllerState`, Akku, Modellname aus VID/PID |
 | `XboxBtReport.cs` | Virtueller Xbox-One-S-Controller (045E:02FD) als HID-Gerät: Deskriptor, Bericht, UHID-Befehle – Ausgabe unter Android |
 | `Mapping.cs` | Normalisieren, Paar zusammenführen, Belegung auswerten, Sticks/Trigger, Gyro → Stick, DS4-Bericht |
@@ -69,7 +71,7 @@ Entfernt in 1.0.22: `AdapterProtocol.cs` und `Esp32Export.cs` (verworfener Funka
 
 | Bereich | Dateien |
 |---|---|
-| Verbindungen (`Links/`) | `IControllerLink`, `Switch2BleLink`, `Switch2UsbLink`, `Switch1HidLink`, `WiimoteHidLink`, `WiredPadLink`, `PlayStationHidLink` (DS4/DS5 über USB/BT), `XInputLink` (nativer Xbox), `DemoLink` |
+| Verbindungen (`Links/`) | `IControllerLink`, `Switch2BleLink`, `Switch2UsbLink`, `Switch1HidLink`, `WiimoteHidLink`, `WiredPadLink`, `PlayStationHidLink` (DS4/DS5 über USB/BT), `XInputLink` (nativer Xbox), `GamepadHidLink` (weitere Gamepads), `DemoLink` |
 | Geräte-Zugriff | `Usb/UsbNative` (SetupAPI, Gerätekette), `Usb/DeviceTree` (echtes oder virtuelles Gerät, erkennt eigene ViGEm-Pads), `Usb/UsbChannels` (`WinUsbChannel`, `HidChannel`), `XInput` (xinput1_4/9_1_0/1_3 dynamisch, Ordinale 100/108, Markierung eigener Slots), WinRT-Bluetooth |
 | Steuerung | `ControllerManager` (Suche, Verbinden, Spieler, Bluetooth-Zustand), `Player` (ein virtueller Controller), `ControllerPairing` (Classic-Kopplung), `DesktopMode` (`DesktopControl`, Desktop-Modus) |
 | Ausgabe | `VirtualPads` (ViGEm Xbox 360 / DS4, `PadFactory`), `WindowsInput` (Tastatur/Maus per SendInput), `SmoothMouse`, `JoyConMouse`, `HidHide`, `HidHideUpdate`; DSU über `DsuServer` aus der Bibliothek |
@@ -154,7 +156,8 @@ Programm vorn ist, einmal, wenn dessen Fenster sie ganz verdeckt) über `Control
   ViGEm-DualShock-4 – erkennt `Usb/DeviceTree` an der ganzen Gerätekette bis zur Wurzel (ViGEmBus-Dienst oder
   -Hardware-ID, `ROOT\`/`SWD\` über der USB-Kette); sie werden weder angehängt noch versteckt noch beschrieben.
 - **XInput**: alle vier Plätze im selben Suchlauf; `XInput.IsVirtual` überspringt selbst angelegte ViGEm-Slots;
-  verbunden → `XInputLink` (`Native = true`, `Player` legt kein virtuelles Pad an).
+  verbunden → `XInputLink` (`Native = true`, `Player` legt kein virtuelles Pad an). Mit `Settings.XboxRemap` versteckt
+  `TakeOverXboxAsync` das Original und legt ein virtuelles Pad an.
 - **USB (Switch 2)**: WinUSB-Schnittstelle (Interface 1) + HID (Interface 0) → `Switch2UsbLink.OpenAsync`.
 - **Attach**: Ist derselbe Controller schon per USB da → Bluetooth-Verbindung verwerfen. Sonst Joy-Con-Partner
   suchen (Paar) oder neuen Spieler auf dem gemerkten bzw. ersten freien Platz anlegen (virtueller Controller). Sind

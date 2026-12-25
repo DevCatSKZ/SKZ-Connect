@@ -230,9 +230,9 @@ public static class Mapping
     {
         // GameCube: Tasten nach Position (die Beschriftung passt zu keinem Schema), Z = RB,
         // ZL = LB, die digitalen Trigger-Klicks sind durch die analogen Trigger abgedeckt.
-        // N64, Mega Drive, Xbox und PlayStation: Tasten sind schon nach Position angeordnet
+        // N64, Mega Drive, Xbox, PlayStation und andere Gamepads: Tasten sind schon nach Position angeordnet
         // (siehe NormalizeClassic bzw. die positionsgetreue Zuordnung in XboxPad/PlayStationPad).
-        if (kind is ControllerKind.N64Controller or ControllerKind.MegaDrive || kind.IsXbox() || kind.IsPlayStation())
+        if (kind is ControllerKind.N64Controller or ControllerKind.MegaDrive || kind.HasTriggerButtons())
             layout = FaceButtonLayout.Xbox;
         if (kind == ControllerKind.GameCube2)
         {
@@ -308,12 +308,12 @@ public static class Mapping
         var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var specials = SpecialAction.None;
 
-        // PlayStation meldet L2/R2 zugleich als Analogwert und als Taste (ZL/ZR), die Taste schon bei leichtem Druck.
+        // PlayStation, Xbox und andere Gamepads melden L2/R2 zugleich als Analogwert und als Taste (ZL/ZR), die Taste schon bei leichtem Druck.
         // Der Analogwert folgt deshalb der Aktion der Taste: LT/RT bekommt ihn dosiert, jedes andere Ziel gar nicht.
         // Alle anderen Arten: Analogwert unabhängig von den Tasten (GameCube: ZL/ZR sind eigene Tasten).
         float? analogLeft = p.LeftTrigger, analogRight = p.RightTrigger;
         var analogButtons = ProButtons.None; // Taste steckt schon im Analogwert – nicht zusätzlich „voll gedrückt“
-        if (p.Kind.IsPlayStation())
+        if (p.Kind.HasTriggerButtons())
         {
             analogLeft = analogRight = null;
             RouteAnalog(ProButtons.ZL, p.LeftTrigger);

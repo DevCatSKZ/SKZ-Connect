@@ -1,4 +1,3 @@
-using SkzConnect.Linux.Ble;
 using SkzConnect.Linux.Output;
 using Switch2Pro.Protocol;
 
@@ -15,12 +14,12 @@ public sealed class Player : IAsyncDisposable
     private readonly TurboClock _turbo = new();
     /// <summary>Laufende Makros. Tastatur-Schritte (Key:) entfallen – der Dienst gibt nur ein Gamepad aus.</summary>
     private readonly MacroPlayer _macros = new();
-    private readonly Dictionary<Switch2Device, ControllerState> _states = [];
+    private readonly Dictionary<IPadDevice, ControllerState> _states = [];
     private readonly Func<Settings> _settings;
     private UInputPad? _pad;
 
     public int Index { get; }
-    public List<Switch2Device> Devices { get; } = [];
+    public List<IPadDevice> Devices { get; } = [];
     public bool IsPair => Devices.Count == 2;
     public long LastActivityTicks { get; private set; } = Environment.TickCount64;
 
@@ -37,7 +36,7 @@ public sealed class Player : IAsyncDisposable
         _settings = settings;
     }
 
-    public string Name => IsPair ? "Joy-Con-Paar" : (Devices.FirstOrDefault()?.Kind ?? ControllerKind.Unknown).DisplayName();
+    public string Name => IsPair ? "Joy-Con-Paar" : Devices.FirstOrDefault()?.Name ?? ControllerKind.Unknown.DisplayName();
 
     public int BatteryPercent
     {
@@ -50,7 +49,7 @@ public sealed class Player : IAsyncDisposable
 
     public bool Charging => Devices.ToList().Any(d => d.LastState?.Charging == true);
 
-    public bool CanPairWith(Switch2Device device) =>
+    public bool CanPairWith(IPadDevice device) =>
         Devices.Count == 1 && Devices[0].Kind.IsJoyCon() && device.Kind.IsJoyCon()
         && Devices[0].Kind.IsLeftJoyCon() != device.Kind.IsLeftJoyCon();
 
@@ -67,13 +66,13 @@ public sealed class Player : IAsyncDisposable
         }
     }
 
-    public void Add(Switch2Device device)
+    public void Add(IPadDevice device)
     {
         lock (_lock)
             Devices.Add(device);
     }
 
-    public void Remove(Switch2Device device)
+    public void Remove(IPadDevice device)
     {
         lock (_lock)
         {
@@ -82,7 +81,7 @@ public sealed class Player : IAsyncDisposable
         }
     }
 
-    public void OnState(Switch2Device source, ControllerState state)
+    public void OnState(IPadDevice source, ControllerState state)
     {
         var settings = _settings();
         PadInput input;
@@ -111,6 +110,8 @@ public sealed class Player : IAsyncDisposable
         }
 
         var kodi = input.Buttons & KodiButtons;
+        if (input.Kind.IsPlayStation())
+            kodi &= ~ProButtons.Capture; // dort der Klick auf das Touchpad – keine Bildschirmfoto-Taste
         var pressed = kodi & ~_lastKodiButtons;
         _lastKodiButtons = kodi;
         if (pressed != 0)
@@ -171,7 +172,7 @@ public sealed class Player : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         AttachOutput(null);
-        List<Switch2Device> devices;
+        List<IPadDevice> devices;
         lock (_lock)
         {
             devices = [.. Devices];

@@ -236,6 +236,16 @@
           </dependencies>
           <control type="toggle"/>
         </setting>
+        <setting id="take_over_gamepads" type="boolean" label="30336" help="30337">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition on="property" name="InfoBool">System.Platform.Linux + !System.Platform.Android</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
         <setting id="player_leds" type="boolean" label="30312" help="30313">
           <level>1</level>
           <default>true</default>

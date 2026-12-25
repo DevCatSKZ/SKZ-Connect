@@ -4,7 +4,7 @@
 
 **Connect controllers. Customize inputs. Play.**
 
-SKZ Connect brings Nintendo, PlayStation and other controllers to Windows games and emulators as Xbox or DualShock 4 controllers. An Android app, a Kodi/LibreELEC add-on and a Linux service for SteamOS are also available for Switch 2 controllers.
+SKZ Connect brings Nintendo, PlayStation and other controllers to Windows games and emulators as Xbox or DualShock 4 controllers. An Android app, a Kodi/LibreELEC add-on and a Linux service for SteamOS are also available.
 
 [Deutsch](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/README.md) · [English](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/README.en.md) · [Website](https://devcatskz.github.io/SKZ-Connect/)
 
@@ -25,15 +25,15 @@ SKZ Connect brings Nintendo, PlayStation and other controllers to Windows games 
 - Remapping, keyboard and mouse, turbo, macros and per-game profiles.
 - Gyro as stick or mouse, flick stick and DSU for emulators.
 - 28 model images, an optional buttons-only view and 14 color schemes.
-- Android: Switch 2 controllers over Bluetooth LE; virtual output via Shizuku or root, or touch controls.
+- Android: Switch 2 controllers over Bluetooth LE; virtual output via Shizuku or root, or touch controls. With Shizuku or root, remapping and profiles also apply to PlayStation, Xbox, Wii and many other controllers.
 - Linux / SteamOS: Switch 2 controllers via BlueZ and uinput, with a systemd service and installer script. Not yet tested on real SteamOS hardware.
-- Kodi: Switch 2 controllers for Kodi and RetroArch; battery display, model images and skin widgets. Packages for x86_64, ARM64 and ARM.
+- Kodi: Switch 2, PlayStation, Xbox, Wii and many other controllers for Kodi and RetroArch; battery display, model images and skin widgets. Packages for x86_64, ARM64 and ARM.
 
 ## Controllers and requirements
 
-Windows supports Switch 1/2 and NSO, Wii/Wii U, DualShock 4 and DualSense, selected PlayStation controllers by other brands (including HORI, Razer, Nacon), plus wired Switch pads. Xbox controllers use native Windows support; SKZ Connect adds display and remapping. Device support differs by platform: [controllers and setup](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/docs/guide/windows.md).
+Windows supports Switch 1/2 and NSO, Wii/Wii U, DualShock 4 and DualSense, selected PlayStation controllers by other brands (including HORI, Razer, Nacon), wired Switch pads and many other gamepads (including 8BitDo, Stadia, Logitech). Xbox controllers use native Windows support; optionally, remapping and profiles also work in games there (requires HidHide). Device support differs by platform: [controllers and setup](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/docs/guide/windows.md).
 
-SKZ Connect on Android supports Switch 2 controllers only. The operating system may support other gamepads directly. On LibreELEC, Linux handles input from additional paired third-party controllers.
+On Android and in Kodi (LibreELEC), the system drivers handle PlayStation, Xbox, Wii and other controllers; SKZ Connect takes them over there and adds remapping and profiles. These additions have not yet been tested with real controllers.
 
 The Windows setup installs ViGEmBus and HidHide. App and setup are not code-signed; Windows may display a SmartScreen warning on first launch. Windows is the main platform; Android is in beta. Not all controllers and devices have been tested with real hardware. The new Android/Kodi views have undergone build and automated checks so far.
 

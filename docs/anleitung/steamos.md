@@ -45,7 +45,9 @@ Bei Joy-Con 2 einen Controller je Seite koppeln; SKZ Connect fasst Paare automat
 ## Hinweise
 
 - Die klassischen Controller (Switch 1, Wii, PlayStation, Xbox) übernehmen auf dem Desktop meist schon die
-  Linux-Kerneltreiber und Steam Input – SKZ Connect ist für die Switch-2-Controller da.
+  Linux-Kerneltreiber und Steam Input – SKZ Connect lässt sie deshalb in Ruhe. Soll es sie mit Belegung und Profilen
+  übernehmen, in `settings.json` den Eintrag `"TakeOverGamepads": true` ergänzen (Steam Input für diese Controller dann
+  ausschalten, sonst kommen sie doppelt an).
 - Der Dienst registriert keinen Standard-Kopplungs-Agenten: Das Koppeln anderer Geräte (Tastatur, Headset) über das
   System bleibt unberührt.
 - Einstellungen (Belegung, Gyro usw.) liegen in `/var/lib/skzconnect/settings.json` im gleichen Format wie bei

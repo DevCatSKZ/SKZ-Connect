@@ -192,6 +192,14 @@ Byte 4: Bewegung 02, Lichtleiste 04, Vibration 08, Touchpad 40; Byte 20: Spieler
 - PS5: Akku in Byte 29 (Stufe C = keiner), Touchpad ab Byte 31.
 - Funkempfänger: Zähler (PS4 Byte 9–10, PS5 Byte 11–14) steht, solange kein Controller verbunden ist.
 
+## 5b. Weitere Gamepads
+Zuordnung aus der SDL_GameControllerDB; Kennung wie SDL aus Bus, VID, PID und Version. Die Nummern hinter `b`, `a` und `h` zählen
+Tasten, Achsen und Steuerkreuze des Geräts:
+- **Windows** (`HidGamepadLayout.cs`): Reihenfolge wie DirectInput, aus dem HID-Deskriptor (`HidP_*`).
+- **Linux/Android** (`Evdev.cs`): Tasten ab `BTN_JOYSTICK` aufsteigend, danach die darunter; Achsen aufsteigend ohne `ABS_HAT*`.
+  Für hid-playstation, hid-nintendo, xpad und Xbox über Bluetooth gelten feste Belegungen.
+- **hid-wiimote** legt Fernbedienung, Beschleunigung, MotionPlus, Nunchuk/Classic und Wii U Pro als eigene Eingabegeräte an.
+
 ## 6. Bluetooth-Kopplung klassischer Controller (Windows-API)
 `BluetoothFindFirstDevice` mit Suche (Inquiry, Dauer `cTimeoutMultiplier` × 1,28 s; SKZ Connect: 1) liefert auch
 bekannte Geräte. **SYNC-Erkennung bei bekannten Geräten:** `stLastSeen` vor und nach der Suche vergleichen – nur

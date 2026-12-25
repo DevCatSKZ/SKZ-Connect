@@ -671,3 +671,11 @@ msgstr "仅显示 – SKZ Connect 不支持 {0}"
 msgctxt "#30668"
 msgid "Start SKZ Connect for Android (0.9.1 or newer) on this device – it reports the status here"
 msgstr "请在此设备上启动 SKZ Connect for Android（0.9.1 或更高版本）——它会将状态发送到这里"
+
+msgctxt "#30336"
+msgid "Mapping for all controllers"
+msgstr "为所有手柄应用映射"
+
+msgctxt "#30337"
+msgid "PlayStation, Xbox, Wii, Switch 1 and many other controllers – via cable or Bluetooth – also run through SKZ Connect: with player slot, button mapping, gyro and rumble, and as an Xbox 360 controller for Kodi and games. The original stays visible but no longer sends button presses. When off, Kodi sees these controllers directly."
+msgstr "PlayStation、Xbox、Wii、Switch 1 等许多手柄（有线或蓝牙）也通过 SKZ Connect 运行：支持玩家位置、按键映射、陀螺仪和振动，并在 Kodi 和游戏中显示为 Xbox 360 手柄。原手柄仍然可见，但不再发送按键。关闭：Kodi 直接识别这些手柄。"

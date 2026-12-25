@@ -119,6 +119,16 @@ public static class AppPrefs
         set => P.Edit()!.PutBoolean("auto_start", value)!.Apply();
     }
 
+    /// <summary>
+    /// Controller übernehmen, die Android selbst anbindet (PlayStation, Xbox, Wii, 8BitDo …), damit Belegung und Profile auch
+    /// für sie gelten. Wirkt nur mit Shizuku oder Root.
+    /// </summary>
+    public static bool TakeOverGamepads
+    {
+        get => P.GetBoolean("take_over_gamepads", true);
+        set => P.Edit()!.PutBoolean("take_over_gamepads", value)!.Apply();
+    }
+
     /// <summary>Controller-Dienst nach dem Einschalten des Geräts wieder starten (BootReceiver).</summary>
     public static bool StartOnBoot
     {
