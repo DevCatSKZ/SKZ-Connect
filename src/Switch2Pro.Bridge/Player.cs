@@ -413,7 +413,7 @@ internal sealed class Player : IDisposable
     private void Emit(PadInput input, ulong mac, bool motionFresh, (float X, float Y)? pointer, Settings settings, bool repeats,
         PadInput? repeatOf = null)
     {
-        var output = Mapping.Evaluate(input, settings);
+        var output = Mapping.Evaluate(input, settings, turbo: _turbo);
         var gamepad = output.Gamepad;
         lock (_output)
         {
@@ -603,6 +603,8 @@ internal sealed class Player : IDisposable
     // ---------- Makros ----------
 
     /// <summary>Laufende Makros (Skript, Startzeit) und die Makros, deren Taste gerade gehalten wird.</summary>
+    /// <summary>Druckzeiten für Turbo (beginnt bei jedem Drücken mit „an“).</summary>
+    private readonly TurboClock _turbo = new();
     private readonly List<(string Text, MacroScript Script, long Start)> _macros = [];
     private HashSet<string> _macroButtons = [];
 
