@@ -152,6 +152,21 @@ public class PairingDataTests
     }
 
     [Fact]
+    public void Datei_MitDoppeltenSchluesseln_IstBeschaedigt()
+    {
+        string[] files =
+        [
+            """{"format":"skz-connect-pairings","format":"skz-connect-pairings","version":1,"payload":{}}""",
+            """{"format":"skz-connect-pairings","version":1,"encrypted":false,"payload":{"SourcePc":"A","SourcePc":"B"}}""",
+        ];
+        foreach (var text in files)
+        {
+            Assert.False(PairingTransfer.IsEncrypted(text));
+            Assert.Equal(PairingFileError.Corrupt, Assert.Throws<PairingFileException>(() => PairingTransfer.Read(text, null)).Error);
+        }
+    }
+
+    [Fact]
     public void Datei_Beschaedigt()
     {
         string plain = PairingTransfer.Write(Sample(), null);
