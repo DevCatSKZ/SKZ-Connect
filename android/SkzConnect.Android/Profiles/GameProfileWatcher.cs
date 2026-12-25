@@ -58,7 +58,7 @@ public static partial class GameProfileWatcher
 
     /// <summary>
     /// Paketname der App, die zuletzt in den Vordergrund kam – ohne SKZ Connect selbst und ohne Startbildschirm
-    /// (null ohne Zugriff oder ohne Treffer in den letzten 15 s).
+    /// (null ohne Zugriff oder ohne Treffer seit der letzten Abfrage, siehe <see cref="WindowMs"/>).
     /// </summary>
     public static string? ForegroundPackage(Context ctx)
     {
@@ -66,9 +66,10 @@ public static partial class GameProfileWatcher
         if (usage is null)
             return null;
         long wallNow = Java.Lang.JavaSystem.CurrentTimeMillis();
-        using var events = usage.QueryEvents(wallNow - 15000, wallNow);
+        using var events = usage.QueryEvents(wallNow - WindowMs(wallNow, _lastQuery), wallNow);
         if (events is null)
             return null;
+        _lastQuery = wallNow;
         var resumed = new List<(long Time, string Package)>();
         using var ev = new UsageEvents.Event();
         while (events.HasNextEvent)
@@ -80,6 +81,9 @@ public static partial class GameProfileWatcher
         }
         return Pick(resumed, ctx.PackageName!, Launchers(ctx));
     }
+
+    /// <summary>Zeitpunkt der letzten Abfrage (Uhrzeit in ms) – nur im Wartungstakt des Dienstes benutzt.</summary>
+    private static long _lastQuery;
 
     private static HashSet<string> _launchers = [];
     private static long _launchersUntil;
