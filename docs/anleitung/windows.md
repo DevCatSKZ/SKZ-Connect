@@ -35,10 +35,10 @@ Ohne Installation: [Portable Version](hilfe.md#portable-version).
 | Controller | So geht's |
 |---|---|
 | Switch 2: Pro Controller 2, Joy-Con 2, GameCube-Controller | Kleine SYNC-Taste kurz drücken. Nach ein paar Sekunden vibriert der Controller. Pro Controller 2 und GameCube-Controller gehen auch per USB-Kabel. |
-| Switch 1: Pro Controller, Joy-Con, NES, SNES, N64, Mega Drive | SYNC-Taste drücken, bis die Lichter laufen. SKZ Connect koppelt den Controller selbst. |
+| Switch 1: Pro Controller, Joy-Con, NES, SNES, N64, Mega Drive | SYNC-Taste drücken, bis die Lichter laufen, dann auf die Meldung „Neuer Controller gefunden“ klicken. |
 | Wii-Fernbedienung | Batteriefach öffnen und die rote SYNC-Taste drücken. |
 | Wii U Pro Controller | SYNC-Taste auf der Unterseite drücken. |
-| DualShock 4, DualSense | PS + Teilen bzw. PS + Create halten, bis die Lichtleiste schnell blinkt; SKZ Connect koppelt selbst. Alternativ per USB-Kabel oder über die Bluetooth-Einstellungen von Windows. |
+| DualShock 4, DualSense | PS + Teilen bzw. PS + Create halten, bis die Lichtleiste schnell blinkt, dann auf die Meldung „Neuer Controller gefunden“ klicken. Alternativ per USB-Kabel oder über die Bluetooth-Einstellungen von Windows. |
 | Xbox | Wie gewohnt per USB, Bluetooth oder Xbox-Wireless-Adapter. Über Bluetooth kann auch „Controller koppeln …“ den Controller koppeln (Kopplungstaste oben halten). |
 | Kabel-Controller von HORI, PowerA, PDP | USB-Kabel anstecken. |
 | Bluetooth-Controller von PowerA u. a. („Lic Pro Controller“) | SYNC-Taste halten; Kopplung und Betrieb wie beim Switch Pro Controller – aber ohne NFC und meist ohne Vibration. |

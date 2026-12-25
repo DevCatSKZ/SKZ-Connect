@@ -394,10 +394,10 @@ internal static partial class Tr
             "   Afterwards a button press is enough to connect. Pro Controller and GameCube also work via USB cable.\n" +
             "   Important: do NOT pair via “Bluetooth → Add device” – that disturbs the connection.",
         ["Switch 1 (Pro Controller, Joy-Con, NES/SNES/N64/Mega Drive), Wii-Fernbedienung, Wii U Pro Controller:\n" +
-         "   SYNC-Taste drücken – SKZ Connect koppelt den Controller selbst (kein Umweg über die Windows-Einstellungen).\n" +
+         "   SYNC-Taste drücken, dann auf die Meldung „Neuer Controller gefunden“ klicken (kein Umweg über die Windows-Einstellungen).\n" +
          "   Danach verbindet er sich per Tastendruck. Gezielt suchen: Rechtsklick auf das Symbol → „Controller koppeln …“."] =
             "Switch 1 (Pro Controller, Joy-Con, NES/SNES/N64/Mega Drive), Wii Remote, Wii U Pro Controller:\n" +
-            "   Press the SYNC button – SKZ Connect pairs the controller itself (no detour via the Windows settings).\n" +
+            "   Press the SYNC button, then click the notification “New controller found” (no detour via the Windows settings).\n" +
             "   Afterwards it connects with a button press. To search on purpose: right-click the icon → “Pair controller …”.",
         ["Windows, Steam und Spiele sehen jeden Controller als Xbox-Controller.\n" +
          "Das Programm läuft unten rechts im Infobereich – ein Klick öffnet die Übersicht."] =
@@ -650,11 +650,11 @@ internal static partial class Tr
         ["Programme (*.exe)|*.exe"] = "Programs (*.exe)|*.exe",
         ["Kein Controller verbunden\n\n" +
          "Switch-2-Controller: kurz die SYNC-Taste drücken – danach reicht ein beliebiger Tastendruck.\n" +
-         "Switch-1-, NSO- und Wii-Controller: SYNC-Taste drücken – SKZ Connect koppelt sie selbst.\n" +
+         "Switch-1-, NSO- und Wii-Controller: SYNC-Taste drücken, dann auf die Meldung klicken.\n" +
          "Oder hier gezielt suchen und koppeln:"] =
             "No controller connected\n\n" +
             "Switch 2 controllers: briefly press the SYNC button – afterwards any button press is enough.\n" +
-            "Switch 1, NSO and Wii controllers: press the SYNC button – SKZ Connect pairs them itself.\n" +
+            "Switch 1, NSO and Wii controllers: press the SYNC button, then click the notification.\n" +
             "Or search and pair right here:",
         ["Controller suchen …"] = "Search for controllers …",
         ["Kein Controller verbunden"] = "No controller connected",

@@ -394,10 +394,10 @@ internal static partial class Tr
             "   之后按任意键即可连接。Pro Controller 和 GameCube 也可以用 USB 线连接。\n" +
             "   重要：不要通过“蓝牙 → 添加设备”配对 – 这会干扰连接。",
         ["Switch 1 (Pro Controller, Joy-Con, NES/SNES/N64/Mega Drive), Wii-Fernbedienung, Wii U Pro Controller:\n" +
-         "   SYNC-Taste drücken – SKZ Connect koppelt den Controller selbst (kein Umweg über die Windows-Einstellungen).\n" +
+         "   SYNC-Taste drücken, dann auf die Meldung „Neuer Controller gefunden“ klicken (kein Umweg über die Windows-Einstellungen).\n" +
          "   Danach verbindet er sich per Tastendruck. Gezielt suchen: Rechtsklick auf das Symbol → „Controller koppeln …“."] =
             "Switch 1（Pro Controller、Joy-Con、NES/SNES/N64/Mega Drive）、Wii 遥控器、Wii U Pro Controller：\n" +
-            "   按 SYNC 键 – SKZ Connect 会自动配对控制器（无需经过 Windows 设置）。\n" +
+            "   按 SYNC 键，然后点击通知“发现新控制器”（无需经过 Windows 设置）。\n" +
             "   之后按任意键即可连接。手动搜索：右键点击图标 → “配对控制器 …”。",
         ["Windows, Steam und Spiele sehen jeden Controller als Xbox-Controller.\n" +
          "Das Programm läuft unten rechts im Infobereich – ein Klick öffnet die Übersicht."] =
@@ -650,11 +650,11 @@ internal static partial class Tr
         ["Programme (*.exe)|*.exe"] = "程序 (*.exe)|*.exe",
         ["Kein Controller verbunden\n\n" +
          "Switch-2-Controller: kurz die SYNC-Taste drücken – danach reicht ein beliebiger Tastendruck.\n" +
-         "Switch-1-, NSO- und Wii-Controller: SYNC-Taste drücken – SKZ Connect koppelt sie selbst.\n" +
+         "Switch-1-, NSO- und Wii-Controller: SYNC-Taste drücken, dann auf die Meldung klicken.\n" +
          "Oder hier gezielt suchen und koppeln:"] =
             "未连接控制器\n\n" +
             "Switch 2 控制器：短按 SYNC 键 – 之后按任意键即可。\n" +
-            "Switch 1、NSO 和 Wii 控制器：按 SYNC 键 – SKZ Connect 自动配对。\n" +
+            "Switch 1、NSO 和 Wii 控制器：按 SYNC 键，然后点击通知。\n" +
             "或在此定向搜索并配对：",
         ["Controller suchen …"] = "搜索控制器 …",
         ["Kein Controller verbunden"] = "未连接控制器",

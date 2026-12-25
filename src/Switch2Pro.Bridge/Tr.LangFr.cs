@@ -394,10 +394,10 @@ internal static partial class Tr
             "   Ensuite, une pression suffit pour la connecter. Le Pro Controller et la manette GameCube fonctionnent aussi en câble USB.\n" +
             "   Important : ne PAS appairer via « Bluetooth → Ajouter un appareil » – cela perturbe la connexion.",
         ["Switch 1 (Pro Controller, Joy-Con, NES/SNES/N64/Mega Drive), Wii-Fernbedienung, Wii U Pro Controller:\n" +
-         "   SYNC-Taste drücken – SKZ Connect koppelt den Controller selbst (kein Umweg über die Windows-Einstellungen).\n" +
+         "   SYNC-Taste drücken, dann auf die Meldung „Neuer Controller gefunden“ klicken (kein Umweg über die Windows-Einstellungen).\n" +
          "   Danach verbindet er sich per Tastendruck. Gezielt suchen: Rechtsklick auf das Symbol → „Controller koppeln …“."] =
             "Switch 1 (Pro Controller, Joy-Con, NES/SNES/N64/Mega Drive), télécommande Wii, Wii U Pro Controller :\n" +
-            "   Appuyez sur le bouton SYNC – SKZ Connect appaire la manette tout seul (sans passer par les paramètres Windows).\n" +
+            "   Appuyez sur le bouton SYNC, puis cliquez sur la notification « Nouvelle manette trouvée » (sans passer par les paramètres Windows).\n" +
             "   Ensuite, elle se connecte d'une pression. Recherche ciblée : clic droit sur l'icône → « Appairer une manette … ».",
         ["Windows, Steam und Spiele sehen jeden Controller als Xbox-Controller.\n" +
          "Das Programm läuft unten rechts im Infobereich – ein Klick öffnet die Übersicht."] =
@@ -650,11 +650,11 @@ internal static partial class Tr
         ["Programme (*.exe)|*.exe"] = "Programmes (*.exe)|*.exe",
         ["Kein Controller verbunden\n\n" +
          "Switch-2-Controller: kurz die SYNC-Taste drücken – danach reicht ein beliebiger Tastendruck.\n" +
-         "Switch-1-, NSO- und Wii-Controller: SYNC-Taste drücken – SKZ Connect koppelt sie selbst.\n" +
+         "Switch-1-, NSO- und Wii-Controller: SYNC-Taste drücken, dann auf die Meldung klicken.\n" +
          "Oder hier gezielt suchen und koppeln:"] =
             "Aucune manette connectée\n\n" +
             "Manettes Switch 2 : appuyez brièvement sur le bouton SYNC – ensuite une pression suffit.\n" +
-            "Manettes Switch 1, NSO et Wii : appuyez sur le bouton SYNC – SKZ Connect les appaire tout seul.\n" +
+            "Manettes Switch 1, NSO et Wii : appuyez sur le bouton SYNC, puis cliquez sur la notification.\n" +
             "Ou cherchez et appairez directement ici :",
         ["Controller suchen …"] = "Chercher des manettes …",
         ["Kein Controller verbunden"] = "Aucune manette connectée",

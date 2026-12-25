@@ -502,6 +502,12 @@ internal sealed class TrayApp : ApplicationContext
         RefreshSettingsForm();
     }
 
+    private void SetPlayerOutput(Player player, OutputMode? mode)
+    {
+        _manager?.SetPlayerOutput(player, mode);
+        RefreshSettingsForm();
+    }
+
     private void RefreshSettingsForm()
     {
         if (_settingsForm is { IsDisposed: false } form)
@@ -880,9 +886,9 @@ internal sealed class TrayApp : ApplicationContext
                 item.DropDownItems.Add(slots);
                 var own = player.Links.Select(l => _settings.OutputFor(l.Address)).FirstOrDefault(m => m is not null);
                 var appears = new ToolStripMenuItem("Erscheint als");
-                appears.DropDownItems.Add(Radio("Wie allgemein", own is null, () => _manager.SetPlayerOutput(player, null)));
-                appears.DropDownItems.Add(Radio("Xbox 360", own == OutputMode.Xbox360, () => _manager.SetPlayerOutput(player, OutputMode.Xbox360)));
-                appears.DropDownItems.Add(Radio("DualShock 4", own == OutputMode.DualShock4, () => _manager.SetPlayerOutput(player, OutputMode.DualShock4)));
+                appears.DropDownItems.Add(Radio("Wie allgemein", own is null, () => SetPlayerOutput(player, null)));
+                appears.DropDownItems.Add(Radio("Xbox 360", own == OutputMode.Xbox360, () => SetPlayerOutput(player, OutputMode.Xbox360)));
+                appears.DropDownItems.Add(Radio("DualShock 4", own == OutputMode.DualShock4, () => SetPlayerOutput(player, OutputMode.DualShock4)));
                 item.DropDownItems.Add(appears);
                 item.DropDownItems.Add("Trennen", null, (_, _) => _manager.Disconnect(player));
                 menu.Items.Add(item);

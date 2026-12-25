@@ -21,6 +21,7 @@ SELFTEST_DETAILS = [
     (r'angelegt als (.*)$', None),
     (r'(/\S+ [0-9A-Fa-f:]{17}) an$', None),
     (r'(/\S+ [0-9A-Fa-f:]{17}) aus$', 30608),
+    (r'(\S+) nicht gefunden$', 30610),
     (r'(\S+): Bluetooth LE vorhanden$', None),
     (r'(\S+): kein Bluetooth LE\b', 30635),
     (r'(\S+): BlueZ meldet keine Rollen\b', None),

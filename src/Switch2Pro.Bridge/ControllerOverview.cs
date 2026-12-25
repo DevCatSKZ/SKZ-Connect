@@ -35,7 +35,7 @@ internal sealed class ControllerOverview : Panel
         ForeColor = MutedColor, BackColor = Background, Font = UiFonts.Body,
         Text = "Kein Controller verbunden\n\n" +
                "Switch-2-Controller: kurz die SYNC-Taste drücken – danach reicht ein beliebiger Tastendruck.\n" +
-               "Switch-1-, NSO- und Wii-Controller: SYNC-Taste drücken – SKZ Connect koppelt sie selbst.\n" +
+               "Switch-1-, NSO- und Wii-Controller: SYNC-Taste drücken, dann auf die Meldung klicken.\n" +
                "Oder hier gezielt suchen und koppeln:",
     };
     /// <summary>Suche/Kopplung (Fenster „Controller koppeln“) – Knopf in der Übersicht und Leiste unten.</summary>
@@ -487,6 +487,7 @@ internal sealed class ControllerOverview : Panel
             _profile = null;
             _layer = null;
             _editor = null;
+            _output = null;
             _calibrate = null;
             _joyConGroup = null;
             _extrasGroup = null;
@@ -504,6 +505,22 @@ internal sealed class ControllerOverview : Panel
             foreach (var page in _tabPages)
                 foreach (var editor in page?.Controls.OfType<TuningEditor>() ?? [])
                     editor.Reload();
+            SyncOutput();
+        }
+
+        /// <summary>Auswahl „Erscheint als“ der Belegungsseite (null bei echten Xbox-Controllern).</summary>
+        private Segmented? _output;
+
+        /// <summary>„Erscheint als“ neu einlesen (im Tray-Menü geändert oder alles zurückgesetzt).</summary>
+        private void SyncOutput()
+        {
+            if (_output is null)
+                return;
+            var own = _player?.Links.Select(l => CurrentSettings.OutputFor(l.Address)).FirstOrDefault(m => m is not null);
+            bool syncing = _syncing;
+            _syncing = true;
+            _output.SelectedIndex = own switch { OutputMode.Xbox360 => 1, OutputMode.DualShock4 => 2, _ => 0 };
+            _syncing = syncing;
         }
 
         private Control? BuildTab(int tab, ControllerKind kind) => tab switch
@@ -629,12 +646,11 @@ internal sealed class ControllerOverview : Panel
             else
             {
                 // Ausgabeart nur für diesen Controller (z. B. Pro Controller als DualShock 4 mit Gyro in Steam).
-                var output = new Segmented("Wie allgemein", "Xbox 360", "DualShock 4");
-                var own = _player?.Links.Select(l => CurrentSettings.OutputFor(l.Address)).FirstOrDefault(m => m is not null);
-                output.SelectedIndex = own switch { OutputMode.Xbox360 => 1, OutputMode.DualShock4 => 2, _ => 0 };
+                var output = _output = new Segmented("Wie allgemein", "Xbox 360", "DualShock 4");
+                SyncOutput();
                 output.SelectedIndexChanged += (_, _) =>
                 {
-                    if (_player is { } p)
+                    if (!_syncing && _player is { } p)
                         Manager.SetPlayerOutput(p, output.SelectedIndex switch { 1 => OutputMode.Xbox360, 2 => OutputMode.DualShock4, _ => null });
                 };
                 outputRow = Row("Erscheint als", "Nur für diesen Controller. Xbox 360 läuft überall; DualShock 4 bringt zusätzlich Gyro " +

@@ -134,7 +134,8 @@ internal sealed class TuningEditor : SettingsGroup
         box.Controls.AddRange([slider, reset]);
         var row = new SettingRow(title, null, box, glyph);
         slider.BackColor = reset.BackColor = Theme.Current.Surface;
-        _tips.SetToolTip(reset, Tr.T("Eigenen Wert entfernen – es gilt wieder der allgemeine Wert"));
+        reset.AccessibleName = Tr.T("Eigenen Wert entfernen – es gilt wieder der allgemeine Wert");
+        _tips.SetToolTip(reset, reset.AccessibleName);
         var entry = new Entry(row, slider, reset, part, own, general, set, scale, format);
         _entries.Add(entry);
         slider.ValueChanged += (_, _) =>

@@ -394,10 +394,10 @@ internal static partial class Tr
             "   이후에는 버튼 하나로 연결됩니다. Pro Controller와 GameCube는 USB 케이블로도 사용할 수 있습니다.\n" +
             "   중요: „Bluetooth → 장치 추가“로 페어링하지 마세요 – 연결이 불안정해집니다.",
         ["Switch 1 (Pro Controller, Joy-Con, NES/SNES/N64/Mega Drive), Wii-Fernbedienung, Wii U Pro Controller:\n" +
-         "   SYNC-Taste drücken – SKZ Connect koppelt den Controller selbst (kein Umweg über die Windows-Einstellungen).\n" +
+         "   SYNC-Taste drücken, dann auf die Meldung „Neuer Controller gefunden“ klicken (kein Umweg über die Windows-Einstellungen).\n" +
          "   Danach verbindet er sich per Tastendruck. Gezielt suchen: Rechtsklick auf das Symbol → „Controller koppeln …“."] =
             "Switch 1(Pro Controller, Joy-Con, NES/SNES/N64/Mega Drive), Wii 리모컨, Wii U Pro Controller:\n" +
-            "   SYNC 버튼을 누르세요 – SKZ Connect가 컨트롤러를 직접 페어링합니다(Windows 설정을 거치지 않음).\n" +
+            "   SYNC 버튼을 누른 다음 “새 컨트롤러 발견” 알림을 클릭하세요(Windows 설정을 거치지 않음).\n" +
             "   이후에는 버튼 하나로 연결됩니다. 직접 검색: 아이콘 우클릭 → „컨트롤러 페어링 …“.",
         ["Windows, Steam und Spiele sehen jeden Controller als Xbox-Controller.\n" +
          "Das Programm läuft unten rechts im Infobereich – ein Klick öffnet die Übersicht."] =
@@ -650,11 +650,11 @@ internal static partial class Tr
         ["Programme (*.exe)|*.exe"] = "프로그램 (*.exe)|*.exe",
         ["Kein Controller verbunden\n\n" +
          "Switch-2-Controller: kurz die SYNC-Taste drücken – danach reicht ein beliebiger Tastendruck.\n" +
-         "Switch-1-, NSO- und Wii-Controller: SYNC-Taste drücken – SKZ Connect koppelt sie selbst.\n" +
+         "Switch-1-, NSO- und Wii-Controller: SYNC-Taste drücken, dann auf die Meldung klicken.\n" +
          "Oder hier gezielt suchen und koppeln:"] =
             "연결된 컨트롤러가 없습니다\n\n" +
             "Switch 2 컨트롤러: SYNC 버튼을 짧게 누르세요 – 이후 아무 버튼이나 누르면 됩니다.\n" +
-            "Switch 1, NSO 및 Wii 컨트롤러: SYNC 버튼을 누르세요 – SKZ Connect가 자동으로 페어링합니다.\n" +
+            "Switch 1, NSO 및 Wii 컨트롤러: SYNC 버튼을 누른 다음 알림을 클릭하세요.\n" +
             "또는 여기에서 직접 검색 및 페어링:",
         ["Controller suchen …"] = "컨트롤러 검색 …",
         ["Kein Controller verbunden"] = "연결된 컨트롤러 없음",

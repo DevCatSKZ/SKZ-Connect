@@ -602,9 +602,9 @@ internal sealed class Player : IDisposable
 
     // ---------- Makros ----------
 
-    /// <summary>Laufende Makros (Skript, Startzeit) und die Makros, deren Taste gerade gehalten wird.</summary>
     /// <summary>Druckzeiten für Turbo (beginnt bei jedem Drücken mit „an“).</summary>
     private readonly TurboClock _turbo = new();
+    /// <summary>Laufende Makros (Skript, Startzeit) und die Makros, deren Taste gerade gehalten wird.</summary>
     private readonly List<(string Text, MacroScript Script, long Start)> _macros = [];
     private HashSet<string> _macroButtons = [];
 
