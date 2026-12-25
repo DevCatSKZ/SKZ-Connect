@@ -169,7 +169,7 @@ public static class ControllerButtons
         [
             .. Face, ProButtons.L, ProButtons.R, ProButtons.ZL, ProButtons.ZR, ProButtons.Minus, ProButtons.Plus,
             ProButtons.LeftStick, ProButtons.RightStick, ProButtons.Home, ProButtons.Capture, ProButtons.Headset,
-            ProButtons.C, ProButtons.GL, ProButtons.GR, .. Dpad,
+            ProButtons.C, ProButtons.FnRight, ProButtons.GL, ProButtons.GR, .. Dpad,
         ],
         ControllerKind.XboxController =>
         [
@@ -244,6 +244,7 @@ public static class ControllerButtons
                 case ProButtons.Capture: return "Touchpad-Klick";
                 case ProButtons.Headset: return "Mikro stumm";
                 case ProButtons.C: return "Fn links (Edge)";
+                case ProButtons.FnRight: return "Fn rechts (Edge)";
                 case ProButtons.GL: return "Rücktaste links (Edge)";
                 case ProButtons.GR: return "Rücktaste rechts (Edge)";
             }

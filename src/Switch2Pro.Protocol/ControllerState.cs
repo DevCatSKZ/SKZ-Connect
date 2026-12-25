@@ -32,6 +32,8 @@ public enum ProButtons : uint
     /// <summary>SL/SR an der Schiene des rechten Joy-Con.</summary>
     SLRight = 1 << 24,
     SRRight = 1 << 25,
+    /// <summary>Rechte Funktionstaste des DualSense Edge (die linke ist <see cref="C"/>).</summary>
+    FnRight = 1 << 26,
 }
 
 /// <summary>Alle unterstützten Controller.</summary>

@@ -235,6 +235,7 @@ internal static partial class Tr
         ["Touchpad-Klick"] = "触摸板按下",
         ["Mikro stumm"] = "麦克风静音",
         ["Fn links (Edge)"] = "Fn 左（Edge）",
+        ["Fn rechts (Edge)"] = "Fn 右（Edge）",
         ["Rücktaste links (Edge)"] = "左背键（Edge）",
         ["Rücktaste rechts (Edge)"] = "右背键（Edge）",
         ["L3 (Stick drücken)"] = "L3（按下摇杆）",

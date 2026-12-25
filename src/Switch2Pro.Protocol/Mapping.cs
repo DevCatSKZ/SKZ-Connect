@@ -262,7 +262,7 @@ public static class Mapping
             ProButtons.Left => ExtraButtonTarget.Left,
             ProButtons.Right => ExtraButtonTarget.Right,
             ProButtons.Capture => ExtraButtonTarget.Touchpad,
-            _ => ExtraButtonTarget.None, // C, GL, GR, Headset, SL/SR
+            _ => ExtraButtonTarget.None, // C, GL, GR, Headset, SL/SR, FnRight
         };
     }
 

@@ -20,7 +20,7 @@ Fundstellen in Klammern (`Datei`/`Klasse`), damit sich Details schnell nachschla
 | Kabel-Pads HORI/PowerA/PDP | USB-HID (einfaches Format) | Tasten, Sticks, Steuerkreuz | – |
 | Lizenz- und Nachbau-Controller im Switch-Modus (PowerA, 8BitDo, „Lic Pro Controller“, Bluetooth-VID 0000) | wie Switch Pro Controller | wie Pro Controller, soweit unterstützt | wie Pro Controller, soweit vorhanden (kein NFC-Leser) |
 | DualShock 4 (Sony) | USB und Bluetooth Classic HID (VID 054C, PID 05C4/09CC/0BA0) | Tasten, Touchpad-Klick, Sticks, analoge Trigger, Gyro/Beschl., Akku | Vibration, Lichtleiste |
-| DualSense / DualSense Edge (Sony) | USB und Bluetooth Classic HID (VID 054C, PID 0CE6/0DF2) | wie DualShock 4 + Mikro-Taste, Edge-Backtasten | Vibration, Lichtleiste, Spieler-LEDs, Mikro-LED |
+| DualSense / DualSense Edge (Sony) | USB und Bluetooth Classic HID (VID 054C, PID 0CE6/0DF2) | wie DualShock 4 + Mikro-Taste, Edge-Fn- und -Rücktasten | Vibration, Lichtleiste, Spieler-LEDs, Mikro-LED |
 | Xbox-Controller (360, One, Series, Elite, XInput-kompatible) | beliebig (USB, Bluetooth, Xbox-Wireless-Adapter) – über **XInput** | Tasten, Sticks, analoge Trigger, Guide-Taste, Akku | Vibration direkt über XInput; **nativ**, kein virtueller Controller |
 
 Bis zu **8 Spieler** gleichzeitig (`ControllerManager.MaxPlayers`). Der 9. Controller wird abgewiesen (Einblendung

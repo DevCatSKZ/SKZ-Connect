@@ -222,7 +222,7 @@ public class PlayStationPadTests
 
     [Theory]
     [InlineData(0x10, ProButtons.C)]     // Fn links
-    [InlineData(0x20, ProButtons.None)]  // Fn rechts: kein Ziel
+    [InlineData(0x20, ProButtons.FnRight)]
     [InlineData(0x40, ProButtons.GL)]
     [InlineData(0x80, ProButtons.GR)]
     public void Ds5_EdgeTasten_StehenInByte9(byte bits, ProButtons expected)

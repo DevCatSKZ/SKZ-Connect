@@ -235,6 +235,7 @@ internal static partial class Tr
         ["Touchpad-Klick"] = "Touchpad-klik",
         ["Mikro stumm"] = "Microfoon dempen",
         ["Fn links (Edge)"] = "Fn links (Edge)",
+        ["Fn rechts (Edge)"] = "Fn rechts (Edge)",
         ["Rücktaste links (Edge)"] = "Rugknop links (Edge)",
         ["Rücktaste rechts (Edge)"] = "Rugknop rechts (Edge)",
         ["L3 (Stick drücken)"] = "L3 (stick indrukken)",

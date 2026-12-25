@@ -71,6 +71,7 @@ public class ControllerButtonsTests
     [InlineData(ProButtons.Minus, ControllerKind.DualSense, "Create")]
     [InlineData(ProButtons.B, ControllerKind.DualSense, "Kreuz (unten)")]
     [InlineData(ProButtons.GL, ControllerKind.DualSense, "Rücktaste links (Edge)")]
+    [InlineData(ProButtons.FnRight, ControllerKind.DualSense, "Fn rechts (Edge)")]
     [InlineData(ProButtons.B, ControllerKind.XboxController, "A")]
     [InlineData(ProButtons.ZL, ControllerKind.XboxController, "LT")]
     [InlineData(ProButtons.Home, ControllerKind.XboxController, "Xbox-Taste")]

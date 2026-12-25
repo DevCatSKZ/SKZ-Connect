@@ -235,6 +235,7 @@ internal static partial class Tr
         ["Touchpad-Klick"] = "터치패드 클릭",
         ["Mikro stumm"] = "마이크 음소거",
         ["Fn links (Edge)"] = "Fn 왼쪽(Edge)",
+        ["Fn rechts (Edge)"] = "Fn 오른쪽(Edge)",
         ["Rücktaste links (Edge)"] = "뒤쪽 버튼 왼쪽(Edge)",
         ["Rücktaste rechts (Edge)"] = "뒤쪽 버튼 오른쪽(Edge)",
         ["L3 (Stick drücken)"] = "L3(스틱 누르기)",

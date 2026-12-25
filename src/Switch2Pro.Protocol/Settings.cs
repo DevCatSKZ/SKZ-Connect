@@ -154,7 +154,7 @@ public sealed class Settings
     /// <summary>
     /// Freie Umbelegung: Controller-Taste → Ziel. Überschreibt die Belegung aus <see cref="Layout"/>.
     /// Tasten: A, B, X, Y, L, R, ZL, ZR, Minus, Plus, LeftStick, RightStick, Home, Capture, C, GL, GR,
-    /// Up, Down, Left, Right. Ziele: siehe <see cref="ExtraButtonTarget"/> (None = Taste aus).
+    /// FnRight, Up, Down, Left, Right. Ziele: siehe <see cref="ExtraButtonTarget"/> (None = Taste aus).
     /// Beispiel: "GL": "LS" legt die linke Rücktaste auf den linken Stick-Klick.
     /// </summary>
     public Dictionary<ProButtons, ExtraButtonTarget> Remap { get; set; } = new()

@@ -235,6 +235,7 @@ internal static partial class Tr
         ["Touchpad-Klick"] = "Нажатие тачпада",
         ["Mikro stumm"] = "Отключить микрофон",
         ["Fn links (Edge)"] = "Fn слева (Edge)",
+        ["Fn rechts (Edge)"] = "Fn справа (Edge)",
         ["Rücktaste links (Edge)"] = "Задняя кнопка слева (Edge)",
         ["Rücktaste rechts (Edge)"] = "Задняя кнопка справа (Edge)",
         ["L3 (Stick drücken)"] = "L3 (нажать стик)",

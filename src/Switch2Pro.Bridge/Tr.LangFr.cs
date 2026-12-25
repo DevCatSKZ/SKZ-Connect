@@ -235,6 +235,7 @@ internal static partial class Tr
         ["Touchpad-Klick"] = "Clic du pavé tactile",
         ["Mikro stumm"] = "Micro muet",
         ["Fn links (Edge)"] = "Fn gauche (Edge)",
+        ["Fn rechts (Edge)"] = "Fn droit (Edge)",
         ["Rücktaste links (Edge)"] = "Bouton arrière gauche (Edge)",
         ["Rücktaste rechts (Edge)"] = "Bouton arrière droit (Edge)",
         ["L3 (Stick drücken)"] = "L3 (presser le stick)",

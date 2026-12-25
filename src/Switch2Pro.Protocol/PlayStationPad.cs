@@ -133,7 +133,7 @@ public static class PlayStationPad
     /// Drei Tasten-Bytes (Positionen wie im Sony-Bericht: [0] = Gesichtstasten+Hat, [1] = Schultern/Auswahl,
     /// [2] = PS/Sondertasten). Positionsschema: Kreuz = unten (B), Kreis = rechts (A), Viereck = links (Y),
     /// Dreieck = oben (X). Byte 2 Bit: PS → Home, Touchpad-Klick → Aufnahme, Mikro (DualSense) → Headset,
-    /// linke Funktionstaste (Edge) → C, hintere Tasten (Edge) → GL/GR; die rechte Funktionstaste (0x20) hat kein Ziel.
+    /// linke Funktionstaste (Edge) → C, rechte (0x20) → FnRight, hintere Tasten (Edge) → GL/GR.
     /// <paramref name="dualSense"/> nur beim vollen DualSense-Bericht: Im DualShock-4- und im Bluetooth-Grundbericht
     /// stehen in den oberen 6 Bit von Byte 2 ein Zähler, keine Tasten.
     /// </summary>
@@ -159,6 +159,7 @@ public static class PlayStationPad
             if ((b2 & 0x04) != 0) buttons |= ProButtons.Headset; // Mikro stumm
             // DualSense Edge (dasselbe Byte): Fn-Tasten und hintere Paddles.
             if ((b2 & 0x10) != 0) buttons |= ProButtons.C;       // Fn links
+            if ((b2 & 0x20) != 0) buttons |= ProButtons.FnRight; // Fn rechts
             if ((b2 & 0x40) != 0) buttons |= ProButtons.GL;      // Rücktaste links
             if ((b2 & 0x80) != 0) buttons |= ProButtons.GR;      // Rücktaste rechts
         }

@@ -235,6 +235,7 @@ internal static partial class Tr
         ["Touchpad-Klick"] = "タッチパッド押し込み",
         ["Mikro stumm"] = "マイクミュート",
         ["Fn links (Edge)"] = "Fn 左（Edge）",
+        ["Fn rechts (Edge)"] = "Fn 右（Edge）",
         ["Rücktaste links (Edge)"] = "背面ボタン左（Edge）",
         ["Rücktaste rechts (Edge)"] = "背面ボタン右（Edge）",
         ["L3 (Stick drücken)"] = "L3（スティック押し込み）",
