@@ -8,7 +8,7 @@ namespace Switch2Pro.Bridge;
 /// Auswahl des Farbschemas als Vorschau-Kacheln: je Schema ein Mini-Fenster (Fläche, Karte, Knopf im Verlauf) im
 /// aktuellen Farbmodus, darunter der Name. Gewählt: Rand im Verlauf des Schemas und Häkchen. Pfeiltasten wechseln.
 /// </summary>
-internal sealed class SchemePicker : Control, ISelfTranslating
+internal sealed class SchemePicker : Control, ISelfTranslating, IFitsWidth
 {
     // Maße in der aktuellen Skalierung (die Vorschau wächst mit, Schrift ebenso).
     private static int S(int v) => UiScale.Px(v);
@@ -26,13 +26,30 @@ internal sealed class SchemePicker : Control, ISelfTranslating
                  | ControlStyles.Selectable, true);
         TabStop = true;
         Cursor = Cursors.Hand;
-        int rows = (Theme.Schemes.Length + Cols - 1) / Cols;
-        Size = new Size(Cols * (TileW + Gap) - Gap + S(4), rows * (TileH + Gap) - Gap + S(4));
+        Size = SizeFor(_cols);
         _hoverAnim = Theme.Schemes.Select(_ => new Anim(this)).ToArray();
     }
 
     /// <summary>Kacheln je Zeile: bis acht Schemata eine Zeile, sonst zwei gleich breite Zeilen.</summary>
-    private static int Cols => Theme.Schemes.Length <= 8 ? Theme.Schemes.Length : (Theme.Schemes.Length + 1) / 2;
+    private static int MaxCols => Theme.Schemes.Length <= 8 ? Theme.Schemes.Length : (Theme.Schemes.Length + 1) / 2;
+    private int _cols = MaxCols;
+
+    private static Size SizeFor(int cols)
+    {
+        int rows = (Theme.Schemes.Length + cols - 1) / cols;
+        return new Size(cols * (TileW + Gap) - Gap + S(4), rows * (TileH + Gap) - Gap + S(4));
+    }
+
+    /// <summary>So viele Kacheln je Zeile, wie nebeneinander passen – der Rest rückt in weitere Zeilen.</summary>
+    public void FitWidth(int available)
+    {
+        int cols = Math.Clamp((available - S(4) + Gap) / (TileW + Gap), 1, MaxCols);
+        if (cols == _cols)
+            return;
+        _cols = cols;
+        Size = SizeFor(cols);
+        Invalidate();
+    }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int SelectedIndex
@@ -57,7 +74,7 @@ internal sealed class SchemePicker : Control, ISelfTranslating
     protected override void ScaleControl(SizeF factor, BoundsSpecified specified) =>
         base.ScaleControl(factor, specified & ~BoundsSpecified.Size);
 
-    private Rectangle Tile(int i) => new(S(2) + (i % Cols) * (TileW + Gap), S(2) + (i / Cols) * (TileH + Gap), TileW, TileH);
+    private Rectangle Tile(int i) => new(S(2) + (i % _cols) * (TileW + Gap), S(2) + (i / _cols) * (TileH + Gap), TileW, TileH);
 
     protected override AccessibleObject CreateAccessibilityInstance() =>
         new UiListAccessible(this, AccessibleRole.Grouping, AccessibleRole.RadioButton,
@@ -109,8 +126,8 @@ internal sealed class SchemePicker : Control, ISelfTranslating
         base.OnKeyDown(e);
         if (e.KeyCode == Keys.Left) SelectedIndex = Math.Max(0, _selected - 1);
         if (e.KeyCode == Keys.Right) SelectedIndex = Math.Min(Theme.Schemes.Length - 1, _selected + 1);
-        if (e.KeyCode == Keys.Up) SelectedIndex = Math.Max(0, _selected - Cols);
-        if (e.KeyCode == Keys.Down) SelectedIndex = Math.Min(Theme.Schemes.Length - 1, _selected + Cols);
+        if (e.KeyCode == Keys.Up) SelectedIndex = Math.Max(0, _selected - _cols);
+        if (e.KeyCode == Keys.Down) SelectedIndex = Math.Min(Theme.Schemes.Length - 1, _selected + _cols);
     }
 
     protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); AccessibilityNotifyClients(AccessibleEvents.Focus, _selected); }

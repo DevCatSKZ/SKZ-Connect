@@ -157,6 +157,32 @@ public sealed class DrawnControlsTests : IDisposable
         Assert.Equal("Verbunden: 2 / 8, Bluetooth: bereit", status.AccessibilityObject.Name);
     });
 
+    /// <summary>Schmales Fenster oder hohe Skalierung: Die Kacheln brechen um, keine wird abgeschnitten.</summary>
+    [Fact]
+    public void SchemePickerWrapsToTheAvailableWidth() => Sta(() =>
+    {
+        using var schemes = new SchemePicker();
+        var full = schemes.Size;
+        using var row = new SettingRow("Farbschema", null, schemes, Glyph.Palette);
+        row.Size = new Size(full.Width * 2 / 3, row.HeightFor(full.Width * 2 / 3));
+        row.PerformLayout();
+        Assert.True(schemes.Width < full.Width);
+        Assert.True(schemes.Height > full.Height);
+        Assert.InRange(schemes.Right, 1, row.Width);
+        Assert.InRange(schemes.Bottom, 1, row.Height);
+        row.Size = new Size(full.Width * 2, row.HeightFor(full.Width * 2));
+        row.PerformLayout();
+        Assert.Equal(full, schemes.Size);
+    });
+
+    [Fact]
+    public void TextFieldKeepsThePositionOfItsBox() => Sta(() =>
+    {
+        var box = new TextBox { Location = new Point(12, 40), Width = 300 };
+        using var field = new TextField(box);
+        Assert.Equal(new Point(12, 40), field.Location);
+    });
+
     [Fact]
     public void InputViewRepaintsOnlyWhenThePictureChanges() => Sta(() =>
     {

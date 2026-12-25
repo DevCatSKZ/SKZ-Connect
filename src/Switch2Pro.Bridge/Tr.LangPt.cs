@@ -80,9 +80,6 @@ internal static partial class Tr
         ["Niedrigster Akku"] = "Bateria mais baixa",
         ["lädt"] = "a carregar",
         ["gemischt"] = "misto",
-        ["Original-Controller"] = "Comandos originais",
-        ["versteckt"] = "ocultos",
-        ["sichtbar"] = "visíveis",
         ["HidHide fehlt"] = "HidHide em falta",
         ["Groß"] = "Grande",
         ["Kompakt"] = "Compacto",
@@ -319,7 +316,7 @@ internal static partial class Tr
         ["DualShock 4 (mit Gyro für Steam/Emulatoren)"] = "DualShock 4 (com giroscópio para Steam/emuladores)",
         ["Tastenbelegung"] = "Atribuição de botões",
         ["Xbox-Belegung (untere Taste = A)"] = "Esquema Xbox (botão inferior = A)",
-        ["Switch-2-Pro-Belegung (A bleibt A)"] = "Esquema Nintendo (A continua A)",
+        ["Nintendo-Belegung (A bleibt A)"] = "Esquema Nintendo (A continua A)",
         ["Automatisch (nach Spiel/Programm)"] = "Automático (consoante o jogo/programa)",
         ["Mit Windows starten"] = "Iniciar com o Windows",
         ["Einstellungen …"] = "Definições …",
@@ -341,6 +338,7 @@ internal static partial class Tr
         // ---------- Dialoge ----------
         ["Tastatur-Taste festlegen"] = "Definir tecla do teclado",
         ["Übernehmen"] = "Aplicar",
+        ["Esc schließt das Fenster ohne Änderung."] = "Esc fecha a janela sem alterações.",
         ["Abbrechen"] = "Cancelar",
         ["Ja"] = "Sim",
         ["Nein"] = "Não",
@@ -385,7 +383,7 @@ internal static partial class Tr
         ["Profil importieren"] = "Importar perfil",
         // ---------- Kurzanleitung (WelcomeForm, je Absatz ein Schlüssel) ----------
         ["SKZ Connect – Willkommen"] = "SKZ Connect – Bem-vindo",
-        ["So verbindest du deine Controller:"] = "Como ligar os seus comandos:",
+        ["So werden Controller verbunden:"] = "Como ligar os comandos:",
         ["Switch 2 (Pro Controller, Joy-Con 2, GameCube):\n" +
          "   Kurz die kleine SYNC-Taste drücken – nach ein paar Sekunden vibriert der Controller.\n" +
          "   Danach reicht ein Tastendruck zum Verbinden. Pro Controller und GameCube gehen auch per USB-Kabel.\n" +
@@ -400,6 +398,10 @@ internal static partial class Tr
             "Switch 1 (Pro Controller, Joy-Con, NES/SNES/N64/Mega Drive), comando Wii, Wii U Pro Controller:\n" +
             "   Prima o botão SYNC e clique na notificação «Novo comando encontrado» (sem passar pelas definições do Windows).\n" +
             "   Depois liga-se com um toque. Procurar diretamente: clique direito no ícone → «Emparelhar comando …».",
+        ["PlayStation (DualShock 4, DualSense) und Xbox:\n" +
+         "   Per USB-Kabel anschließen oder über Bluetooth koppeln: Rechtsklick auf das Symbol → „Controller koppeln …“."] =
+            "PlayStation (DualShock 4, DualSense) e Xbox:\n" +
+            "   Ligue por cabo USB ou emparelhe por Bluetooth: clique direito no ícone → «Emparelhar comando …».",
         ["Windows, Steam und Spiele sehen jeden Controller als Xbox-Controller.\n" +
          "Das Programm läuft unten rechts im Infobereich – ein Klick öffnet die Übersicht."] =
             "O Windows, o Steam e os jogos veem cada comando como um comando Xbox.\n" +
@@ -412,7 +414,7 @@ internal static partial class Tr
         ["Allgemein"] = "Geral",
         ["Sticks & Vibration"] = "Sticks e vibração",
         ["Gyro & Maus"] = "Giroscópio e rato",
-        ["Joy-Con & Wii"] = "Joy-Con e Wii",
+        ["Joy-Con, Wii & PlayStation"] = "Joy-Con, Wii e PlayStation",
         ["Ein"] = "Sim",
         ["Aus"] = "Não",
         ["Verbundene Controller mit Live-Anzeige. Über „Einstellungen“ an einem Controller passt du genau diesen an."] =
@@ -445,7 +447,7 @@ internal static partial class Tr
         ["Kennlinie"] = "Curva de resposta",
         ["„linear“ = gleichmäßig. Höher = feiner um die Mitte (präzises Zielen), niedriger = schneller."] =
             "« linear » = uniforme. Mais alta = mais fino ao centro (mira precisa), mais baixa = mais rápido.",
-        ["Analoge Trigger (GameCube)"] = "Gatilhos analógicos (GameCube)",
+        ["Analoge Trigger"] = "Gatilhos analógicos",
         ["So weit lässt sich ein Trigger drücken, bevor er wirkt."] = "Até onde um gatilho pode ser premido antes de reagir.",
         ["Voll gedrückt ab"] = "Premido a fundo a partir de",
         ["Ab hier gilt der Trigger als ganz gedrückt (100 % = erst am Anschlag)."] = "A partir daqui o gatilho conta como premido a fundo (100 % = só no batente).",
@@ -619,6 +621,7 @@ internal static partial class Tr
         ["Einstellungen"] = "Definições",
         ["Tastenbelegung und Einstellungen nur für diesen Controller"] = "Atribuição de botões e definições apenas para este comando",
         ["Feineinstellung"] = "Ajuste fino",
+        ["Details"] = "Detalhes",
         ["Gyro"] = "Giroscópio",
         ["Extras"] = "Extras",
         ["Belegung für alle Spiele (Standard) oder ein eigenes Profil."] = "Atribuição para todos os jogos (predefinido) ou um perfil próprio.",
@@ -686,8 +689,8 @@ internal static partial class Tr
             "Ou procure e emparelhe diretamente aqui:",
         ["Controller suchen …"] = "Procurar comandos …",
         ["Kein Controller verbunden"] = "Nenhum comando ligado",
-        ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
-            "Procurar e emparelhar comandos Switch 1, NSO e Wii (prima o botão SYNC).",
+        ["Controller von Switch 1, NSO, Wii, PlayStation und Xbox über Bluetooth suchen und koppeln."] =
+            "Procurar e emparelhar por Bluetooth comandos Switch 1, NSO, Wii, PlayStation e Xbox.",
         ["Controller im Hintergrund suchen"] = "Procurar comandos em segundo plano",
         ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
          "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
@@ -884,8 +887,8 @@ internal static partial class Tr
             "O SKZ Connect não suporta deliberadamente a alteração do endereço do adaptador do PC (depende do fabricante, arriscado e não previsto).",
         ["Windows bietet keinen offiziellen Weg, fremde Kopplungsschlüssel einzutragen: Sie liegen in einem Teil der Registrierung, auf den nur das System zugreifen darf. SKZ Connect ändert dort nichts."] =
             "O Windows não oferece forma oficial de adicionar chaves de emparelhamento externas: ficam numa parte do registo reservada ao sistema. O SKZ Connect não a altera.",
-        ["So klappt der Wechsel am einfachsten: am PC den Controller einmal per SYNC-Taste in den Windows-Bluetooth-Einstellungen koppeln. Zurück an der Switch die Joy-Con an die Konsole stecken bzw. den Pro Controller per USB-Kabel anschließen – dann sind sie ohne Menü wieder mit der Switch gekoppelt."] =
-            "A forma mais simples de trocar: no PC, emparelhe o comando uma vez com o botão SYNC nas definições Bluetooth do Windows. De volta à Switch, encaixe os Joy-Con na consola ou ligue o Pro Controller por cabo USB – ficam novamente emparelhados sem menu.",
+        ["So klappt der Wechsel am einfachsten: am PC den Controller einmal über „Controller koppeln“ per SYNC-Taste koppeln. Zurück an der Switch die Joy-Con an die Konsole stecken bzw. den Pro Controller per USB-Kabel anschließen – dann sind sie ohne Menü wieder mit der Switch gekoppelt."] =
+            "A forma mais simples de trocar: no PC, emparelhe o comando uma vez com o botão SYNC através de «Emparelhar comando». De volta à Switch, encaixe os Joy-Con na consola ou ligue o Pro Controller por cabo USB – ficam novamente emparelhados sem menu.",
         ["„Übernehmen“ merkt sich diese Controller in SKZ Connect (Liste bekannter Controller, Zuordnung zur Switch). Kopplungsschlüssel werden nicht gespeichert."] =
             "« Aplicar » memoriza estes comandos no SKZ Connect (lista de comandos conhecidos, associação à Switch). As chaves de emparelhamento não são guardadas.",
         ["SKZ-Connect-Kopplungsdaten"] = "Dados de emparelhamento SKZ Connect",
@@ -927,8 +930,8 @@ internal static partial class Tr
         ["Alle Einstellungen durch diese Sicherung ersetzen?"] = "Substituir todas as definições por esta cópia de segurança?",
         ["Sicherung wiederhergestellt."] = "Cópia de segurança restaurada.",
         ["Kopplungsdaten für einen anderen PC speichern"] = "Guardar dados de emparelhamento para outro PC",
-        ["Gespeichert. Die Datei am anderen PC in SKZ Connect unter „Joy-Con & Wii“ → „Kopplungsdaten“ → „Von einem anderen PC“ öffnen."] =
-            "Guardado. No outro PC, abra o ficheiro no SKZ Connect em « Joy-Con e Wii » → « Dados de emparelhamento » → « De outro PC ».",
+        ["Gespeichert. Die Datei am anderen PC in SKZ Connect unter „Joy-Con, Wii & PlayStation“ → „Kopplungsdaten“ → „Von einem anderen PC“ öffnen."] =
+            "Guardado. No outro PC, abra o ficheiro no SKZ Connect em « Joy-Con, Wii e PlayStation » → « Dados de emparelhamento » → « De outro PC ».",
         ["Kopplungsdaten exportieren"] = "Exportar dados de emparelhamento",
         ["Passwort eingeben"] = "Introduzir palavra-passe",
         ["Passwort (optional). Ohne Passwort steht der Inhalt lesbar in der Datei. Mit Kopplungsschlüsseln ist ein Passwort Pflicht."] =
@@ -1010,8 +1013,8 @@ internal static partial class Tr
         (Re(@"^✓ (?<n>\d+) Schritte, Dauer (?<ms>\d+) ms$"), m => $"✓ {m.Groups["n"]} passos, {m.Groups["ms"]} ms no total"),
         (Re(@"^Controller-Taste „(?<b>.+)“:\nJetzt die gewünschte Taste oder Tastenkombination drücken\.$"),
             m => $"Botão do comando « {T(m.Groups["b"].Value)} »:\nPrima agora a tecla ou combinação pretendida."),
-        (Re(@"^Solange „(?<b>.+)“ gehalten wird, wird diese Taste schnell wiederholt gedrückt\n\(Geschwindigkeit unter 5\. „Turbo“\):$"),
-            m => $"Enquanto « {T(m.Groups["b"].Value)} » estiver premido, este botão repete-se rapidamente\n(velocidade em 5. « Turbo »):"),
+        (Re(@"^Solange „(?<b>.+)“ gehalten wird, wird diese Taste schnell wiederholt gedrückt\.\nGeschwindigkeit: Seite „Sticks & Vibration“\.$"),
+            m => $"Enquanto «{T(m.Groups["b"].Value)}» estiver premido, este botão repete-se rapidamente.\nVelocidade: página «{T("Sticks & Vibration")}»."),
         (Re(@"^Beim Drücken von „(?<b>.+?)“ wird diese Folge einmal abgespielt\.(?<r>.*)$", RegexOptions.Singleline),
             m => $"Ao premir « {T(m.Groups["b"].Value)} », esta sequência é reproduzida uma vez. Separe os passos com vírgulas; em cada passo, o que fica premido " +
                  "e durante quanto tempo (ms). Gamepad: A B X Y LB RB LT RT Up Down Left Right LS RS Start Back Guide, vários ao mesmo tempo com +. " +

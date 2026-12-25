@@ -10,7 +10,7 @@ internal sealed class WelcomeForm : UiForm
     /// <summary>Anleitung in Absätzen – jeder Absatz ist ein Schlüssel der Übersetzungstabellen.</summary>
     internal static readonly string[] Paragraphs =
     [
-        "So verbindest du deine Controller:",
+        "So werden Controller verbunden:",
         "Switch 2 (Pro Controller, Joy-Con 2, GameCube):\n" +
         "   Kurz die kleine SYNC-Taste drücken – nach ein paar Sekunden vibriert der Controller.\n" +
         "   Danach reicht ein Tastendruck zum Verbinden. Pro Controller und GameCube gehen auch per USB-Kabel.\n" +
@@ -18,6 +18,8 @@ internal sealed class WelcomeForm : UiForm
         "Switch 1 (Pro Controller, Joy-Con, NES/SNES/N64/Mega Drive), Wii-Fernbedienung, Wii U Pro Controller:\n" +
         "   SYNC-Taste drücken, dann auf die Meldung „Neuer Controller gefunden“ klicken (kein Umweg über die Windows-Einstellungen).\n" +
         "   Danach verbindet er sich per Tastendruck. Gezielt suchen: Rechtsklick auf das Symbol → „Controller koppeln …“.",
+        "PlayStation (DualShock 4, DualSense) und Xbox:\n" +
+        "   Per USB-Kabel anschließen oder über Bluetooth koppeln: Rechtsklick auf das Symbol → „Controller koppeln …“.",
         "Windows, Steam und Spiele sehen jeden Controller als Xbox-Controller.\n" +
         "Das Programm läuft unten rechts im Infobereich – ein Klick öffnet die Übersicht.",
     ];

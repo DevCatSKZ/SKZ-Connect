@@ -801,6 +801,29 @@ internal sealed class ControllerManager : IAsyncDisposable
         }));
     }
 
+    /// <summary>Einstellungen, die bestimmen, welche Controller SKZ Connect übernimmt und vor Spielen versteckt.</summary>
+    internal readonly record struct AccessOptions(bool Hide, bool XboxRemap, bool OtherGamepads)
+    {
+        public static AccessOptions Of(Settings s) => new(s.HideFromGames, s.XboxRemap, s.OtherGamepads);
+    }
+
+    /// <summary>Einstellungen im Ganzen ersetzt (zurückgesetzt, neu geladen): Änderungen an verbundenen Controllern nachziehen.</summary>
+    internal void ApplyAccessOptions(AccessOptions before)
+    {
+        var now = AccessOptions.Of(_settings());
+        if (now.Hide != before.Hide)
+        {
+            if (now.Hide)
+                HideConnected();
+            else
+                ReleaseHidden();
+        }
+        if ((now.Hide && now.XboxRemap) != (before.Hide && before.XboxRemap))
+            ApplyXboxMode();
+        if (now.OtherGamepads != before.OtherGamepads)
+            ApplyOtherGamepads();
+    }
+
     // ---------- USB (Pro Controller 2, GameCube) ----------
 
     private void ScanUsb()

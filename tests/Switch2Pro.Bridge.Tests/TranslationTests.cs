@@ -170,7 +170,7 @@ public sealed partial class TranslationTests : IDisposable
         "50 Minuten",
         "✓ 51 Schritte, Dauer 520 ms",
         "Controller-Taste „Qb52“:\nJetzt die gewünschte Taste oder Tastenkombination drücken.",
-        "Solange „Qb53“ gehalten wird, wird diese Taste schnell wiederholt gedrückt\n(Geschwindigkeit unter 5. „Turbo“):",
+        "Solange „Qb53“ gehalten wird, wird diese Taste schnell wiederholt gedrückt.\nGeschwindigkeit: Seite „Sticks & Vibration“.",
         "Beim Drücken von „Qb54“ wird diese Folge einmal abgespielt. Schritte durch Komma trennen …",
         "Ring-Con: Qe55",
         "⌨  Taste: Qk56",

@@ -279,7 +279,7 @@ internal sealed class TrayApp : ApplicationContext
     {
         if (_wiiPairing is { IsDisposed: false })
         {
-            _wiiPairing.Activate();
+            _wiiPairing.BringUp();
             return;
         }
         _wiiPairing = new PairForm(_manager);
@@ -295,7 +295,7 @@ internal sealed class TrayApp : ApplicationContext
         {
             if (card is null)
             {
-                _pairingData.Activate();
+                _pairingData.BringUp();
                 return;
             }
             _pairingData.Close(); // neu öffnen, damit die eben eingesteckte Karte gezeigt wird
@@ -384,7 +384,7 @@ internal sealed class TrayApp : ApplicationContext
     {
         if (_settingsForm is { IsDisposed: false })
         {
-            _settingsForm.Activate();
+            _settingsForm.BringUp();
             return;
         }
         _settingsForm = new SettingsForm(_settings, outputChanged =>
@@ -415,6 +415,7 @@ internal sealed class TrayApp : ApplicationContext
             Log.Warn($"settings.json fehlerhaft, Änderung ignoriert: {fresh.LoadError ?? "nur die Sicherung war lesbar"}");
             return;
         }
+        var before = ControllerManager.AccessOptions.Of(_settings);
         // Werte übernehmen statt das Objekt zu ersetzen – das offene Einstellungsfenster arbeitet darauf.
         _settings.CopyFrom(fresh);
         _saveTimer.Stop(); // die Datei von außen gilt, sonst überschriebe sie das aufgeschobene Speichern gleich wieder
@@ -422,6 +423,7 @@ internal sealed class TrayApp : ApplicationContext
         _icon.ContextMenuStrip!.Renderer = Theme.MenuRenderer();
         _icon.ContextMenuStrip.ForeColor = Theme.Current.Text;
         _manager?.ApplyOutputMode(); // allgemein oder je Controller geändert – nur Abweichende werden neu angelegt
+        _manager?.ApplyAccessOptions(before);
         ApplyConnectNotify();
         if (_settingsForm is { IsDisposed: false } form)
             form.ReloadValues(); // sonst arbeitet das Fenster mit veralteten Profilen weiter
@@ -863,6 +865,10 @@ internal sealed class TrayApp : ApplicationContext
         ControllerKind.MegaDrive => "Mega Drive",
         ControllerKind.WiiRemote => "Wii",
         ControllerKind.WiiUPro => "Wii U Pro",
+        ControllerKind.DualShock4 => "DualShock 4",
+        ControllerKind.DualSense => "DualSense",
+        ControllerKind.XboxController => "Xbox",
+        ControllerKind.Gamepad => "Gamepad",
         _ => "Controller",
     };
 
@@ -902,7 +908,8 @@ internal sealed class TrayApp : ApplicationContext
             {
                 var player = p;
                 var item = new ToolStripMenuItem($"Spieler {p.Index + 1} · {p.DisplayName(_settings)} {Battery(p)}");
-                item.DropDownItems.Add("Vibrieren", null, (_, _) => player.IdentifyAsync().Forget("Vibrieren"));
+                if (player.CanRumble)
+                    item.DropDownItems.Add("Vibrieren", null, (_, _) => player.IdentifyAsync().Forget("Vibrieren"));
                 var slots = new ToolStripMenuItem("Spielerplatz");
                 for (int i = 0; i < players.Count; i++)
                 {
@@ -938,7 +945,7 @@ internal sealed class TrayApp : ApplicationContext
         var layout = new ToolStripMenuItem("Tastenbelegung");
         layout.DropDownItems.Add(Radio("Xbox-Belegung (untere Taste = A)", _settings.Layout == FaceButtonLayout.Xbox,
             () => { _settings.Layout = FaceButtonLayout.Xbox; SaveFromMenu(); }));
-        layout.DropDownItems.Add(Radio("Switch-2-Pro-Belegung (A bleibt A)", _settings.Layout == FaceButtonLayout.Switch2,
+        layout.DropDownItems.Add(Radio("Nintendo-Belegung (A bleibt A)", _settings.Layout == FaceButtonLayout.Switch2,
             () => { _settings.Layout = FaceButtonLayout.Switch2; SaveFromMenu(); }));
         menu.Items.Add(layout);
 

@@ -30,6 +30,7 @@ internal sealed class GamepadHidLink : IControllerLink
     public ControllerInfo Info { get; } = new();
     public ControllerState? LastState { get; private set; }
     public double ReportRate => _rate.Rate;
+    public bool HasRumble => _stadia;
     public bool IsLost => Volatile.Read(ref _lostRaised) == 1;
 
     public event Action<IControllerLink, ControllerState>? StateReceived;

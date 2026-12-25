@@ -68,8 +68,8 @@ internal sealed class PairForm : UiForm
             using var pen = new Pen(Theme.Current.Border);
             e.Graphics.DrawLine(pen, 0, 0, footer.Width, 0);
         };
-        _again.Width = Math.Max(_again.Width, 130);
-        _done.Width = Math.Max(_done.Width, 110);
+        _again.Width = Math.Max(_again.Width, UiScale.Px(130));
+        _done.Width = Math.Max(_done.Width, UiScale.Px(110));
         footer.Controls.AddRange([_again, _done]);
         footer.Layout += (_, _) =>
         {
@@ -224,6 +224,7 @@ internal sealed class PairForm : UiForm
                 {
                     Transport.BluetoothLE => "Bluetooth LE",
                     Transport.Bluetooth => "Bluetooth",
+                    Transport.XInput => "XInput", // Windows verrät nicht, ob USB, Bluetooth oder Adapter
                     _ => "USB",
                 };
                 var row = new SettingRow(name, $"Spieler {player.Index + 1}  ·  {via}", null, Glyph.Check);

@@ -217,7 +217,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   Controllers vorbei ist (~3,4 s nach dem Einschalten), nimmt er keine Farben an; erst danach setzt SKZ Connect die LEDs
   einmal zurück und sendet Lichtleiste und Spieler-LEDs (`DualSenseLedReset`).
 - **Touchpad:** Beide Finger gehen an den virtuellen DualShock 4 und den DSU-Server (nicht an Xbox 360, das kennt kein
-  Touchpad). Mit *Joy-Con & Wii › PlayStation › Touchpad steuert die Maus* (`Settings.TouchpadMouse`, Standard aus)
+  Touchpad). Mit *Joy-Con, Wii & PlayStation › PlayStation › Touchpad steuert die Maus* (`Settings.TouchpadMouse`, Standard aus)
   steuert es stattdessen die Maus: ein Finger = Zeiger, zwei Finger = Scrollen, Klick = links, Klick mit zwei Fingern =
   rechts (`TouchpadMouse`); Finger und Klick gehen dann nicht ans Spiel.
 - **Andere Hersteller** (`PlayStationDevices`, `PlayStationFeatures`): nur Modelle aus der Liste, unbekannte werden nicht
@@ -342,7 +342,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 
 - **Totzone** radial 0–0,5 (Standard 0,06), weicher Übergang, auf den Kreis begrenzt; je Controller-Art einstellbar.
 - **Kennlinie** (Exponent 0,3–3; 1 = linear, > 1 feiner in der Mitte).
-- **Analoge Trigger** (GameCube): Totzone 0–0,5 (Standard 0,05), „voll ab“ 0,5–1.
+- **Analoge Trigger**: Totzone 0–0,5 (Standard 0,05), „voll ab“ 0,5–1.
 - **Vibration**: an/aus, Stärke 0–1 (Standard 0,8), je Controller-Art. Switch 2: großer Motor → tiefes Band
   (0x112), kleiner → hohes Band (0x187), Amplitude max. 453/1023 (wie SDL, schont die Motoren).
 - **Switch 1/NSO** (`Switch1HidLink.RumbleLoopAsync`, Bericht 0x10 alle 30 ms, wie SDL): Für die Fehlersuche steht je
@@ -503,7 +503,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 
 - **Von der Switch-SD-Karte** (Bluepick_RCM/hekate: `switchroot/joycon_mac.ini` bzw. `.bin`, `switch.cal`): wird
   nur gelesen; Übernahme fragt nach und legt vorher eine Sicherung der Einstellungen an. Die Erkennung beim Einstecken
-  (Kartenleser oder hekate „USB Tools“) ist standardmäßig aus und lässt sich unter „Joy-Con & Wii“ → „Bei
+  (Kartenleser oder hekate „USB Tools“) ist standardmäßig aus und lässt sich unter „Joy-Con, Wii & PlayStation“ → „Bei
   Switch-SD-Karte nachfragen“ einschalten (`SwitchCardDetection`); ausgeschaltet prüft SKZ Connect eingesteckte
   Laufwerke nicht. Das Einlesen von Hand im Fenster „Kopplungsdaten“ geht immer.
 - **PC → PC**: Datei `*.skzpair` (JSON; optional mit Passwort: AES-256-GCM, Schlüssel per PBKDF2-SHA256). Schlüssel

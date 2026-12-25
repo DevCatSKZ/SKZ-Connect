@@ -1077,6 +1077,9 @@ internal sealed class Player : IDisposable
             link.SetRumble(0, 0, 0);
     }
 
+    /// <summary>Hat mindestens ein Controller dieses Spielers Vibration?</summary>
+    public bool CanRumble => Links.Any(l => l.HasRumble);
+
     /// <summary>Controller zur Erkennung kurz vibrieren lassen („Welcher ist Spieler 2?“).</summary>
     public async Task IdentifyAsync()
     {

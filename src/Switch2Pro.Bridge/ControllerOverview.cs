@@ -145,11 +145,11 @@ internal sealed class ControllerOverview : Panel
         {
             AutoSize = false, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft,
             ForeColor = MutedColor, BackColor = Background, Font = UiFonts.Small,
-            Text = "Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken).",
+            Text = "Controller von Switch 1, NSO, Wii, PlayStation und Xbox über Bluetooth suchen und koppeln.",
             Padding = new Padding(UiScale.Px(8), 0, 0, 0),
         };
         var box = new Panel { Dock = DockStyle.Left, Width = _pairButton.Width + UiScale.Px(18), BackColor = Background };
-        _pairButton.Location = new Point(14, (_pairBar.Height - _pairButton.Height) / 2);
+        _pairButton.Location = new Point(UiScale.Px(14), (_pairBar.Height - _pairButton.Height) / 2);
         box.Controls.Add(_pairButton);
         _pairBar.Controls.Add(hint);
         _pairBar.Controls.Add(box);
@@ -358,6 +358,8 @@ internal sealed class ControllerOverview : Panel
         private readonly Control?[] _tabPages = new Control?[7];
         private Player? _player;
         private ControllerKind _builtFor = ControllerKind.Unknown;
+        /// <summary>Lässt sich der Controller dieser Karte vibrieren? Bestimmt Knöpfe und Regler.</summary>
+        private bool _canRumble = true;
         private bool _expanded;
         public bool IsExpanded => _expanded;
 
@@ -558,7 +560,8 @@ internal sealed class ControllerOverview : Panel
         private Control TuningPage(ControllerKind kind)
         {
             var column = Column(
-                new TuningEditor(_owner._settings, _owner.SaveTuning, kind, TuningParts.Sticks | TuningParts.Triggers | TuningParts.Rumble),
+                new TuningEditor(_owner._settings, _owner.SaveTuning, kind,
+                    TuningParts.Sticks | TuningParts.Triggers | (_canRumble ? TuningParts.Rumble : 0)),
                 Hint("Ohne eigenen Wert gilt der allgemeine Wert der Seite „Sticks & Vibration“."));
             if (_player is { } player && StickCalibrationForm.CanCalibrate(player))
             {
@@ -897,7 +900,17 @@ internal sealed class ControllerOverview : Panel
             var buttons = new Panel { Size = new Size(vibrate.Width + UiScale.Px(8) + reset.Width, vibrate.Height) };
             vibrate.Location = new Point(0, 0);
             reset.Location = new Point(vibrate.Width + UiScale.Px(8), 0);
-            buttons.Controls.AddRange([vibrate, reset]);
+            if (_canRumble)
+            {
+                buttons.Controls.AddRange([vibrate, reset]);
+            }
+            else
+            {
+                vibrate.Dispose();
+                reset.Location = Point.Empty;
+                buttons.Width = reset.Width;
+                buttons.Controls.Add(reset);
+            }
             var group = new SettingsGroup();
             group.Controls.Add(_test);
             return Column(group,
@@ -1141,6 +1154,13 @@ internal sealed class ControllerOverview : Panel
             }
             _player = player;
             var links = player.Links;
+            if (_canRumble != player.CanRumble)
+            {
+                _canRumble = player.CanRumble;
+                _builtFor = ControllerKind.Unknown; // Seiten mit bzw. ohne Vibration neu bauen
+                _identify.Visible = _canRumble;
+                PerformLayout();
+            }
             string title = $"Spieler {player.Index + 1}  ·  {player.DisplayName(settings)}" + (player.GyroMouseActive ? "  ·  Gyro-Maus" : "") + (player.GyroStickActive ? "  ·  Gyro-Stick" : "");
             if (title != _rawTitle)
             {

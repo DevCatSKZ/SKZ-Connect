@@ -3,6 +3,26 @@ using Switch2Pro.Protocol;
 
 namespace Switch2Pro.Bridge;
 
+/// <summary>Knopfleiste „OK“ und „Abbrechen“ unten rechts, mit gleichem Abstand in jeder Skalierung und Sprache.</summary>
+internal static class DialogButtons
+{
+    public static (Button Ok, Button Cancel, FlowLayoutPanel Bar) OkCancel()
+    {
+        var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, AutoSize = true, TabIndex = 0 };
+        var cancel = new Button { Text = "Abbrechen", DialogResult = DialogResult.Cancel, AutoSize = true, TabIndex = 1 };
+        var bar = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Padding = new Padding(UiScale.Px(8)),
+        };
+        bar.Controls.AddRange([cancel, ok]);
+        return (ok, cancel, bar);
+    }
+
+    /// <summary>Fensterhöhe so wählen, dass die Leiste mit Abstand unter dem letzten Bedienelement liegt.</summary>
+    public static void FitHeight(Form form, Control last, FlowLayoutPanel bar) =>
+        form.ClientSize = new Size(form.ClientSize.Width, last.Bottom + UiScale.Px(12) + bar.PreferredSize.Height);
+}
+
 /// <summary>Nimmt eine Taste oder Tastenkombination auf (z. B. Strg+Umschalt+S, F5, Alt+Tab).</summary>
 internal sealed class KeyCaptureDialog : UiForm
 {
@@ -25,7 +45,7 @@ internal sealed class KeyCaptureDialog : UiForm
         MinimizeBox = MaximizeBox = false;
         ShowInTaskbar = false;
         KeyPreview = true;
-        ClientSize = new Size(UiScale.Px(440), UiScale.Px(170));
+        ClientSize = new Size(UiScale.Px(440), UiScale.Px(200));
         Font = UiFonts.Body;
         AutoScaleDimensions = UiScale.Dimensions;
         AutoScaleMode = AutoScaleMode.None;
@@ -36,11 +56,17 @@ internal sealed class KeyCaptureDialog : UiForm
             AutoSize = false, Dock = DockStyle.Top, Height = UiScale.Px(48), TextAlign = ContentAlignment.MiddleCenter,
             Text = $"Controller-Taste „{buttonName}“:\nJetzt die gewünschte Taste oder Tastenkombination drücken.",
         };
+        var escape = new Label
+        {
+            AutoSize = false, Dock = DockStyle.Top, Height = UiScale.Px(28), TextAlign = ContentAlignment.MiddleCenter, Font = UiFonts.Small,
+            ForeColor = SystemColors.GrayText, Text = "Esc schließt das Fenster ohne Änderung.",
+        };
         var ok = new Button { Text = "Übernehmen", DialogResult = DialogResult.OK, Enabled = false, AutoSize = true };
         var cancel = new Button { Text = "Abbrechen", DialogResult = DialogResult.Cancel, AutoSize = true };
         var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Padding = new Padding(UiScale.Px(8)) };
         bar.Controls.Add(cancel);
         bar.Controls.Add(ok);
+        Controls.Add(escape);
         Controls.Add(_shown);
         Controls.Add(hint);
         Controls.Add(bar);
@@ -137,8 +163,8 @@ internal static class TurboDialog
         };
         var info = new Label
         {
-            Text = $"Solange „{button}“ gehalten wird, wird diese Taste schnell wiederholt gedrückt\n(Geschwindigkeit unter 5. „Turbo“):",
-            AutoSize = true, Location = new Point(UiScale.Px(12), UiScale.Px(12)),
+            Text = $"Solange „{button}“ gehalten wird, wird diese Taste schnell wiederholt gedrückt.\nGeschwindigkeit: Seite „Sticks & Vibration“.",
+            AutoSize = true, UseMnemonic = false, MaximumSize = new Size(UiScale.Px(416), 0), Location = new Point(UiScale.Px(12), UiScale.Px(12)),
         };
         var target = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(UiScale.Px(12), UiScale.Px(60)), Width = UiScale.Px(416) };
         foreach (var t in Targets)
@@ -155,10 +181,14 @@ internal static class TurboDialog
         {
             target.SelectedIndex = Math.Max(0, Array.IndexOf(Targets, old.Turbo ? old.Target : ExtraButtonTarget.A));
         }
+        int previous = target.SelectedIndex;
         target.SelectedIndexChanged += (_, _) =>
         {
             if (target.SelectedIndex != target.Items.Count - 1)
+            {
+                previous = target.SelectedIndex;
                 return;
+            }
             using var capture = new KeyCaptureDialog(button);
             if (capture.ShowDialog(form) == DialogResult.OK && capture.Combo is { } combo)
             {
@@ -172,16 +202,17 @@ internal static class TurboDialog
             }
             else
             {
-                target.SelectedIndex = 0;
+                target.SelectedIndex = previous; // abgebrochen: bisherige Wahl behalten
             }
         };
-        var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(UiScale.Px(256), UiScale.Px(120)), AutoSize = true };
-        var cancel = new Button { Text = "Abbrechen", DialogResult = DialogResult.Cancel, Location = new Point(UiScale.Px(342), UiScale.Px(120)), AutoSize = true };
-        form.Controls.AddRange([info, target, ok, cancel]);
+        var (ok, cancel, bar) = DialogButtons.OkCancel();
+        form.Controls.AddRange([info, target, bar]);
         form.AcceptButton = ok;
         form.CancelButton = cancel;
         Theme.Apply(form);
         Tr.Apply(form);
+        target.Top = info.Bottom + UiScale.Px(10); // die Erklärung ist je nach Sprache verschieden lang
+        DialogButtons.FitHeight(form, target, bar);
         if (form.ShowDialog(owner) != DialogResult.OK)
             return null;
         int i = target.SelectedIndex;
@@ -220,8 +251,7 @@ internal static class MacroDialog
             Text = old.IsMacro ? old.Macro : "A 80, Pause 60, A 80",
         };
         var status = new Label { AutoSize = true, Location = new Point(UiScale.Px(12), UiScale.Px(210)) };
-        var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(UiScale.Px(376), UiScale.Px(255)), AutoSize = true };
-        var cancel = new Button { Text = "Abbrechen", DialogResult = DialogResult.Cancel, Location = new Point(UiScale.Px(462), UiScale.Px(255)), AutoSize = true };
+        var (ok, cancel, bar) = DialogButtons.OkCancel();
         void Check()
         {
             bool valid = MacroScript.TryParse((box.Text ?? "").Replace("\r", "").Replace('\n', ','), out var script);
@@ -231,18 +261,14 @@ internal static class MacroDialog
         }
         box.TextChanged += (_, _) => Check();
         Check();
-        form.Controls.AddRange([info, box, status, ok, cancel]);
+        form.Controls.AddRange([info, box, status, bar]);
         form.CancelButton = cancel;
         Theme.Apply(form);
         Tr.Apply(form);
-        // Übersetzte Erklärung ist teils länger als die deutsche: Eingabefeld, Status und Knöpfe darunter nachrücken.
-        int shift = Math.Max(0, info.Bottom + UiScale.Px(10) - box.Top);
-        if (shift > 0)
-        {
-            foreach (var control in new Control[] { box, status, ok, cancel })
-                control.Top += shift;
-            form.ClientSize = new Size(form.ClientSize.Width, form.ClientSize.Height + shift);
-        }
+        // Die Erklärung ist je nach Sprache verschieden lang: Eingabefeld, Status und Knöpfe darunter anordnen.
+        box.Top = info.Bottom + UiScale.Px(10);
+        status.Top = box.Bottom + UiScale.Px(10);
+        DialogButtons.FitHeight(form, status, bar);
         if (form.ShowDialog(owner) != DialogResult.OK)
             return null;
         return ButtonAction.Play((box.Text ?? "").Replace("\r", "").Replace('\n', ',').Trim()).ToString();
@@ -264,13 +290,15 @@ internal static class Prompt
         };
         var label = new Label { Text = question, AutoSize = true, Location = new Point(UiScale.Px(12), UiScale.Px(14)) };
         var box = new TextBox { Text = initial, Location = new Point(UiScale.Px(12), UiScale.Px(40)), Width = UiScale.Px(396) };
-        var ok = new Button { Text = "OK", DialogResult = DialogResult.OK, Location = new Point(UiScale.Px(236), UiScale.Px(88)), AutoSize = true };
-        var cancel = new Button { Text = "Abbrechen", DialogResult = DialogResult.Cancel, Location = new Point(UiScale.Px(322), UiScale.Px(88)), AutoSize = true };
-        form.Controls.AddRange([label, new TextField(box), ok, cancel]);
+        var (ok, cancel, bar) = DialogButtons.OkCancel();
+        var field = new TextField(box);
+        form.Controls.AddRange([label, field, bar]);
         form.AcceptButton = ok;
         form.CancelButton = cancel;
         Theme.Apply(form);
         Tr.Apply(form);
+        field.Top = label.Bottom + UiScale.Px(8);
+        DialogButtons.FitHeight(form, field, bar);
         if (form.ShowDialog(owner) != DialogResult.OK)
             return null;
         var text = box.Text.Trim();

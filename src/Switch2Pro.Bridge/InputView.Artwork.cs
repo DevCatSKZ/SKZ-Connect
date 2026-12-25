@@ -47,6 +47,9 @@ internal sealed partial class InputView
     /// <summary>Controllerbild zeichnen (in Pixeln des Steuerelements, vor der Skalierung); false = keine Bildressource.</summary>
     private bool DrawArtwork(Graphics g)
     {
+        // Weitere Gamepads: neutrale Zeichnung ohne Beschriftung statt des Bilds eines bestimmten Herstellers.
+        if (_joyCons is not { Count: > 0 } && _input?.Kind == ControllerKind.Gamepad)
+            return false;
         var name = CurrentArtworkName();
         if (!ArtworkCache.TryGetValue(name, out var image))
         {

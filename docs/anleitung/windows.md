@@ -90,7 +90,7 @@ Danach genügt beim nächsten Mal ein Tastendruck. Bis zu 8 Controller laufen gl
 
 ## Sticks, Trigger, Vibration
 
-- Seite *Sticks & Vibration*: Totzone, Kennlinie, Trigger-Schwellen (GameCube), Vibration und Stärke, Turbo-Tempo;
+- Seite *Sticks & Vibration*: Totzone, Kennlinie, Trigger-Schwellen, Vibration und Stärke, Turbo-Tempo;
   eigene Werte je Controller-Art möglich.
 - **Sticks kalibrieren:** Karte › Einstellungen › Feineinstellung › *Kalibrieren …*. Gemessen werden Mitte und Rand;
   die Werte speichert nur SKZ Connect, der Controller bleibt unverändert.
@@ -115,10 +115,10 @@ Danach genügt beim nächsten Mal ein Tastendruck. Bis zu 8 Controller laufen gl
   jeweils unter Karte › Einstellungen › Extras.
 - **Wii:** Nunchuk, Classic Controller und MotionPlus werden erkannt; der Zeiger kann die Maus steuern (Sensorleiste
   nötig).
-- **PlayStation-Touchpad als Maus** (Seite *Joy-Con & Wii*, Standard aus): ein Finger bewegt den Zeiger, zwei Finger scrollen,
+- **PlayStation-Touchpad als Maus** (Seite *Joy-Con, Wii & PlayStation*, Standard aus): ein Finger bewegt den Zeiger, zwei Finger scrollen,
   Klick = Linksklick, Klick mit zwei Fingern = Rechtsklick. Ausgeschaltet geht das Touchpad ans Spiel, wenn der Controller
   dort als DualShock 4 erscheint.
-- **Kopplungsdaten** (Seite *Joy-Con & Wii*): Kopplungen von einer Switch mit Bluepick_RCM/hekate übernehmen oder für
+- **Kopplungsdaten** (Seite *Joy-Con, Wii & PlayStation*): Kopplungen von einer Switch mit Bluepick_RCM/hekate übernehmen oder für
   einen anderen PC exportieren, wahlweise mit Passwort.
 
 ## Doppelte Controller vermeiden

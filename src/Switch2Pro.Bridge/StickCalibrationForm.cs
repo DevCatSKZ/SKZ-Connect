@@ -110,6 +110,7 @@ internal sealed class StickCalibrationForm : UiForm
                           "erreicht er den Kreis nicht, auf „Neu messen“ klicken.");
         _result.Text = Tr.T(own ? "Gilt gerade: eigene Kalibrierung." : "Gilt gerade: Werkswerte des Controllers.");
         _canvas.Edge = null;
+        _canvas.Progress = 0;
         _canvas.Invalidate();
     }
 

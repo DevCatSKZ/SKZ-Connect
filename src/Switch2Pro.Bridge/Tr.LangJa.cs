@@ -80,9 +80,6 @@ internal static partial class Tr
         ["Niedrigster Akku"] = "最低バッテリー",
         ["lädt"] = "充電中",
         ["gemischt"] = "混在",
-        ["Original-Controller"] = "元のコントローラー",
-        ["versteckt"] = "非表示",
-        ["sichtbar"] = "表示",
         ["HidHide fehlt"] = "HidHide がありません",
         ["Groß"] = "大",
         ["Kompakt"] = "コンパクト",
@@ -319,7 +316,7 @@ internal static partial class Tr
         ["DualShock 4 (mit Gyro für Steam/Emulatoren)"] = "DualShock 4（Steam/エミュレーター向けジャイロ付き）",
         ["Tastenbelegung"] = "ボタン割り当て",
         ["Xbox-Belegung (untere Taste = A)"] = "Xbox 配置（下のボタン = A）",
-        ["Switch-2-Pro-Belegung (A bleibt A)"] = "Nintendo 配置（A は A のまま）",
+        ["Nintendo-Belegung (A bleibt A)"] = "Nintendo 配置（A は A のまま）",
         ["Automatisch (nach Spiel/Programm)"] = "自動（ゲーム/プログラムに応じて）",
         ["Mit Windows starten"] = "Windows と一緒に起動",
         ["Einstellungen …"] = "設定 …",
@@ -341,6 +338,7 @@ internal static partial class Tr
         // ---------- Dialoge ----------
         ["Tastatur-Taste festlegen"] = "キーボードキーを設定",
         ["Übernehmen"] = "適用",
+        ["Esc schließt das Fenster ohne Änderung."] = "Esc キーで変更せずに閉じます。",
         ["Abbrechen"] = "キャンセル",
         ["Ja"] = "はい",
         ["Nein"] = "いいえ",
@@ -385,7 +383,7 @@ internal static partial class Tr
         ["Profil importieren"] = "プロファイルをインポート",
         // ---------- Kurzanleitung (WelcomeForm, je Absatz ein Schlüssel) ----------
         ["SKZ Connect – Willkommen"] = "SKZ Connect – ようこそ",
-        ["So verbindest du deine Controller:"] = "コントローラーの接続方法：",
+        ["So werden Controller verbunden:"] = "コントローラーの接続方法：",
         ["Switch 2 (Pro Controller, Joy-Con 2, GameCube):\n" +
          "   Kurz die kleine SYNC-Taste drücken – nach ein paar Sekunden vibriert der Controller.\n" +
          "   Danach reicht ein Tastendruck zum Verbinden. Pro Controller und GameCube gehen auch per USB-Kabel.\n" +
@@ -400,6 +398,10 @@ internal static partial class Tr
             "Switch 1（Pro Controller、Joy-Con、NES/SNES/N64/Mega Drive）、Wiiリモコン、Wii U Pro Controller：\n" +
             "   SYNC ボタンを押し、通知「新しいコントローラーが見つかりました」をクリックします（Windows の設定は不要です）。\n" +
             "   以降はボタンを押すだけで接続します。手動で検索：アイコンを右クリック → 「コントローラーをペアリング …」。",
+        ["PlayStation (DualShock 4, DualSense) und Xbox:\n" +
+         "   Per USB-Kabel anschließen oder über Bluetooth koppeln: Rechtsklick auf das Symbol → „Controller koppeln …“."] =
+            "PlayStation（DualShock 4、DualSense）と Xbox：\n" +
+            "   USB ケーブルで接続するか、Bluetooth でペアリングします：アイコンを右クリック → 「コントローラーをペアリング …」。",
         ["Windows, Steam und Spiele sehen jeden Controller als Xbox-Controller.\n" +
          "Das Programm läuft unten rechts im Infobereich – ein Klick öffnet die Übersicht."] =
             "Windows、Steam、ゲームからは、どのコントローラーも Xbox コントローラーとして認識されます。\n" +
@@ -412,7 +414,7 @@ internal static partial class Tr
         ["Allgemein"] = "全般",
         ["Sticks & Vibration"] = "スティックと振動",
         ["Gyro & Maus"] = "ジャイロとマウス",
-        ["Joy-Con & Wii"] = "Joy-Con と Wii",
+        ["Joy-Con, Wii & PlayStation"] = "Joy-Con, Wii と PlayStation",
         ["Ein"] = "オン",
         ["Aus"] = "オフ",
         ["Verbundene Controller mit Live-Anzeige. Über „Einstellungen“ an einem Controller passt du genau diesen an."] =
@@ -445,7 +447,7 @@ internal static partial class Tr
         ["Kennlinie"] = "応答カーブ",
         ["„linear“ = gleichmäßig. Höher = feiner um die Mitte (präzises Zielen), niedriger = schneller."] =
             "「リニア」= 均等。高いほど中央付近が繊細（精密エイム）、低いほど高速。",
-        ["Analoge Trigger (GameCube)"] = "アナログトリガー（GameCube）",
+        ["Analoge Trigger"] = "アナログトリガー",
         ["So weit lässt sich ein Trigger drücken, bevor er wirkt."] = "トリガーが反応するまでの押し込み量。",
         ["Voll gedrückt ab"] = "完全押し込み位置",
         ["Ab hier gilt der Trigger als ganz gedrückt (100 % = erst am Anschlag)."] = "ここからトリガーは完全に押し込まれたとみなされます（100 % = 奥まで）。",
@@ -619,6 +621,7 @@ internal static partial class Tr
         ["Einstellungen"] = "設定",
         ["Tastenbelegung und Einstellungen nur für diesen Controller"] = "このコントローラー専用のボタン割り当てと設定",
         ["Feineinstellung"] = "微調整",
+        ["Details"] = "詳細",
         ["Gyro"] = "ジャイロ",
         ["Extras"] = "その他",
         ["Belegung für alle Spiele (Standard) oder ein eigenes Profil."] = "すべてのゲーム用（標準）または専用プロファイルの割り当て。",
@@ -686,8 +689,8 @@ internal static partial class Tr
             "またはここで直接検索・ペアリング：",
         ["Controller suchen …"] = "コントローラーを検索 …",
         ["Kein Controller verbunden"] = "コントローラーが接続されていません",
-        ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
-            "Switch 1、NSO、Wii コントローラーを検索・ペアリング（SYNC ボタンを押す）。",
+        ["Controller von Switch 1, NSO, Wii, PlayStation und Xbox über Bluetooth suchen und koppeln."] =
+            "Switch 1、NSO、Wii、PlayStation、Xbox のコントローラーを Bluetooth で検索・ペアリングします。",
         ["Controller im Hintergrund suchen"] = "バックグラウンドでコントローラーを検索",
         ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
          "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
@@ -884,8 +887,8 @@ internal static partial class Tr
             "SKZ Connect は PC アダプターのアドレス変更を意図的にサポートしていません（メーカー依存、リスクあり、非推奨）。",
         ["Windows bietet keinen offiziellen Weg, fremde Kopplungsschlüssel einzutragen: Sie liegen in einem Teil der Registrierung, auf den nur das System zugreifen darf. SKZ Connect ändert dort nichts."] =
             "Windows には他デバイスのペアリングキーを登録する公式な方法はありません。レジストリのシステム専用領域に保存されるため、SKZ Connect はそこを変更しません。",
-        ["So klappt der Wechsel am einfachsten: am PC den Controller einmal per SYNC-Taste in den Windows-Bluetooth-Einstellungen koppeln. Zurück an der Switch die Joy-Con an die Konsole stecken bzw. den Pro Controller per USB-Kabel anschließen – dann sind sie ohne Menü wieder mit der Switch gekoppelt."] =
-            "最も簡単な切り替え方法：PC で Windows の Bluetooth 設定から SYNC ボタンで一度ペアリング。Switch に戻ったら Joy-Con を本体に取り付けるか、Pro Controller を USB ケーブルで接続 – メニューなしで再度ペアリングされます。",
+        ["So klappt der Wechsel am einfachsten: am PC den Controller einmal über „Controller koppeln“ per SYNC-Taste koppeln. Zurück an der Switch die Joy-Con an die Konsole stecken bzw. den Pro Controller per USB-Kabel anschließen – dann sind sie ohne Menü wieder mit der Switch gekoppelt."] =
+            "最も簡単な切り替え方法：PC で「コントローラーをペアリング」から SYNC ボタンで一度ペアリング。Switch に戻ったら Joy-Con を本体に取り付けるか、Pro Controller を USB ケーブルで接続 – メニューなしで再度ペアリングされます。",
         ["„Übernehmen“ merkt sich diese Controller in SKZ Connect (Liste bekannter Controller, Zuordnung zur Switch). Kopplungsschlüssel werden nicht gespeichert."] =
             "「適用」はこれらのコントローラーを SKZ Connect に記憶します（既知のコントローラーリスト、Switch への関連付け）。ペアリングキーは保存されません。",
         ["SKZ-Connect-Kopplungsdaten"] = "SKZ Connect ペアリングデータ",
@@ -927,8 +930,8 @@ internal static partial class Tr
         ["Alle Einstellungen durch diese Sicherung ersetzen?"] = "すべての設定をこのバックアップで置き換えますか？",
         ["Sicherung wiederhergestellt."] = "バックアップを復元しました。",
         ["Kopplungsdaten für einen anderen PC speichern"] = "別の PC 用にペアリングデータを保存",
-        ["Gespeichert. Die Datei am anderen PC in SKZ Connect unter „Joy-Con & Wii“ → „Kopplungsdaten“ → „Von einem anderen PC“ öffnen."] =
-            "保存しました。別の PC で SKZ Connect の「Joy-Con と Wii」→「ペアリングデータ」→「別の PC から」からファイルを開いてください。",
+        ["Gespeichert. Die Datei am anderen PC in SKZ Connect unter „Joy-Con, Wii & PlayStation“ → „Kopplungsdaten“ → „Von einem anderen PC“ öffnen."] =
+            "保存しました。別の PC で SKZ Connect の「Joy-Con, Wii と PlayStation」→「ペアリングデータ」→「別の PC から」からファイルを開いてください。",
         ["Kopplungsdaten exportieren"] = "ペアリングデータをエクスポート",
         ["Passwort eingeben"] = "パスワードを入力",
         ["Passwort (optional). Ohne Passwort steht der Inhalt lesbar in der Datei. Mit Kopplungsschlüsseln ist ein Passwort Pflicht."] =
@@ -1010,8 +1013,8 @@ internal static partial class Tr
         (Re(@"^✓ (?<n>\d+) Schritte, Dauer (?<ms>\d+) ms$"), m => $"✓ {m.Groups["n"]} ステップ、合計 {m.Groups["ms"]} ms"),
         (Re(@"^Controller-Taste „(?<b>.+)“:\nJetzt die gewünschte Taste oder Tastenkombination drücken\.$"),
             m => $"コントローラーボタン「{T(m.Groups["b"].Value)}」：\n使用するキーまたはキーの組み合わせを押してください。"),
-        (Re(@"^Solange „(?<b>.+)“ gehalten wird, wird diese Taste schnell wiederholt gedrückt\n\(Geschwindigkeit unter 5\. „Turbo“\):$"),
-            m => $"「{T(m.Groups["b"].Value)}」を押している間、このボタンが高速で繰り返されます\n（速度は 5.「ターボ」で設定）："),
+        (Re(@"^Solange „(?<b>.+)“ gehalten wird, wird diese Taste schnell wiederholt gedrückt\.\nGeschwindigkeit: Seite „Sticks & Vibration“\.$"),
+            m => $"「{T(m.Groups["b"].Value)}」を押している間、このボタンが高速で繰り返されます。\n速度：「{T("Sticks & Vibration")}」ページ。"),
         (Re(@"^Beim Drücken von „(?<b>.+?)“ wird diese Folge einmal abgespielt\.(?<r>.*)$", RegexOptions.Singleline),
             m => $"「{T(m.Groups["b"].Value)}」を押すと、このシーケンスを 1 回再生します。手順はカンマで区切り、各手順で押し続けるものと長さ（ms）を指定します。" +
                  "ゲームパッド：A B X Y LB RB LT RT Up Down Left Right LS RS Start Back Guide、同時押しは +。" +

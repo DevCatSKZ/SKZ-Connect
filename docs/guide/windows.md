@@ -92,7 +92,7 @@ After that, a single button press is enough next time. Up to 8 controllers work 
 
 ## Sticks, triggers, vibration
 
-- *Sticks & vibration* page: dead zone, response curve, trigger thresholds (GameCube), vibration and strength, turbo
+- *Sticks & vibration* page: dead zone, response curve, trigger thresholds, vibration and strength, turbo
   speed; separate values per controller type are possible.
 - **Calibrate sticks:** card › Settings › Fine-tuning › *Calibrate …*. It measures center and edge; the values are
   stored only in SKZ Connect, the controller itself stays unchanged.
@@ -117,10 +117,10 @@ After that, a single button press is enough next time. Up to 8 controllers work 
   each under card › Settings › Extras.
 - **Wii:** Nunchuk, Classic Controller and MotionPlus are detected; the pointer can control the mouse (sensor bar
   required).
-- **PlayStation touchpad as a mouse** (*Joy-Con & Wii* page, off by default): one finger moves the pointer, two fingers scroll,
+- **PlayStation touchpad as a mouse** (*Joy-Con, Wii & PlayStation* page, off by default): one finger moves the pointer, two fingers scroll,
   click = left click, click with two fingers = right click. When off, the touchpad goes to the game if the controller appears
   there as a DualShock 4.
-- **Pairing data** (*Joy-Con & Wii* page): take over pairings from a Switch via Bluepick_RCM/hekate or export them for
+- **Pairing data** (*Joy-Con, Wii & PlayStation* page): take over pairings from a Switch via Bluepick_RCM/hekate or export them for
   another PC, optionally with a password.
 
 ## Avoiding duplicate controllers

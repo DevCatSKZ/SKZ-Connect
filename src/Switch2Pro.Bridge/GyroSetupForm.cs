@@ -51,9 +51,11 @@ internal sealed class GyroSetupForm : UiForm
         }
         Label Note(string text, int width = 340)
         {
-            var l = new Label { Text = text, AutoSize = false, Size = new Size(UiScale.Px(width), UiScale.Px(36)), Font = UiFonts.Small, Location = new Point(x, y) };
+            // Höhe nach dem übersetzten Text, damit der Abstand zum nächsten Abschnitt in jeder Sprache gleich ist.
+            int w = UiScale.Px(width), h = TextRenderer.MeasureText(Tr.T(text), UiFonts.Small, new Size(w, 0), TextFormatFlags.WordBreak).Height + UiScale.Px(2);
+            var l = new Label { Text = text, AutoSize = false, Size = new Size(w, h), Font = UiFonts.Small, Location = new Point(x, y) };
             Controls.Add(l);
-            y += UiScale.Px(38);
+            y += h + UiScale.Px(12);
             return l;
         }
 

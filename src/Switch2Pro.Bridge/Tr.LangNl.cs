@@ -80,9 +80,6 @@ internal static partial class Tr
         ["Niedrigster Akku"] = "Laagste accu",
         ["lädt"] = "laadt op",
         ["gemischt"] = "gemengd",
-        ["Original-Controller"] = "Originele controllers",
-        ["versteckt"] = "verborgen",
-        ["sichtbar"] = "zichtbaar",
         ["HidHide fehlt"] = "HidHide ontbreekt",
         ["Groß"] = "Groot",
         ["Kompakt"] = "Compact",
@@ -319,7 +316,7 @@ internal static partial class Tr
         ["DualShock 4 (mit Gyro für Steam/Emulatoren)"] = "DualShock 4 (met gyro voor Steam/emulators)",
         ["Tastenbelegung"] = "Knoptoewijzing",
         ["Xbox-Belegung (untere Taste = A)"] = "Xbox-indeling (onderste knop = A)",
-        ["Switch-2-Pro-Belegung (A bleibt A)"] = "Nintendo-indeling (A blijft A)",
+        ["Nintendo-Belegung (A bleibt A)"] = "Nintendo-indeling (A blijft A)",
         ["Automatisch (nach Spiel/Programm)"] = "Automatisch (naar spel/programma)",
         ["Mit Windows starten"] = "Starten met Windows",
         ["Einstellungen …"] = "Instellingen …",
@@ -341,6 +338,7 @@ internal static partial class Tr
         // ---------- Dialoge ----------
         ["Tastatur-Taste festlegen"] = "Toetsenbordtoets instellen",
         ["Übernehmen"] = "Toepassen",
+        ["Esc schließt das Fenster ohne Änderung."] = "Esc sluit het venster zonder wijziging.",
         ["Abbrechen"] = "Annuleren",
         ["Ja"] = "Ja",
         ["Nein"] = "Nee",
@@ -385,7 +383,7 @@ internal static partial class Tr
         ["Profil importieren"] = "Profiel importeren",
         // ---------- Kurzanleitung (WelcomeForm, je Absatz ein Schlüssel) ----------
         ["SKZ Connect – Willkommen"] = "SKZ Connect – Welkom",
-        ["So verbindest du deine Controller:"] = "Zo verbind je je controllers:",
+        ["So werden Controller verbunden:"] = "Controllers verbinden:",
         ["Switch 2 (Pro Controller, Joy-Con 2, GameCube):\n" +
          "   Kurz die kleine SYNC-Taste drücken – nach ein paar Sekunden vibriert der Controller.\n" +
          "   Danach reicht ein Tastendruck zum Verbinden. Pro Controller und GameCube gehen auch per USB-Kabel.\n" +
@@ -400,6 +398,10 @@ internal static partial class Tr
             "Switch 1 (Pro Controller, Joy-Con, NES/SNES/N64/Mega Drive), Wii-afstandsbediening, Wii U Pro Controller:\n" +
             "   Druk op de SYNC-knop en klik op de melding „Nieuwe controller gevonden” (geen omweg via de Windows-instellingen).\n" +
             "   Daarna verbindt hij met een knopdruk. Gericht zoeken: rechtermuisklik op het pictogram → „Controller koppelen …”.",
+        ["PlayStation (DualShock 4, DualSense) und Xbox:\n" +
+         "   Per USB-Kabel anschließen oder über Bluetooth koppeln: Rechtsklick auf das Symbol → „Controller koppeln …“."] =
+            "PlayStation (DualShock 4, DualSense) en Xbox:\n" +
+            "   Sluit aan via een USB-kabel of koppel via Bluetooth: rechtermuisklik op het pictogram → „Controller koppelen …”.",
         ["Windows, Steam und Spiele sehen jeden Controller als Xbox-Controller.\n" +
          "Das Programm läuft unten rechts im Infobereich – ein Klick öffnet die Übersicht."] =
             "Windows, Steam en games zien elke controller als Xbox-controller.\n" +
@@ -412,7 +414,7 @@ internal static partial class Tr
         ["Allgemein"] = "Algemeen",
         ["Sticks & Vibration"] = "Sticks en trilling",
         ["Gyro & Maus"] = "Gyroscoop en muis",
-        ["Joy-Con & Wii"] = "Joy-Con en Wii",
+        ["Joy-Con, Wii & PlayStation"] = "Joy-Con, Wii en PlayStation",
         ["Ein"] = "Aan",
         ["Aus"] = "Uit",
         ["Verbundene Controller mit Live-Anzeige. Über „Einstellungen“ an einem Controller passt du genau diesen an."] =
@@ -445,7 +447,7 @@ internal static partial class Tr
         ["Kennlinie"] = "Karakteristiek",
         ["„linear“ = gleichmäßig. Höher = feiner um die Mitte (präzises Zielen), niedriger = schneller."] =
             "„lineair“ = gelijkmatig. Hoger = fijner rond het midden (precies richten), lager = sneller.",
-        ["Analoge Trigger (GameCube)"] = "Analoge triggers (GameCube)",
+        ["Analoge Trigger"] = "Analoge triggers",
         ["So weit lässt sich ein Trigger drücken, bevor er wirkt."] = "Hoe ver een trigger kan worden ingedrukt voordat hij reageert.",
         ["Voll gedrückt ab"] = "Volledig ingedrukt vanaf",
         ["Ab hier gilt der Trigger als ganz gedrückt (100 % = erst am Anschlag)."] = "Vanaf hier geldt de trigger als volledig ingedrukt (100 % = pas aan het einde).",
@@ -619,6 +621,7 @@ internal static partial class Tr
         ["Einstellungen"] = "Instellingen",
         ["Tastenbelegung und Einstellungen nur für diesen Controller"] = "Knoptoewijzing en instellingen alleen voor deze controller",
         ["Feineinstellung"] = "Fijnafstelling",
+        ["Details"] = "Details",
         ["Gyro"] = "Gyroscoop",
         ["Extras"] = "Extra's",
         ["Belegung für alle Spiele (Standard) oder ein eigenes Profil."] = "Toewijzing voor alle games (standaard) of een eigen profiel.",
@@ -686,8 +689,8 @@ internal static partial class Tr
             "Of hier gericht zoeken en koppelen:",
         ["Controller suchen …"] = "Controllers zoeken …",
         ["Kein Controller verbunden"] = "Geen controller verbonden",
-        ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
-            "Switch 1-, NSO- en Wii-controllers zoeken en koppelen (druk op de SYNC-knop).",
+        ["Controller von Switch 1, NSO, Wii, PlayStation und Xbox über Bluetooth suchen und koppeln."] =
+            "Switch 1-, NSO-, Wii-, PlayStation- en Xbox-controllers via Bluetooth zoeken en koppelen.",
         ["Controller im Hintergrund suchen"] = "Op de achtergrond naar controllers zoeken",
         ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
          "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
@@ -884,8 +887,8 @@ internal static partial class Tr
             "SKZ Connect ondersteunt bewust geen adreswijziging van de pc-adapter (fabrikantafhankelijk, riskant en niet voorzien).",
         ["Windows bietet keinen offiziellen Weg, fremde Kopplungsschlüssel einzutragen: Sie liegen in einem Teil der Registrierung, auf den nur das System zugreifen darf. SKZ Connect ändert dort nichts."] =
             "Windows biedt geen officiële manier om externe koppelsleutels toe te voegen: ze staan in een deel van het register dat alleen voor het systeem toegankelijk is. SKZ Connect wijzigt daar niets.",
-        ["So klappt der Wechsel am einfachsten: am PC den Controller einmal per SYNC-Taste in den Windows-Bluetooth-Einstellungen koppeln. Zurück an der Switch die Joy-Con an die Konsole stecken bzw. den Pro Controller per USB-Kabel anschließen – dann sind sie ohne Menü wieder mit der Switch gekoppelt."] =
-            "Zo werkt wisselen het makkelijkst: koppel de controller op de pc eenmalig met de SYNC-knop in de Windows-Bluetooth-instellingen. Terug op de Switch: plaats de Joy-Con op de console of sluit de Pro Controller aan met een usb-kabel – dan zijn ze zonder menu weer gekoppeld.",
+        ["So klappt der Wechsel am einfachsten: am PC den Controller einmal über „Controller koppeln“ per SYNC-Taste koppeln. Zurück an der Switch die Joy-Con an die Konsole stecken bzw. den Pro Controller per USB-Kabel anschließen – dann sind sie ohne Menü wieder mit der Switch gekoppelt."] =
+            "Zo werkt wisselen het makkelijkst: koppel de controller op de pc eenmalig met de SYNC-knop via „Controller koppelen”. Terug op de Switch: plaats de Joy-Con op de console of sluit de Pro Controller aan met een usb-kabel – dan zijn ze zonder menu weer gekoppeld.",
         ["„Übernehmen“ merkt sich diese Controller in SKZ Connect (Liste bekannter Controller, Zuordnung zur Switch). Kopplungsschlüssel werden nicht gespeichert."] =
             "„Toepassen“ onthoudt deze controllers in SKZ Connect (lijst met bekende controllers, toewijzing aan de Switch). Koppelsleutels worden niet opgeslagen.",
         ["SKZ-Connect-Kopplungsdaten"] = "SKZ-Connect-koppelgegevens",
@@ -927,8 +930,8 @@ internal static partial class Tr
         ["Alle Einstellungen durch diese Sicherung ersetzen?"] = "Alle instellingen vervangen door deze back-up?",
         ["Sicherung wiederhergestellt."] = "Back-up teruggezet.",
         ["Kopplungsdaten für einen anderen PC speichern"] = "Koppelgegevens opslaan voor een andere pc",
-        ["Gespeichert. Die Datei am anderen PC in SKZ Connect unter „Joy-Con & Wii“ → „Kopplungsdaten“ → „Von einem anderen PC“ öffnen."] =
-            "Opgeslagen. Open het bestand op de andere pc in SKZ Connect onder „Joy-Con en Wii“ → „Koppelgegevens“ → „Van een andere pc“.",
+        ["Gespeichert. Die Datei am anderen PC in SKZ Connect unter „Joy-Con, Wii & PlayStation“ → „Kopplungsdaten“ → „Von einem anderen PC“ öffnen."] =
+            "Opgeslagen. Open het bestand op de andere pc in SKZ Connect onder „Joy-Con, Wii en PlayStation“ → „Koppelgegevens“ → „Van een andere pc“.",
         ["Kopplungsdaten exportieren"] = "Koppelgegevens exporteren",
         ["Passwort eingeben"] = "Wachtwoord invoeren",
         ["Passwort (optional). Ohne Passwort steht der Inhalt lesbar in der Datei. Mit Kopplungsschlüsseln ist ein Passwort Pflicht."] =
@@ -1010,8 +1013,8 @@ internal static partial class Tr
         (Re(@"^✓ (?<n>\d+) Schritte, Dauer (?<ms>\d+) ms$"), m => $"✓ {m.Groups["n"]} stappen, {m.Groups["ms"]} ms totaal"),
         (Re(@"^Controller-Taste „(?<b>.+)“:\nJetzt die gewünschte Taste oder Tastenkombination drücken\.$"),
             m => $"Controllerknop „{T(m.Groups["b"].Value)}“:\nDruk nu de gewenste toets of toetscombinatie in."),
-        (Re(@"^Solange „(?<b>.+)“ gehalten wird, wird diese Taste schnell wiederholt gedrückt\n\(Geschwindigkeit unter 5\. „Turbo“\):$"),
-            m => $"Zolang „{T(m.Groups["b"].Value)}“ is ingedrukt, wordt deze knop snel herhaald\n(snelheid onder 5. „Turbo“):"),
+        (Re(@"^Solange „(?<b>.+)“ gehalten wird, wird diese Taste schnell wiederholt gedrückt\.\nGeschwindigkeit: Seite „Sticks & Vibration“\.$"),
+            m => $"Zolang „{T(m.Groups["b"].Value)}” is ingedrukt, wordt deze knop snel herhaald.\nSnelheid: pagina „{T("Sticks & Vibration")}”."),
         (Re(@"^Beim Drücken von „(?<b>.+?)“ wird diese Folge einmal abgespielt\.(?<r>.*)$", RegexOptions.Singleline),
             m => $"Bij het indrukken van „{T(m.Groups["b"].Value)}“ wordt deze reeks één keer afgespeeld. Scheid de stappen met komma's; per stap wat ingedrukt " +
                  "blijft en hoe lang (ms). Gamepad: A B X Y LB RB LT RT Up Down Left Right LS RS Start Back Guide, meerdere tegelijk met +. " +

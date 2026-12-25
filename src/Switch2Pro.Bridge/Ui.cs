@@ -176,6 +176,12 @@ internal sealed class Wordmark : Control, ISelfTranslating
 /// <summary>Zeichnet seinen Text selbst übersetzt (Tr.T beim Zeichnen) – <see cref="Tr.Apply(Control)"/> lässt ihn aus.</summary>
 internal interface ISelfTranslating;
 
+/// <summary>Bedienelement, das sich in einer <see cref="SettingRow"/> an die verfügbare Breite anpasst.</summary>
+internal interface IFitsWidth
+{
+    void FitWidth(int available);
+}
+
 internal interface IHeightForWidth
 {
     int HeightFor(int width);
@@ -231,6 +237,17 @@ internal class UiForm : Form
     {
         if (Offscreen && !Isolated)
             LockSetForegroundWindow(1); // LSFW_LOCK
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr window, int command);
+
+    /// <summary>Fenster nach vorn holen; ein minimiertes bekommt vorher seine letzte Größe zurück (auch maximiert).</summary>
+    public void BringUp()
+    {
+        if (WindowState == FormWindowState.Minimized)
+            ShowWindow(Handle, 9); // SW_RESTORE
+        Activate();
     }
 
     protected override bool ShowWithoutActivation => Offscreen || base.ShowWithoutActivation;
@@ -543,6 +560,8 @@ internal sealed class SettingRow : Control, IHeightForWidth, IExtraTexts, ISelfT
         ? Math.Max(UiScale.Px(120), width - TextLeft - Pad)
         : Math.Max(UiScale.Px(120), width - TextLeft - ContentWidth - Pad - (_content is null ? 0 : UiScale.Px(20)));
 
+    private void FitContent(int width) => (_content as IFitsWidth)?.FitWidth(width - TextLeft - Pad);
+
     private int TextHeight(int width)
     {
         int tw = TextWidth(width);
@@ -554,6 +573,7 @@ internal sealed class SettingRow : Control, IHeightForWidth, IExtraTexts, ISelfT
 
     public int HeightFor(int width)
     {
+        FitContent(width);
         int h = TextHeight(width);
         int contentH = _content?.Height ?? 0;
         if (Stacked(width))
@@ -565,6 +585,7 @@ internal sealed class SettingRow : Control, IHeightForWidth, IExtraTexts, ISelfT
     {
         if (_content is null)
             return;
+        FitContent(Width);
         _content.Location = Stacked(Width)
             ? new Point(TextLeft, Height - UiScale.Px(13) - _content.Height)
             : new Point(Width - Pad - _content.Width, (Height - _content.Height) / 2);
@@ -1562,8 +1583,9 @@ internal sealed class TextField : Panel
         Box = box;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint
                  | ControlStyles.ResizeRedraw, true);
-        Size = new Size(width ?? box.Width, UiScale.Px(32));
+        // Lage zuerst: Mit der Größe rückt OnLayout das Feld an seinen Platz im Rahmen.
         Location = box.Location;
+        Size = new Size(width ?? box.Width, UiScale.Px(32));
         box.BorderStyle = BorderStyle.None;
         box.Font = UiFonts.Body;
         Controls.Add(box);

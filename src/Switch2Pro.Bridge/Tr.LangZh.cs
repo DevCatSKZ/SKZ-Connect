@@ -80,9 +80,6 @@ internal static partial class Tr
         ["Niedrigster Akku"] = "最低电量",
         ["lädt"] = "充电中",
         ["gemischt"] = "混合",
-        ["Original-Controller"] = "原始控制器",
-        ["versteckt"] = "已隐藏",
-        ["sichtbar"] = "可见",
         ["HidHide fehlt"] = "缺少 HidHide",
         ["Groß"] = "大",
         ["Kompakt"] = "紧凑",
@@ -319,7 +316,7 @@ internal static partial class Tr
         ["DualShock 4 (mit Gyro für Steam/Emulatoren)"] = "DualShock 4（带陀螺仪，适用于 Steam/模拟器）",
         ["Tastenbelegung"] = "按键映射",
         ["Xbox-Belegung (untere Taste = A)"] = "Xbox 布局（下方按键 = A）",
-        ["Switch-2-Pro-Belegung (A bleibt A)"] = "Nintendo 布局（A 仍是 A）",
+        ["Nintendo-Belegung (A bleibt A)"] = "Nintendo 布局（A 仍是 A）",
         ["Automatisch (nach Spiel/Programm)"] = "自动（按游戏/程序）",
         ["Mit Windows starten"] = "随 Windows 启动",
         ["Einstellungen …"] = "设置 …",
@@ -341,6 +338,7 @@ internal static partial class Tr
         // ---------- Dialoge ----------
         ["Tastatur-Taste festlegen"] = "设置键盘按键",
         ["Übernehmen"] = "应用",
+        ["Esc schließt das Fenster ohne Änderung."] = "按 Esc 关闭窗口，不作更改。",
         ["Abbrechen"] = "取消",
         ["Ja"] = "是",
         ["Nein"] = "否",
@@ -385,7 +383,7 @@ internal static partial class Tr
         ["Profil importieren"] = "导入配置文件",
         // ---------- Kurzanleitung (WelcomeForm, je Absatz ein Schlüssel) ----------
         ["SKZ Connect – Willkommen"] = "SKZ Connect – 欢迎",
-        ["So verbindest du deine Controller:"] = "如何连接控制器：",
+        ["So werden Controller verbunden:"] = "如何连接控制器：",
         ["Switch 2 (Pro Controller, Joy-Con 2, GameCube):\n" +
          "   Kurz die kleine SYNC-Taste drücken – nach ein paar Sekunden vibriert der Controller.\n" +
          "   Danach reicht ein Tastendruck zum Verbinden. Pro Controller und GameCube gehen auch per USB-Kabel.\n" +
@@ -400,6 +398,10 @@ internal static partial class Tr
             "Switch 1（Pro Controller、Joy-Con、NES/SNES/N64/Mega Drive）、Wii 遥控器、Wii U Pro Controller：\n" +
             "   按 SYNC 键，然后点击通知“发现新控制器”（无需经过 Windows 设置）。\n" +
             "   之后按任意键即可连接。手动搜索：右键点击图标 → “配对控制器 …”。",
+        ["PlayStation (DualShock 4, DualSense) und Xbox:\n" +
+         "   Per USB-Kabel anschließen oder über Bluetooth koppeln: Rechtsklick auf das Symbol → „Controller koppeln …“."] =
+            "PlayStation（DualShock 4、DualSense）和 Xbox：\n" +
+            "   用 USB 线连接，或通过蓝牙配对：右键点击图标 → “配对控制器 …”。",
         ["Windows, Steam und Spiele sehen jeden Controller als Xbox-Controller.\n" +
          "Das Programm läuft unten rechts im Infobereich – ein Klick öffnet die Übersicht."] =
             "Windows、Steam 和游戏会把每个控制器识别为 Xbox 控制器。\n" +
@@ -412,7 +414,7 @@ internal static partial class Tr
         ["Allgemein"] = "常规",
         ["Sticks & Vibration"] = "摇杆与振动",
         ["Gyro & Maus"] = "陀螺仪与鼠标",
-        ["Joy-Con & Wii"] = "Joy-Con 与 Wii",
+        ["Joy-Con, Wii & PlayStation"] = "Joy-Con, Wii 与 PlayStation",
         ["Ein"] = "开",
         ["Aus"] = "关",
         ["Verbundene Controller mit Live-Anzeige. Über „Einstellungen“ an einem Controller passt du genau diesen an."] =
@@ -445,7 +447,7 @@ internal static partial class Tr
         ["Kennlinie"] = "响应曲线",
         ["„linear“ = gleichmäßig. Höher = feiner um die Mitte (präzises Zielen), niedriger = schneller."] =
             "“线性”= 均匀。更高 = 中心附近更细腻（精准瞄准），更低 = 更快。",
-        ["Analoge Trigger (GameCube)"] = "模拟扳机（GameCube）",
+        ["Analoge Trigger"] = "模拟扳机",
         ["So weit lässt sich ein Trigger drücken, bevor er wirkt."] = "扳机在生效前可以按下的行程。",
         ["Voll gedrückt ab"] = "完全按下起始点",
         ["Ab hier gilt der Trigger als ganz gedrückt (100 % = erst am Anschlag)."] = "从此处起扳机视为完全按下（100 % = 按到底才算）。",
@@ -619,6 +621,7 @@ internal static partial class Tr
         ["Einstellungen"] = "设置",
         ["Tastenbelegung und Einstellungen nur für diesen Controller"] = "仅此控制器的按键映射和设置",
         ["Feineinstellung"] = "微调",
+        ["Details"] = "详情",
         ["Gyro"] = "陀螺仪",
         ["Extras"] = "其他",
         ["Belegung für alle Spiele (Standard) oder ein eigenes Profil."] = "所有游戏的映射（默认）或专属配置文件。",
@@ -686,8 +689,8 @@ internal static partial class Tr
             "或在此定向搜索并配对：",
         ["Controller suchen …"] = "搜索控制器 …",
         ["Kein Controller verbunden"] = "未连接控制器",
-        ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
-            "搜索并配对 Switch 1、NSO 和 Wii 控制器（按 SYNC 键）。",
+        ["Controller von Switch 1, NSO, Wii, PlayStation und Xbox über Bluetooth suchen und koppeln."] =
+            "通过蓝牙搜索并配对 Switch 1、NSO、Wii、PlayStation 和 Xbox 控制器。",
         ["Controller im Hintergrund suchen"] = "在后台搜索控制器",
         ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
          "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
@@ -883,8 +886,8 @@ internal static partial class Tr
             "SKZ Connect 有意不支持修改电脑适配器地址（因厂商而异、有风险且非预期用途）。",
         ["Windows bietet keinen offiziellen Weg, fremde Kopplungsschlüssel einzutragen: Sie liegen in einem Teil der Registrierung, auf den nur das System zugreifen darf. SKZ Connect ändert dort nichts."] =
             "Windows 没有官方途径写入外来的配对密钥：它们存储在注册表中仅系统可访问的部分。SKZ Connect 不会修改那里。",
-        ["So klappt der Wechsel am einfachsten: am PC den Controller einmal per SYNC-Taste in den Windows-Bluetooth-Einstellungen koppeln. Zurück an der Switch die Joy-Con an die Konsole stecken bzw. den Pro Controller per USB-Kabel anschließen – dann sind sie ohne Menü wieder mit der Switch gekoppelt."] =
-            "最简单的切换方法：在电脑上通过 Windows 蓝牙设置用 SYNC 键配对一次控制器。回到 Switch 时，将 Joy-Con 插入主机或用 USB 线连接 Pro 手柄 – 无需菜单即可重新与 Switch 配对。",
+        ["So klappt der Wechsel am einfachsten: am PC den Controller einmal über „Controller koppeln“ per SYNC-Taste koppeln. Zurück an der Switch die Joy-Con an die Konsole stecken bzw. den Pro Controller per USB-Kabel anschließen – dann sind sie ohne Menü wieder mit der Switch gekoppelt."] =
+            "最简单的切换方法：在电脑上通过“配对控制器”用 SYNC 键配对一次控制器。回到 Switch 时，将 Joy-Con 插入主机或用 USB 线连接 Pro 手柄 – 无需菜单即可重新与 Switch 配对。",
         ["„Übernehmen“ merkt sich diese Controller in SKZ Connect (Liste bekannter Controller, Zuordnung zur Switch). Kopplungsschlüssel werden nicht gespeichert."] =
             "“应用”会将这些控制器记入 SKZ Connect（已知控制器列表、与 Switch 的关联）。配对密钥不会被保存。",
         ["SKZ-Connect-Kopplungsdaten"] = "SKZ Connect 配对数据",
@@ -926,8 +929,8 @@ internal static partial class Tr
         ["Alle Einstellungen durch diese Sicherung ersetzen?"] = "用此备份替换所有设置？",
         ["Sicherung wiederhergestellt."] = "备份已恢复。",
         ["Kopplungsdaten für einen anderen PC speichern"] = "为另一台电脑保存配对数据",
-        ["Gespeichert. Die Datei am anderen PC in SKZ Connect unter „Joy-Con & Wii“ → „Kopplungsdaten“ → „Von einem anderen PC“ öffnen."] =
-            "已保存。在另一台电脑的 SKZ Connect 中，于“Joy-Con 与 Wii”→“配对数据”→“从另一台电脑”打开该文件。",
+        ["Gespeichert. Die Datei am anderen PC in SKZ Connect unter „Joy-Con, Wii & PlayStation“ → „Kopplungsdaten“ → „Von einem anderen PC“ öffnen."] =
+            "已保存。在另一台电脑的 SKZ Connect 中，于“Joy-Con, Wii 与 PlayStation”→“配对数据”→“从另一台电脑”打开该文件。",
         ["Kopplungsdaten exportieren"] = "导出配对数据",
         ["Passwort eingeben"] = "输入密码",
         ["Passwort (optional). Ohne Passwort steht der Inhalt lesbar in der Datei. Mit Kopplungsschlüsseln ist ein Passwort Pflicht."] =
@@ -1009,8 +1012,8 @@ internal static partial class Tr
         (Re(@"^✓ (?<n>\d+) Schritte, Dauer (?<ms>\d+) ms$"), m => $"✓ {m.Groups["n"]} 步，共 {m.Groups["ms"]} 毫秒"),
         (Re(@"^Controller-Taste „(?<b>.+)“:\nJetzt die gewünschte Taste oder Tastenkombination drücken\.$"),
             m => $"控制器按键“{T(m.Groups["b"].Value)}”：\n现在请按下所需的按键或组合键。"),
-        (Re(@"^Solange „(?<b>.+)“ gehalten wird, wird diese Taste schnell wiederholt gedrückt\n\(Geschwindigkeit unter 5\. „Turbo“\):$"),
-            m => $"按住“{T(m.Groups["b"].Value)}”时，此按键将快速重复触发\n（速度见第 5 项“连发”）："),
+        (Re(@"^Solange „(?<b>.+)“ gehalten wird, wird diese Taste schnell wiederholt gedrückt\.\nGeschwindigkeit: Seite „Sticks & Vibration“\.$"),
+            m => $"按住“{T(m.Groups["b"].Value)}”时，此按键将快速重复触发。\n速度：“{T("Sticks & Vibration")}”页面。"),
         (Re(@"^Beim Drücken von „(?<b>.+?)“ wird diese Folge einmal abgespielt\.(?<r>.*)$", RegexOptions.Singleline),
             m => $"按下“{T(m.Groups["b"].Value)}”时，此序列播放一次。各步骤用逗号分隔；每一步写明按住什么以及持续多久（毫秒）。" +
                  "手柄：A B X Y LB RB LT RT Up Down Left Right LS RS Start Back Guide，同时按多个键用 +。" +

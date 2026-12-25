@@ -183,8 +183,8 @@ internal sealed class StatusBand : Control, ISelfTranslating, IExtraTexts
             _ => "gemischt",
         }));
         tiles.Add(!HidHideInstalled
-            ? new(Glyph.Eye, "Original-Controller", "HidHide fehlt", Color.FromArgb(240, 180, 40))
-            : new(Glyph.Eye, "Original-Controller", settings.HideFromGames ? "versteckt" : "sichtbar"));
+            ? new(Glyph.Eye, "Original-Controller verstecken", "HidHide fehlt", Color.FromArgb(240, 180, 40))
+            : new(Glyph.Eye, "Original-Controller verstecken", settings.HideFromGames ? "Ein" : "Aus"));
         return tiles;
     }
 

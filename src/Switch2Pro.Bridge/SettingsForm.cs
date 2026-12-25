@@ -87,7 +87,7 @@ internal sealed class SettingsForm : UiForm
     private readonly GlyphButton _flickTest = new("Testdrehung (360°)", Glyph.Rotate);
     private readonly ToggleSwitch _gameLeds = new();
 
-    // ---------- Joy-Con & Wii ----------
+    // ---------- Joy-Con, Wii & PlayStation ----------
     private readonly ToggleSwitch _combine = new();
     private readonly ComboBox _gyroSource = Combo(240, "Rechter Joy-Con (wie Switch)", "Linker Joy-Con");
     private readonly ToggleSwitch _mouse = new();
@@ -136,7 +136,7 @@ internal sealed class SettingsForm : UiForm
         AddPage("Tastenbelegung", Glyph.Keyboard, BuildMappingPage());
         AddPage("Sticks & Vibration", Glyph.Stick, BuildSticksPage());
         AddPage("Gyro & Maus", Glyph.Rotate, BuildGyroPage());
-        AddPage("Joy-Con & Wii", Glyph.Swap, BuildJoyConPage());
+        AddPage("Joy-Con, Wii & PlayStation", Glyph.Swap, BuildJoyConPage());
         AddPage("Allgemein", Glyph.Settings, BuildGeneralPage());
 
         WireEvents();
@@ -373,7 +373,7 @@ internal sealed class SettingsForm : UiForm
         page.AddGroup("Sticks",
             Row("Totzone", "So weit lässt sich ein Stick bewegen, bevor er wirkt (gegen Abdriften).", _deadzone, Glyph.Stick),
             Row("Kennlinie", "„linear“ = gleichmäßig. Höher = feiner um die Mitte (präzises Zielen), niedriger = schneller.", _stickCurve, Glyph.Sliders));
-        page.AddGroup("Analoge Trigger (GameCube)",
+        page.AddGroup("Analoge Trigger",
             Row("Totzone", "So weit lässt sich ein Trigger drücken, bevor er wirkt.", _triggerDeadzone, Glyph.Gauge),
             Row("Voll gedrückt ab", "Ab hier gilt der Trigger als ganz gedrückt (100 % = erst am Anschlag).", _triggerFull, Glyph.Gauge));
         page.AddGroup("Vibration",
@@ -421,7 +421,7 @@ internal sealed class SettingsForm : UiForm
 
     private Control BuildJoyConPage()
     {
-        var page = NewPage("Joy-Con & Wii", "Joy-Con als Paar oder einzeln, Joy-Con 2 als Maus, Wii-Controller und PlayStation-Touchpad.");
+        var page = NewPage("Joy-Con, Wii & PlayStation", "Joy-Con als Paar oder einzeln, Joy-Con 2 als Maus, Wii-Controller und PlayStation-Touchpad.");
         page.AddGroup("Joy-Con",
             Row("Zu einem Controller zusammenfassen", "Ein linker und ein rechter Joy-Con werden automatisch ein Paar.", _combine, Glyph.Swap),
             Row("Gyro beim Paar vom", null, _gyroSource, Glyph.Rotate),
@@ -812,8 +812,10 @@ internal sealed class SettingsForm : UiForm
         _xboxRemap.CheckedChanged += (_, _) =>
         {
             Apply(() => _settings.XboxRemap = _xboxRemap.Checked);
-            if (!_loading)
-                _manager?.ApplyXboxMode();
+            if (_loading)
+                return;
+            _manager?.ApplyXboxMode();
+            EnableXboxRemap();
         };
         _otherGamepads.CheckedChanged += (_, _) =>
         {
@@ -1433,11 +1435,13 @@ internal sealed class SettingsForm : UiForm
         if (Tr.Show(this, "Alle Einstellungen und Tastenbelegungen auf Standard zurücksetzen?", Text,
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             return;
+        var before = ControllerManager.AccessOptions.Of(_settings);
         _settings.CopyFrom(DefaultsKeeping(_settings));
         _programs.Modified = false;
         _mapping.SelectProfile(null);
         ReloadValues();
         _changed(true); // auch eigene Ausgabearten je Controller sind zurückgesetzt – nur Abweichende werden neu angelegt
+        _manager?.ApplyAccessOptions(before);
     }
 
 

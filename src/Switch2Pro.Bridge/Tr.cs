@@ -268,8 +268,8 @@ internal static partial class Tr
         (Re(@"^✓ (?<n>\d+) Schritte, Dauer (?<ms>\d+) ms$"), m => $"✓ {m.Groups["n"]} steps, {m.Groups["ms"]} ms total"),
         (Re(@"^Controller-Taste „(?<b>.+)“:\nJetzt die gewünschte Taste oder Tastenkombination drücken\.$"),
             m => $"Controller button “{T(m.Groups["b"].Value)}”:\nNow press the key or key combination."),
-        (Re(@"^Solange „(?<b>.+)“ gehalten wird, wird diese Taste schnell wiederholt gedrückt\n\(Geschwindigkeit unter 5\. „Turbo“\):$"),
-            m => $"While “{T(m.Groups["b"].Value)}” is held, this button is pressed repeatedly\n(speed under 5. “Turbo”):"),
+        (Re(@"^Solange „(?<b>.+)“ gehalten wird, wird diese Taste schnell wiederholt gedrückt\.\nGeschwindigkeit: Seite „Sticks & Vibration“\.$"),
+            m => $"While “{T(m.Groups["b"].Value)}” is held, this button is pressed repeatedly.\nSpeed: “{T("Sticks & Vibration")}” page."),
         (Re(@"^Beim Drücken von „(?<b>.+?)“ wird diese Folge einmal abgespielt\.(?<r>.*)$", RegexOptions.Singleline),
             m => $"Pressing “{T(m.Groups["b"].Value)}” plays this sequence once. Separate steps with commas; for each step what is held and " +
                  "for how long (ms). Gamepad: A B X Y LB RB LT RT Up Down Left Right LS RS Start Back Guide, several at once with +. " +

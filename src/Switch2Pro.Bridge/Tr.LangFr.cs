@@ -80,9 +80,6 @@ internal static partial class Tr
         ["Niedrigster Akku"] = "Batterie la plus faible",
         ["lädt"] = "en charge",
         ["gemischt"] = "mixte",
-        ["Original-Controller"] = "Manettes d'origine",
-        ["versteckt"] = "masquées",
-        ["sichtbar"] = "visibles",
         ["HidHide fehlt"] = "HidHide manquant",
         ["Groß"] = "Grand",
         ["Kompakt"] = "Compact",
@@ -319,7 +316,7 @@ internal static partial class Tr
         ["DualShock 4 (mit Gyro für Steam/Emulatoren)"] = "DualShock 4 (avec gyro pour Steam/émulateurs)",
         ["Tastenbelegung"] = "Attribution des boutons",
         ["Xbox-Belegung (untere Taste = A)"] = "Disposition Xbox (bouton du bas = A)",
-        ["Switch-2-Pro-Belegung (A bleibt A)"] = "Disposition Nintendo (A reste A)",
+        ["Nintendo-Belegung (A bleibt A)"] = "Disposition Nintendo (A reste A)",
         ["Automatisch (nach Spiel/Programm)"] = "Automatique (selon le jeu/programme)",
         ["Mit Windows starten"] = "Démarrer avec Windows",
         ["Einstellungen …"] = "Paramètres …",
@@ -341,6 +338,7 @@ internal static partial class Tr
         // ---------- Dialoge ----------
         ["Tastatur-Taste festlegen"] = "Définir une touche du clavier",
         ["Übernehmen"] = "Appliquer",
+        ["Esc schließt das Fenster ohne Änderung."] = "Échap ferme la fenêtre sans modification.",
         ["Abbrechen"] = "Annuler",
         ["Ja"] = "Oui",
         ["Nein"] = "Non",
@@ -385,7 +383,7 @@ internal static partial class Tr
         ["Profil importieren"] = "Importer le profil",
         // ---------- Kurzanleitung (WelcomeForm, je Absatz ein Schlüssel) ----------
         ["SKZ Connect – Willkommen"] = "SKZ Connect – Bienvenue",
-        ["So verbindest du deine Controller:"] = "Comment connecter vos manettes :",
+        ["So werden Controller verbunden:"] = "Connecter les manettes :",
         ["Switch 2 (Pro Controller, Joy-Con 2, GameCube):\n" +
          "   Kurz die kleine SYNC-Taste drücken – nach ein paar Sekunden vibriert der Controller.\n" +
          "   Danach reicht ein Tastendruck zum Verbinden. Pro Controller und GameCube gehen auch per USB-Kabel.\n" +
@@ -400,6 +398,10 @@ internal static partial class Tr
             "Switch 1 (Pro Controller, Joy-Con, NES/SNES/N64/Mega Drive), télécommande Wii, Wii U Pro Controller :\n" +
             "   Appuyez sur le bouton SYNC, puis cliquez sur la notification « Nouvelle manette trouvée » (sans passer par les paramètres Windows).\n" +
             "   Ensuite, elle se connecte d'une pression. Recherche ciblée : clic droit sur l'icône → « Appairer une manette … ».",
+        ["PlayStation (DualShock 4, DualSense) und Xbox:\n" +
+         "   Per USB-Kabel anschließen oder über Bluetooth koppeln: Rechtsklick auf das Symbol → „Controller koppeln …“."] =
+            "PlayStation (DualShock 4, DualSense) et Xbox :\n" +
+            "   Branchez la manette en USB ou appairez-la en Bluetooth : clic droit sur l'icône → « Appairer une manette … ».",
         ["Windows, Steam und Spiele sehen jeden Controller als Xbox-Controller.\n" +
          "Das Programm läuft unten rechts im Infobereich – ein Klick öffnet die Übersicht."] =
             "Windows, Steam et les jeux voient chaque manette comme une manette Xbox.\n" +
@@ -412,7 +414,7 @@ internal static partial class Tr
         ["Allgemein"] = "Général",
         ["Sticks & Vibration"] = "Sticks et vibration",
         ["Gyro & Maus"] = "Gyroscope et souris",
-        ["Joy-Con & Wii"] = "Joy-Con et Wii",
+        ["Joy-Con, Wii & PlayStation"] = "Joy-Con, Wii et PlayStation",
         ["Ein"] = "Oui",
         ["Aus"] = "Non",
         ["Verbundene Controller mit Live-Anzeige. Über „Einstellungen“ an einem Controller passt du genau diesen an."] =
@@ -445,7 +447,7 @@ internal static partial class Tr
         ["Kennlinie"] = "Courbe de réponse",
         ["„linear“ = gleichmäßig. Höher = feiner um die Mitte (präzises Zielen), niedriger = schneller."] =
             "« linéaire » = uniforme. Plus haut = plus fin autour du centre (visée précise), plus bas = plus rapide.",
-        ["Analoge Trigger (GameCube)"] = "Gâchettes analogiques (GameCube)",
+        ["Analoge Trigger"] = "Gâchettes analogiques",
         ["So weit lässt sich ein Trigger drücken, bevor er wirkt."] = "Jusqu'où une gâchette peut être enfoncée avant de réagir.",
         ["Voll gedrückt ab"] = "Enfoncée à fond à partir de",
         ["Ab hier gilt der Trigger als ganz gedrückt (100 % = erst am Anschlag)."] = "À partir d'ici, la gâchette compte comme enfoncée à fond (100 % = seulement en butée).",
@@ -619,6 +621,7 @@ internal static partial class Tr
         ["Einstellungen"] = "Paramètres",
         ["Tastenbelegung und Einstellungen nur für diesen Controller"] = "Attribution des boutons et paramètres pour cette manette uniquement",
         ["Feineinstellung"] = "Réglage fin",
+        ["Details"] = "Détails",
         ["Gyro"] = "Gyroscope",
         ["Extras"] = "Extras",
         ["Belegung für alle Spiele (Standard) oder ein eigenes Profil."] = "Attribution pour tous les jeux (par défaut) ou un profil personnalisé.",
@@ -686,8 +689,8 @@ internal static partial class Tr
             "Ou cherchez et appairez directement ici :",
         ["Controller suchen …"] = "Chercher des manettes …",
         ["Kein Controller verbunden"] = "Aucune manette connectée",
-        ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
-            "Chercher et appairer des manettes Switch 1, NSO et Wii (appuyez sur le bouton SYNC).",
+        ["Controller von Switch 1, NSO, Wii, PlayStation und Xbox über Bluetooth suchen und koppeln."] =
+            "Chercher et appairer en Bluetooth des manettes Switch 1, NSO, Wii, PlayStation et Xbox.",
         ["Controller im Hintergrund suchen"] = "Chercher des manettes en arrière-plan",
         ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
          "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
@@ -884,8 +887,8 @@ internal static partial class Tr
             "SKZ Connect ne prend volontairement pas en charge le changement d'adresse de l'adaptateur du PC (dépend du fabricant, risqué et non prévu).",
         ["Windows bietet keinen offiziellen Weg, fremde Kopplungsschlüssel einzutragen: Sie liegen in einem Teil der Registrierung, auf den nur das System zugreifen darf. SKZ Connect ändert dort nichts."] =
             "Windows n'offre aucun moyen officiel d'ajouter des clés d'appairage étrangères : elles se trouvent dans une partie du registre réservée au système. SKZ Connect n'y change rien.",
-        ["So klappt der Wechsel am einfachsten: am PC den Controller einmal per SYNC-Taste in den Windows-Bluetooth-Einstellungen koppeln. Zurück an der Switch die Joy-Con an die Konsole stecken bzw. den Pro Controller per USB-Kabel anschließen – dann sind sie ohne Menü wieder mit der Switch gekoppelt."] =
-            "Le plus simple pour changer : sur le PC, appairez la manette une fois avec le bouton SYNC dans les paramètres Bluetooth de Windows. De retour sur la Switch, connectez les Joy-Con à la console ou branchez le Pro Controller en USB – ils sont de nouveau appairés sans menu.",
+        ["So klappt der Wechsel am einfachsten: am PC den Controller einmal über „Controller koppeln“ per SYNC-Taste koppeln. Zurück an der Switch die Joy-Con an die Konsole stecken bzw. den Pro Controller per USB-Kabel anschließen – dann sind sie ohne Menü wieder mit der Switch gekoppelt."] =
+            "Le plus simple pour changer : sur le PC, appairez la manette une fois avec le bouton SYNC via « Appairer une manette ». De retour sur la Switch, connectez les Joy-Con à la console ou branchez le Pro Controller en USB – ils sont de nouveau appairés sans menu.",
         ["„Übernehmen“ merkt sich diese Controller in SKZ Connect (Liste bekannter Controller, Zuordnung zur Switch). Kopplungsschlüssel werden nicht gespeichert."] =
             "« Appliquer » mémorise ces manettes dans SKZ Connect (liste des manettes connues, association à la Switch). Les clés d'appairage ne sont pas enregistrées.",
         ["SKZ-Connect-Kopplungsdaten"] = "Données d'appairage SKZ Connect",
@@ -927,8 +930,8 @@ internal static partial class Tr
         ["Alle Einstellungen durch diese Sicherung ersetzen?"] = "Remplacer tous les paramètres par cette sauvegarde ?",
         ["Sicherung wiederhergestellt."] = "Sauvegarde restaurée.",
         ["Kopplungsdaten für einen anderen PC speichern"] = "Enregistrer les données d'appairage pour un autre PC",
-        ["Gespeichert. Die Datei am anderen PC in SKZ Connect unter „Joy-Con & Wii“ → „Kopplungsdaten“ → „Von einem anderen PC“ öffnen."] =
-            "Enregistré. Sur l'autre PC, ouvrez le fichier dans SKZ Connect sous « Joy-Con et Wii » → « Données d'appairage » → « D'un autre PC ».",
+        ["Gespeichert. Die Datei am anderen PC in SKZ Connect unter „Joy-Con, Wii & PlayStation“ → „Kopplungsdaten“ → „Von einem anderen PC“ öffnen."] =
+            "Enregistré. Sur l'autre PC, ouvrez le fichier dans SKZ Connect sous « Joy-Con, Wii et PlayStation » → « Données d'appairage » → « D'un autre PC ».",
         ["Kopplungsdaten exportieren"] = "Exporter les données d'appairage",
         ["Passwort eingeben"] = "Saisir le mot de passe",
         ["Passwort (optional). Ohne Passwort steht der Inhalt lesbar in der Datei. Mit Kopplungsschlüsseln ist ein Passwort Pflicht."] =
@@ -1010,8 +1013,8 @@ internal static partial class Tr
         (Re(@"^✓ (?<n>\d+) Schritte, Dauer (?<ms>\d+) ms$"), m => $"✓ {m.Groups["n"]} étapes, {m.Groups["ms"]} ms au total"),
         (Re(@"^Controller-Taste „(?<b>.+)“:\nJetzt die gewünschte Taste oder Tastenkombination drücken\.$"),
             m => $"Bouton de la manette « {T(m.Groups["b"].Value)} » :\nAppuyez maintenant sur la touche ou combinaison voulue."),
-        (Re(@"^Solange „(?<b>.+)“ gehalten wird, wird diese Taste schnell wiederholt gedrückt\n\(Geschwindigkeit unter 5\. „Turbo“\):$"),
-            m => $"Tant que « {T(m.Groups["b"].Value)} » est maintenu, ce bouton se répète rapidement\n(vitesse sous 5. « Turbo ») :"),
+        (Re(@"^Solange „(?<b>.+)“ gehalten wird, wird diese Taste schnell wiederholt gedrückt\.\nGeschwindigkeit: Seite „Sticks & Vibration“\.$"),
+            m => $"Tant que « {T(m.Groups["b"].Value)} » est maintenu, ce bouton se répète rapidement.\nVitesse : page « {T("Sticks & Vibration")} »."),
         (Re(@"^Beim Drücken von „(?<b>.+?)“ wird diese Folge einmal abgespielt\.(?<r>.*)$", RegexOptions.Singleline),
             m => $"Appuyer sur « {T(m.Groups["b"].Value)} » joue cette séquence une fois. Séparez les étapes par des virgules ; pour chaque étape, ce qui est maintenu " +
                  "et combien de temps (ms). Manette : A B X Y LB RB LT RT Up Down Left Right LS RS Start Back Guide, plusieurs à la fois avec +. " +

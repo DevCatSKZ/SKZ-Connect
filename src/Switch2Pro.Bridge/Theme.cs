@@ -237,6 +237,18 @@ internal static partial class Theme
         }
     }
 
+    /// <summary>Beschriftung ausgegrauter Knöpfe selbst zeichnen: Windows nimmt dafür eine im dunklen Modus kaum lesbare Farbe.</summary>
+    private static void DrawDisabledText(object? sender, PaintEventArgs e)
+    {
+        if (sender is not Button { Enabled: false } b)
+            return;
+        var inner = Rectangle.Inflate(b.ClientRectangle, -2, -2);
+        using (var back = new SolidBrush(b.BackColor))
+            e.Graphics.FillRectangle(back, inner);
+        TextRenderer.DrawText(e.Graphics, b.Text, b.Font, inner, Current.TextMuted,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+    }
+
     private static void Style(Control c)
     {
         var p = Current;
@@ -249,6 +261,8 @@ internal static partial class Theme
                 b.FlatAppearance.BorderColor = p.ControlBorder;
                 b.FlatAppearance.MouseOverBackColor = Blend(p.SurfaceHover, p.Text, 0.08f);
                 b.FlatAppearance.MouseDownBackColor = Blend(p.SurfaceHover, p.Text, 0.14f);
+                b.Paint -= DrawDisabledText;
+                b.Paint += DrawDisabledText;
                 break;
             case TextBox t when t.Parent is TextField:
                 t.BackColor = t.Enabled ? p.SurfaceHover : p.Surface;

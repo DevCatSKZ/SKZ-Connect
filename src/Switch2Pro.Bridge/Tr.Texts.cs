@@ -78,9 +78,6 @@ internal static partial class Tr
         ["Niedrigster Akku"] = "Lowest battery",
         ["lädt"] = "charging",
         ["gemischt"] = "mixed",
-        ["Original-Controller"] = "Original controllers",
-        ["versteckt"] = "hidden",
-        ["sichtbar"] = "visible",
         ["HidHide fehlt"] = "HidHide missing",
         ["Groß"] = "Large",
         ["Kompakt"] = "Compact",
@@ -319,7 +316,7 @@ internal static partial class Tr
         ["DualShock 4 (mit Gyro für Steam/Emulatoren)"] = "DualShock 4 (with gyro for Steam/emulators)",
         ["Tastenbelegung"] = "Button layout",
         ["Xbox-Belegung (untere Taste = A)"] = "Xbox layout (bottom button = A)",
-        ["Switch-2-Pro-Belegung (A bleibt A)"] = "Nintendo layout (A stays A)",
+        ["Nintendo-Belegung (A bleibt A)"] = "Nintendo layout (A stays A)",
         ["Automatisch (nach Spiel/Programm)"] = "Automatic (by game/program)",
         ["Mit Windows starten"] = "Start with Windows",
         ["Einstellungen …"] = "Settings …",
@@ -341,6 +338,7 @@ internal static partial class Tr
         // ---------- Dialoge ----------
         ["Tastatur-Taste festlegen"] = "Set keyboard key",
         ["Übernehmen"] = "Apply",
+        ["Esc schließt das Fenster ohne Änderung."] = "Esc closes the window without changes.",
         ["Abbrechen"] = "Cancel",
         ["Ja"] = "Yes",
         ["Nein"] = "No",
@@ -385,7 +383,7 @@ internal static partial class Tr
         ["Profil importieren"] = "Import profile",
         // ---------- Kurzanleitung (WelcomeForm, je Absatz ein Schlüssel) ----------
         ["SKZ Connect – Willkommen"] = "SKZ Connect – Welcome",
-        ["So verbindest du deine Controller:"] = "How to connect your controllers:",
+        ["So werden Controller verbunden:"] = "How to connect controllers:",
         ["Switch 2 (Pro Controller, Joy-Con 2, GameCube):\n" +
          "   Kurz die kleine SYNC-Taste drücken – nach ein paar Sekunden vibriert der Controller.\n" +
          "   Danach reicht ein Tastendruck zum Verbinden. Pro Controller und GameCube gehen auch per USB-Kabel.\n" +
@@ -400,6 +398,10 @@ internal static partial class Tr
             "Switch 1 (Pro Controller, Joy-Con, NES/SNES/N64/Mega Drive), Wii Remote, Wii U Pro Controller:\n" +
             "   Press the SYNC button, then click the notification “New controller found” (no detour via the Windows settings).\n" +
             "   Afterwards it connects with a button press. To search on purpose: right-click the icon → “Pair controller …”.",
+        ["PlayStation (DualShock 4, DualSense) und Xbox:\n" +
+         "   Per USB-Kabel anschließen oder über Bluetooth koppeln: Rechtsklick auf das Symbol → „Controller koppeln …“."] =
+            "PlayStation (DualShock 4, DualSense) and Xbox:\n" +
+            "   Connect via USB cable or pair via Bluetooth: right-click the icon → “Pair controller …”.",
         ["Windows, Steam und Spiele sehen jeden Controller als Xbox-Controller.\n" +
          "Das Programm läuft unten rechts im Infobereich – ein Klick öffnet die Übersicht."] =
             "Windows, Steam and games see every controller as an Xbox controller.\n" +
@@ -412,7 +414,7 @@ internal static partial class Tr
         ["Allgemein"] = "General",
         ["Sticks & Vibration"] = "Sticks & vibration",
         ["Gyro & Maus"] = "Gyro & mouse",
-        ["Joy-Con & Wii"] = "Joy-Con & Wii",
+        ["Joy-Con, Wii & PlayStation"] = "Joy-Con, Wii & PlayStation",
         ["Ein"] = "On",
         ["Aus"] = "Off",
         ["Verbundene Controller mit Live-Anzeige. Über „Einstellungen“ an einem Controller passt du genau diesen an."] =
@@ -445,7 +447,7 @@ internal static partial class Tr
         ["Kennlinie"] = "Response curve",
         ["„linear“ = gleichmäßig. Höher = feiner um die Mitte (präzises Zielen), niedriger = schneller."] =
             "“linear” = even. Higher = finer around the center (precise aiming), lower = faster.",
-        ["Analoge Trigger (GameCube)"] = "Analog triggers (GameCube)",
+        ["Analoge Trigger"] = "Analog triggers",
         ["So weit lässt sich ein Trigger drücken, bevor er wirkt."] = "How far a trigger can be pressed before it reacts.",
         ["Voll gedrückt ab"] = "Fully pressed at",
         ["Ab hier gilt der Trigger als ganz gedrückt (100 % = erst am Anschlag)."] = "From here the trigger counts as fully pressed (100 % = only at the stop).",
@@ -619,6 +621,7 @@ internal static partial class Tr
         ["Einstellungen"] = "Settings",
         ["Tastenbelegung und Einstellungen nur für diesen Controller"] = "Button mapping and settings for this controller only",
         ["Feineinstellung"] = "Fine-tuning",
+        ["Details"] = "Details",
         ["Gyro"] = "Gyro",
         ["Extras"] = "Extras",
         ["Belegung für alle Spiele (Standard) oder ein eigenes Profil."] = "Mapping for all games (default) or a custom profile.",
@@ -686,8 +689,8 @@ internal static partial class Tr
             "Or search and pair right here:",
         ["Controller suchen …"] = "Search for controllers …",
         ["Kein Controller verbunden"] = "No controller connected",
-        ["Switch-1-, NSO- und Wii-Controller suchen und koppeln (SYNC-Taste drücken)."] =
-            "Search and pair Switch 1, NSO and Wii controllers (press the SYNC button).",
+        ["Controller von Switch 1, NSO, Wii, PlayStation und Xbox über Bluetooth suchen und koppeln."] =
+            "Find and pair Switch 1, NSO, Wii, PlayStation and Xbox controllers via Bluetooth.",
         ["Controller im Hintergrund suchen"] = "Search for controllers in the background",
         ["Nach SYNC koppelt SKZ Connect bekannte Controller von selbst. Neue meldet es nur – ein Klick " +
          "auf die Meldung öffnet das Koppeln. Gesucht wird nur, solange niemand spielt."] =
@@ -886,8 +889,8 @@ internal static partial class Tr
             "SKZ Connect deliberately does not support changing the PC adapter's address (vendor-specific, risky and not intended).",
         ["Windows bietet keinen offiziellen Weg, fremde Kopplungsschlüssel einzutragen: Sie liegen in einem Teil der Registrierung, auf den nur das System zugreifen darf. SKZ Connect ändert dort nichts."] =
             "Windows offers no official way to add foreign pairing keys: they are stored in a part of the registry that only the system may access. SKZ Connect does not change anything there.",
-        ["So klappt der Wechsel am einfachsten: am PC den Controller einmal per SYNC-Taste in den Windows-Bluetooth-Einstellungen koppeln. Zurück an der Switch die Joy-Con an die Konsole stecken bzw. den Pro Controller per USB-Kabel anschließen – dann sind sie ohne Menü wieder mit der Switch gekoppelt."] =
-            "The easiest way to switch: on the PC, pair the controller once with the SYNC button in the Windows Bluetooth settings. Back on the Switch, attach the Joy-Con to the console or connect the Pro Controller with a USB cable – they are paired with the Switch again without any menu.",
+        ["So klappt der Wechsel am einfachsten: am PC den Controller einmal über „Controller koppeln“ per SYNC-Taste koppeln. Zurück an der Switch die Joy-Con an die Konsole stecken bzw. den Pro Controller per USB-Kabel anschließen – dann sind sie ohne Menü wieder mit der Switch gekoppelt."] =
+            "The easiest way to switch: on the PC, pair the controller once with the SYNC button via “Pair controller”. Back on the Switch, attach the Joy-Con to the console or connect the Pro Controller with a USB cable – they are paired with the Switch again without any menu.",
         ["„Übernehmen“ merkt sich diese Controller in SKZ Connect (Liste bekannter Controller, Zuordnung zur Switch). Kopplungsschlüssel werden nicht gespeichert."] =
             "“Apply” remembers these controllers in SKZ Connect (list of known controllers, assignment to the Switch). Pairing keys are not stored.",
         ["SKZ-Connect-Kopplungsdaten"] = "SKZ Connect pairing data",
@@ -929,8 +932,8 @@ internal static partial class Tr
         ["Alle Einstellungen durch diese Sicherung ersetzen?"] = "Replace all settings with this backup?",
         ["Sicherung wiederhergestellt."] = "Backup restored.",
         ["Kopplungsdaten für einen anderen PC speichern"] = "Save pairing data for another PC",
-        ["Gespeichert. Die Datei am anderen PC in SKZ Connect unter „Joy-Con & Wii“ → „Kopplungsdaten“ → „Von einem anderen PC“ öffnen."] =
-            "Saved. On the other PC, open the file in SKZ Connect under “Joy-Con & Wii” → “Pairing data” → “From another PC”.",
+        ["Gespeichert. Die Datei am anderen PC in SKZ Connect unter „Joy-Con, Wii & PlayStation“ → „Kopplungsdaten“ → „Von einem anderen PC“ öffnen."] =
+            "Saved. On the other PC, open the file in SKZ Connect under “Joy-Con, Wii & PlayStation” → “Pairing data” → “From another PC”.",
         ["Kopplungsdaten exportieren"] = "Export pairing data",
         ["Passwort eingeben"] = "Enter password",
         ["Passwort (optional). Ohne Passwort steht der Inhalt lesbar in der Datei. Mit Kopplungsschlüsseln ist ein Passwort Pflicht."] =

@@ -6,6 +6,15 @@ namespace Switch2Pro.Bridge.Tests;
 [Collection(LanguageCollection.Name)]
 public class ThemeButtonTests
 {
+    /// <summary>Beschriftung ausgegrauter Knöpfe (Farbe gedämpft auf Knopffläche) bleibt in jedem Schema lesbar.</summary>
+    [Fact]
+    public void DisabledButtonTextIsReadable()
+    {
+        foreach (var scheme in Theme.Schemes)
+        foreach (var p in new[] { scheme.DarkPalette, scheme.LightPalette })
+            Assert.True(Theme.Contrast(p.TextMuted, p.SurfaceHover) >= 4.5f, $"{scheme.Id}, dunkel={p.Dark}");
+    }
+
     [Fact]
     public void EnabledButtonTextIsReadableAcrossEveryThemeAndState()
     {
