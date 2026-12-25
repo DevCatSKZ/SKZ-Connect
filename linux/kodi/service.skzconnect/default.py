@@ -5,6 +5,7 @@ Aufruf mit Argument: RunScript(service.skzconnect,help|selftest|log|disconnect-a
 """
 
 import json
+import re
 import subprocess
 import sys
 
@@ -15,6 +16,15 @@ from resources.lib import common
 from resources.lib.common import text
 
 CHECK_NAMES = {'uinput': 30640, 'bluez': 30641, 'adapter': 30642, 'le': 30646, 'settings': 30644}
+# Deutsche Details des Selbsttests (SelfTest.cs): Muster → übersetzter Text hinter dem Gerätenamen (None = nur der Name)
+SELFTEST_DETAILS = [
+    (r'angelegt als (.*)$', None),
+    (r'(/\S+ [0-9A-Fa-f:]{17}) an$', None),
+    (r'(/\S+ [0-9A-Fa-f:]{17}) aus$', 30608),
+    (r'(\S+): Bluetooth LE vorhanden$', None),
+    (r'(\S+): kein Bluetooth LE\b', 30635),
+    (r'(\S+): BlueZ meldet keine Rollen\b', None),
+]
 
 
 def show_help():
@@ -24,6 +34,25 @@ def show_help():
 def show_log():
     content = common.read_log_tail()
     xbmcgui.Dialog().textviewer(text(30629), content or text(30625), usemono=True)
+
+
+def selftest_detail(entry):
+    """Details einer Prüfung in Kodis Sprache. Das Programm meldet sie auf Deutsch; außerhalb deutscher Oberflächen
+    werden die bekannten Texte durch vorhandene übersetzte ersetzt – Namen, Adressen und Fehlermeldungen bleiben,
+    Unbekanntes erscheint unverändert."""
+    detail = str(entry.get('detail') or '')
+    if (xbmc.getLanguage(xbmc.ISO_639_1) or 'en')[:2].lower() == 'de':
+        return detail
+    if detail in ('angelegt', 'BlueZ erreichbar', 'lesbar'):
+        return ''  # „OK“ davor sagt schon alles
+    if detail == 'kein Bluetooth-Adapter gefunden':
+        return text(30610)
+    for pattern, message in SELFTEST_DETAILS:
+        match = re.match(pattern, detail, re.DOTALL)
+        if match:
+            return match.group(1) + (' – ' + text(message) if message else '')
+    unreachable = re.match(r'BlueZ nicht erreichbar – Bluetooth-Dienst aktiv\? \((.*)\)$', detail, re.DOTALL)
+    return '{0} ({1})'.format(text(30608), unreachable.group(1)) if unreachable else detail
 
 
 def run_selftest():
@@ -37,10 +66,12 @@ def run_selftest():
     progress = xbmcgui.DialogProgress()
     progress.create(text(30622), text(30645))
     output = ''
+    chosen = common.adapter_setting()
+    adapter = ['--adapter', chosen] if chosen else []  # denselben Adapter prüfen, den der Dienst nutzt
     try:
         for binary in candidates:  # wie beim Dienst: passt die erste Variante nicht (32/64 Bit), die nächste
             try:
-                result = subprocess.run([binary, '--selftest', '--data', common.DATA_DIR], stdout=subprocess.PIPE,
+                result = subprocess.run([binary, '--selftest', '--data', common.DATA_DIR] + adapter, stdout=subprocess.PIPE,
                                         stderr=subprocess.DEVNULL, env=common.environment(), timeout=60,
                                         universal_newlines=True, encoding='utf-8', errors='replace')
                 output = result.stdout
@@ -65,7 +96,8 @@ def run_selftest():
         name = text(CHECK_NAMES[entry['check']]) if entry.get('check') in CHECK_NAMES else entry.get('check', '?')
         mark = '[COLOR lime][B]OK[/B][/COLOR]' if entry.get('ok') else (
             '[COLOR red][B]--[/B][/COLOR]' if entry.get('required') else '[COLOR orange][B]![/B][/COLOR]')
-        lines.append('{0}  [B]{1}[/B][CR]     {2}'.format(mark, name, entry.get('detail', '')))
+        detail = selftest_detail(entry)
+        lines.append('{0}  [B]{1}[/B]{2}'.format(mark, name, '[CR]     ' + detail if detail else ''))
     header = text(30623) if passed else text(30624)
     xbmcgui.Dialog().textviewer(text(30622), header + '[CR][CR]' + '[CR]'.join(lines))
 

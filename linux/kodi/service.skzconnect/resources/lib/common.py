@@ -4,6 +4,7 @@
 import json
 import os
 import platform
+import shutil
 import signal
 import stat
 import struct
@@ -252,16 +253,34 @@ def _setting_bool(settings, key, default):
         return default
 
 
+def _read_settings_json():
+    """Bisherige settings.json. Ist ihr Inhalt unlesbar (Tippfehler von Hand, abgebrochenes Schreiben), sie erst daneben
+    kopieren (Name wie bei der Settings-Klasse des Programms) – sonst wären übernommene Belegungen beim Überschreiben
+    verloren. Lese- und Kopierfehler gehen als OSError an den Aufrufer: dann nichts überschreiben."""
+    try:
+        with open(SETTINGS_JSON, 'r', encoding='utf-8-sig') as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            return data
+    except FileNotFoundError:
+        return {}
+    except ValueError:
+        pass
+    name = copy = '{0}.unlesbar-{1}'.format(SETTINGS_JSON, time.strftime('%Y%m%d-%H%M%S'))
+    number = 2
+    while os.path.exists(copy):
+        copy = '{0}-{1}'.format(name, number)
+        number += 1
+    shutil.copyfile(SETTINGS_JSON, copy)
+    log('settings.json unlesbar – gesichert als ' + os.path.basename(copy), xbmc.LOGWARNING)
+    return {}
+
+
 def write_settings_json():
     """Überträgt die Add-on-Einstellungen in settings.json. Andere Einträge (z. B. aus Windows übernommene
     Tastenbelegungen) bleiben erhalten. Der Dienst lädt die Datei bei Änderungen selbst neu."""
     ensure_data_dir()
-    data = {}
-    try:
-        with open(SETTINGS_JSON, 'r', encoding='utf-8-sig') as f:
-            data = json.load(f)
-    except (OSError, ValueError):
-        data = {}
+    data = _read_settings_json()
     s = xbmcaddon.Addon(ADDON_ID).getSettings()
     data['Layout'] = _LAYOUTS[min(max(_setting_int(s, 'layout', 0), 0), 1)]
     data['StickDeadzone'] = round(_setting_int(s, 'stick_deadzone', 6) / 100.0, 3)

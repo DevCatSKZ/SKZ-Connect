@@ -2,6 +2,7 @@
 """service.skzconnect/resources/lib/common.py: Programmwahl, Plattform-Hinweise, status.json, PID-Datei."""
 import json
 import os
+import shutil
 import time
 import types
 import unittest
@@ -209,6 +210,53 @@ class ReadStatusTest(unittest.TestCase):
         self.addCleanup(os.remove, new)
         with mock.patch.object(common, '_status_candidates', return_value=iter([old, new])):
             self.assertEqual(common.read_status()['platform'], 'android')
+
+
+class SettingsJsonTest(unittest.TestCase):
+    """Kodi-Einstellungen in settings.json übertragen, ohne fremde Einträge zu verlieren."""
+
+    def setUp(self):
+        kodi_stubs.reset()
+        self.data = os.path.join(kodi_stubs.ROOT, 'settings-json')
+        shutil.rmtree(self.data, ignore_errors=True)
+        os.makedirs(self.data)
+        patcher = mock.patch.multiple(common, DATA_DIR=self.data, SETTINGS_JSON=os.path.join(self.data, 'settings.json'))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def write(self, content):
+        with open(common.SETTINGS_JSON, 'w', encoding='utf-8') as f:
+            f.write(content)
+
+    def saved(self):
+        with open(common.SETTINGS_JSON, encoding='utf-8') as f:
+            return json.load(f)
+
+    def test_fremde_eintraege_bleiben_ohne_kopie(self):
+        self.write('{"Remap": {"GL": "A"}}')
+        common.write_settings_json()
+        self.assertEqual(self.saved()['Remap'], {'GL': 'A'})
+        self.assertEqual(os.listdir(self.data), ['settings.json'])
+
+    def test_unlesbare_datei_wird_vorher_gesichert(self):
+        for number, broken in enumerate(('{"Remap": {"GL": "A"},,}', '[]'), 1):
+            self.write(broken)
+            common.write_settings_json()
+            self.assertIn('Layout', self.saved())
+            copies = [n for n in os.listdir(self.data) if n.startswith('settings.json.unlesbar-')]
+            self.assertEqual(len(copies), number)
+            contents = []
+            for name in copies:
+                with open(os.path.join(self.data, name), encoding='utf-8') as f:
+                    contents.append(f.read())
+            self.assertIn(broken, contents)
+
+    def test_sicherung_scheitert_nichts_ueberschreiben(self):
+        self.write('kaputt')
+        with mock.patch.object(common.shutil, 'copyfile', side_effect=OSError(28, 'No space left on device')):
+            self.assertRaises(OSError, common.write_settings_json)
+        with open(common.SETTINGS_JSON, encoding='utf-8') as f:
+            self.assertEqual(f.read(), 'kaputt')
 
 
 class PidFileTest(unittest.TestCase):
