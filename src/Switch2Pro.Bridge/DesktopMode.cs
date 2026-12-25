@@ -40,19 +40,21 @@ internal sealed class DesktopControl
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct Rect { public int Left, Top, Right, Bottom; }
+    internal struct Rect { public int Left, Top, Right, Bottom; }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct MonitorInfo { public int Size; public Rect Monitor, Work; public uint Flags; }
 
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr window, out Rect rect);
+    [DllImport("user32.dll")] private static extern bool IsZoomed(IntPtr window);
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(IntPtr window, int index);
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr window, uint flags);
     [DllImport("user32.dll")] private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr window, StringBuilder name, int max);
 
     /// <summary>
-    /// Vollbildprogramm im Vordergrund (Spiel, auch randloses Vollbild)? Desktop und Taskleiste zählen nicht.
+    /// Vollbildprogramm im Vordergrund (Spiel, auch randloses Vollbild)? Desktop, Taskleiste und Taskansicht zählen nicht.
     /// Ein Video im Vollbild gilt ebenfalls als „Spiel“ – lieber zu vorsichtig als Mausbewegungen im Spiel.
     /// </summary>
     private static bool ForegroundIsFullscreen()
@@ -62,16 +64,27 @@ internal sealed class DesktopControl
             return false;
         var name = new StringBuilder(64);
         GetClassName(window, name, name.Capacity);
-        if (name.ToString() is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd")
+        // Die letzten beiden: Taskansicht (Taste X) unter Windows 11 bzw. 10 – dort muss der Zeiger weiter gehen.
+        if (name.ToString() is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd"
+            or "XamlExplorerHostIslandWindow" or "MultitaskingViewFrame")
             return false;
         if (!GetWindowRect(window, out var r))
             return false;
         var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
         if (!GetMonitorInfo(MonitorFromWindow(window, 2 /* MONITOR_DEFAULTTONEAREST */), ref info))
             return false;
-        var m = info.Monitor;
-        return r.Left <= m.Left && r.Top <= m.Top && r.Right >= m.Right && r.Bottom >= m.Bottom;
+        const int GwlStyle = -16, WsCaption = 0x00C00000;
+        return IsFullscreen(r, info.Monitor, IsZoomed(window) && (GetWindowLong(window, GwlStyle) & WsCaption) == WsCaption);
     }
+
+    /// <summary>
+    /// Deckt das Fenster den ganzen Monitor ab? Ein maximiertes Fenster mit Titelleiste ragt mit seinem Rahmen über den
+    /// Rand hinaus und deckt ihn ohne sichtbare Taskleiste (Zweitmonitor, automatisch ausgeblendet) auch ab – das ist
+    /// kein Vollbild. Vollbildprogramme liegen genau auf dem Monitor.
+    /// </summary>
+    internal static bool IsFullscreen(Rect r, Rect m, bool maximizedWithCaption) =>
+        r.Left <= m.Left && r.Top <= m.Top && r.Right >= m.Right && r.Bottom >= m.Bottom
+        && !(maximizedWithCaption && r.Left < m.Left && r.Top < m.Top);
 
     // ---------- Steuerung je Spieler ----------
 

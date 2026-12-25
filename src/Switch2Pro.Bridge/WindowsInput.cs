@@ -30,10 +30,18 @@ internal static class WindowsInput
     [DllImport("user32.dll", SetLastError = true)]
     private static extern uint SendInput(uint count, INPUT[] inputs, int size);
 
-    private static void Send(params INPUT[] inputs)
+    private static int Send(params INPUT[] inputs) =>
+        inputs.Length > 0 ? (int)SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>()) : 0;
+
+    /// <summary>Gedrückte Tasten und Maustasten; wiederholt ein Loslassen, das Windows nicht angenommen hat.</summary>
+    private static readonly HeldInputs Held = new(events => Send(events.Select(e =>
+        e.Input.Mouse ? Mouse(ButtonFlag((MouseButton)e.Input.Code, e.Down)) : Key(e.Input.Code, !e.Down)).ToArray()));
+
+    static WindowsInput()
     {
-        if (inputs.Length > 0)
-            SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>());
+        // Absturz oder Ende ohne geordnetes Aufräumen: keine Taste gedrückt zurücklassen.
+        AppDomain.CurrentDomain.UnhandledException += (_, _) => Held.ReleaseAll();
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => Held.ReleaseAll();
     }
 
     private static INPUT Mouse(uint flags, int dx = 0, int dy = 0, int data = 0) =>
@@ -56,9 +64,10 @@ internal static class WindowsInput
 
     public enum MouseButton { Left, Right, Middle }
 
-    public static void MouseButtonState(MouseButton button, bool down)
-    {
-        uint flags = (button, down) switch
+    public static void MouseButtonState(MouseButton button, bool down) => Held.Set([new HeldInput(true, (ushort)button)], down);
+
+    private static uint ButtonFlag(MouseButton button, bool down) =>
+        (button, down) switch
         {
             (MouseButton.Left, true) => MOUSEEVENTF_LEFTDOWN,
             (MouseButton.Left, false) => MOUSEEVENTF_LEFTUP,
@@ -67,8 +76,6 @@ internal static class WindowsInput
             (MouseButton.Middle, true) => MOUSEEVENTF_MIDDLEDOWN,
             _ => MOUSEEVENTF_MIDDLEUP,
         };
-        Send(Mouse(flags));
-    }
 
     /// <summary>Mausrad: 120 = eine Raste nach oben.</summary>
     public static void Wheel(int amount)
@@ -97,11 +104,8 @@ internal static class WindowsInput
     private static bool IsExtended(ushort vk) => vk is >= 0x21 and <= 0x2E or 0x5B or 0x5C or 0xA3 or 0xA5;
 
     /// <summary>Tastenkombination drücken (Zusatztasten zuerst) oder loslassen (umgekehrte Reihenfolge).</summary>
-    public static void Combo(IReadOnlyList<ushort> keys, bool down)
-    {
-        var inputs = (down ? keys : keys.Reverse()).Select(k => Key(k, !down)).ToArray();
-        Send(inputs);
-    }
+    public static void Combo(IReadOnlyList<ushort> keys, bool down) =>
+        Held.Set((down ? keys : keys.Reverse()).Select(k => new HeldInput(false, k)).ToList(), down);
 
     /// <summary>
     /// „Ctrl+Shift+S“, „Alt+Tab“, „F5“, „Space“, „5“ … → virtuelle Tastencodes (Zusatztasten zuerst).
