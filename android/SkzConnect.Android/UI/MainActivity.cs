@@ -30,7 +30,8 @@ public interface IPage
 /// öffnet sich stattdessen der Einrichtungs-Assistent.
 /// </summary>
 [Activity(Label = "@string/app_name", MainLauncher = true, Exported = true, LaunchMode = LaunchMode.SingleTop,
-    Theme = "@style/AppTheme", ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode)]
+    Theme = "@style/AppTheme", ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize |
+        ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.UiMode)]
 public sealed class MainActivity : AppCompatActivity
 {
     private const int TabControllers = 1, TabSettings = 2, TabHelp = 3;
@@ -42,6 +43,7 @@ public sealed class MainActivity : AppCompatActivity
     private readonly Dictionary<int, IPage> _pages = [];
     private Handler? _ticker;
     private bool _refreshQueued;
+    private bool? _dark;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -77,8 +79,14 @@ public sealed class MainActivity : AppCompatActivity
 
         _pages[TabControllers] = new ControllersPage(this);
         _pages[TabSettings] = new SettingsPage(this);
-        _pages[TabHelp] = new HelpPage(this);
-        Show(TabControllers);
+        var help = new HelpPage(this);
+        _pages[TabHelp] = help;
+        // Von Android neu angelegt (Farbschema, hell/dunkel, Sprache): Reiter, Stelle und offene Hilfethemen behalten.
+        help.OpenTopics = savedInstanceState?.GetStringArray(StateTopics) ?? [];
+        Show(savedInstanceState?.GetInt(StateTab, TabControllers) ?? TabControllers);
+        if (savedInstanceState is not null)
+            ScrollTo(savedInstanceState.GetInt(StateScroll, 0));
+        _dark = Look.IsDark(this);
 
         OnBackPressedDispatcher.AddCallback(this, new BackToControllers(this));
         if (AppPrefs.AutoStart)
@@ -86,6 +94,45 @@ public sealed class MainActivity : AppCompatActivity
         // Nach einem Update: die eingespielte (oder überholte) APK aus dem Download-Ordner entfernen.
         _ = Task.Run(() => UpdateCheck.CleanUp(ApplicationContext!));
         ShowSettingsNotice();
+    }
+
+    private const string StateTab = "tab", StateScroll = "scroll", StateTopics = "topics";
+
+    protected override void OnSaveInstanceState(Bundle outState)
+    {
+        base.OnSaveInstanceState(outState);
+        if (_page is null)
+            return;
+        outState.PutInt(StateTab, _pages.First(p => ReferenceEquals(p.Value, _page)).Key);
+        outState.PutInt(StateScroll, ScrollPosition);
+        outState.PutStringArray(StateTopics, ((HelpPage)_pages[TabHelp]).OpenTopics);
+    }
+
+    /// <summary>System hat zwischen hell und dunkel gewechselt: ganz neu aufbauen, sonst mischen sich alte und neue Farben.</summary>
+    public override void OnConfigurationChanged(global::Android.Content.Res.Configuration newConfig)
+    {
+        base.OnConfigurationChanged(newConfig);
+        if (_dark is { } dark && dark != Look.IsDark(this))
+            Recreate();
+    }
+
+    /// <summary>Gewünschte Stelle, bis die neue Seite vermessen ist (vorher meldet sie immer 0).</summary>
+    private int? _pendingScroll;
+
+    private int ScrollPosition => _pendingScroll ?? _content.GetChildAt(0)?.ScrollY ?? 0;
+
+    private void ScrollTo(int y)
+    {
+        if (_content.GetChildAt(0) is not { } view)
+            return;
+        _pendingScroll = y;
+        view.Post(() =>
+        {
+            if (!ReferenceEquals(view, _content.GetChildAt(0)))
+                return; // inzwischen durch eine neue Seite ersetzt
+            _pendingScroll = null;
+            view.ScrollTo(0, y);
+        });
     }
 
     /// <summary>Einmaliger Hinweis, wenn settings.json beim Laden unlesbar war (siehe <see cref="AppPrefs.TakeSettingsNotice"/>).</summary>
@@ -145,6 +192,7 @@ public sealed class MainActivity : AppCompatActivity
             return true;
         _page = page;
         _toolbar.Title = page.Title; // Seiten liefern ihren Titel schon übersetzt
+        _pendingScroll = null;
         _content.RemoveAllViews();
         _content.AddView(page.Build());
         return true;
@@ -153,13 +201,15 @@ public sealed class MainActivity : AppCompatActivity
     public void ShowControllers() => Show(TabControllers);
     public void ShowHelp() => Show(TabHelp);
 
-    /// <summary>Aktuelle Seite neu aufbauen (z. B. nach geänderten Einstellungen).</summary>
+    /// <summary>Aktuelle Seite an derselben Stelle neu aufbauen (z. B. nach geänderten Einstellungen).</summary>
     public void Rebuild()
     {
         if (_page is null)
             return;
+        int y = ScrollPosition;
         _content.RemoveAllViews();
         _content.AddView(_page.Build());
+        ScrollTo(y);
     }
 
     protected override void OnResume()

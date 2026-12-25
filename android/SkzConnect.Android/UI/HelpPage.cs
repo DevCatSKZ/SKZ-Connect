@@ -15,6 +15,23 @@ public sealed class HelpPage(MainActivity host) : IPage
 {
     public string Title => L.T("Hilfe");
 
+    /// <summary>
+    /// Von Hand auf- bzw. zugeklappte Themen (deutscher Titel → offen). Die Seite wird bei jeder Rückkehr neu gebaut; ohne das
+    /// wäre die Anleitung zu, sobald man aus den Systemeinstellungen zurückkommt.
+    /// </summary>
+    private readonly Dictionary<string, bool> _toggled = [];
+
+    /// <summary>Aufgeklappte Themen zum Merken, wenn Android das Fenster neu anlegt.</summary>
+    public string[] OpenTopics
+    {
+        get => [.. _toggled.Where(t => t.Value).Select(t => t.Key)];
+        set
+        {
+            foreach (string title in value)
+                _toggled[title] = true;
+        }
+    }
+
     public View Build()
     {
         var (scroll, col) = Ui.Page(host);
@@ -137,6 +154,8 @@ public sealed class HelpPage(MainActivity host) : IPage
     /// <summary>Aufklappbare Karte: Titel antippen zeigt/versteckt den Text (<paramref name="open"/>: schon aufgeklappt).</summary>
     private View Topic(string title, string html, View? extra = null, bool open = false)
     {
+        if (_toggled.TryGetValue(title, out bool toggled))
+            open = toggled;
         var header = new LinearLayout(host) { Orientation = Orientation.Horizontal, Clickable = true };
         header.SetGravity(GravityFlags.CenterVertical);
         var titleView = Ui.Title(host, title);
@@ -154,6 +173,7 @@ public sealed class HelpPage(MainActivity host) : IPage
             bool show = body.Visibility != ViewStates.Visible;
             body.Visibility = show ? ViewStates.Visible : ViewStates.Gone;
             arrow.Text = show ? "▴" : "▾";
+            _toggled[title] = show;
         };
         return Ui.Card(host, header, body);
     }
@@ -291,13 +311,20 @@ public sealed class HelpPage(MainActivity host) : IPage
             .Show();
     }
 
+    /// <summary>Dialog nach einer Wartezeit zeigen – nur, wenn das Fenster noch da ist.</summary>
+    private void ShowWhenAlive(Action show) => host.RunOnUiThread(() =>
+    {
+        if (Ui.CanShow(host))
+            show();
+    });
+
     private async Task DownloadAsync()
     {
         Ui.Toast(host, "Lade DevCatSKZ Repository …");
         try
         {
             string where = await KodiRepository.SaveToDownloadsAsync(host);
-            host.RunOnUiThread(() => new MaterialAlertDialogBuilder(host)
+            ShowWhenAlive(() => new MaterialAlertDialogBuilder(host)
                 .SetTitle(L.T("Heruntergeladen"))!
                 .SetMessage(L.F("Gespeichert unter: {0}\n\nIn Kodi: Add-ons → Paket-Symbol → „Aus ZIP-Datei installieren“ → " +
                             "Download → {1}.\n(Vorher in Kodi „Unbekannte Quellen“ erlauben.)", where, KodiRepository.ZipName))!
@@ -320,7 +347,7 @@ public sealed class HelpPage(MainActivity host) : IPage
         try
         {
             await KodiRepository.InstallDirectAsync(host, shell);
-            host.RunOnUiThread(() => new MaterialAlertDialogBuilder(host)
+            ShowWhenAlive(() => new MaterialAlertDialogBuilder(host)
                 .SetTitle(L.T("Fast fertig"))!
                 .SetMessage(L.T("Das Repository liegt jetzt in Kodi. Öffne Kodi und schalte es ein:\n" +
                             "Add-ons → Meine Add-ons → Add-on-Repository → DevCatSKZ Repository → Aktivieren.\n\n" +

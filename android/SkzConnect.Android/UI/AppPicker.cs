@@ -28,6 +28,8 @@ public static class AppPicker
             var apps = Load(host);
             host.RunOnUiThread(() =>
             {
+                if (!Ui.CanShow(host))
+                    return;
                 if (apps.Count == 0)
                     Ui.Toast(host, "Keine passenden Apps gefunden");
                 else
