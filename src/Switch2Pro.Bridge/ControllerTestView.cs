@@ -116,8 +116,7 @@ internal sealed class ControllerTestView : Control, ISelfTranslating, IExtraText
 
         // Unten: gedrückte Tasten und Berichtsrate
         int y = top + stick + S(20);
-        var pressed = _input is null ? "–" : string.Join("  ", Enum.GetValues<ProButtons>()
-            .Where(b => b != ProButtons.None && _input.Buttons.HasFlag(b)).Select(b => b.ToString()));
+        var pressed = string.Join("  ", ControllerOverview.PressedNames(_input, _links));
         TextRenderer.DrawText(g, $"{Tr.T("Gedrückt")}: {(pressed.Length == 0 ? "–" : pressed)}", UiFonts.Body,
             new Rectangle(pad, y, Width - 2 * pad, S(24)), p.Text, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         string rates = string.Join("   ", _links.Select(l => $"{l.Kind.DisplayName()}: {l.ReportRate:F0} {Tr.T("Berichte/s")}"));

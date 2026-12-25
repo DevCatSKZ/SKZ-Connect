@@ -99,6 +99,11 @@ internal static partial class Tr
             return english;
         if (german.StartsWith("Standard: ", StringComparison.Ordinal))
             return DefaultWord(lang) + ": " + T(german["Standard: ".Length..]);
+        // Bluetooth-Problem mit angehängtem Tipp: getrennt übersetzen, sonst nimmt „Bluetooth nicht verfügbar: …“ den
+        // Tipp als Teil der (von Windows stammenden) Fehlermeldung und lässt ihn deutsch.
+        string hint = " " + ControllerManager.AdapterHint("");
+        if (german.Length > hint.Length && german.EndsWith(hint, StringComparison.Ordinal))
+            return T(german[..^hint.Length]) + " " + T(hint[1..]);
         foreach (var arr in new[] { PatternsFor(lang), Patterns })
         {
             if (arr is null)

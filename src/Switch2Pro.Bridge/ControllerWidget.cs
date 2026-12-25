@@ -39,7 +39,11 @@ internal sealed class ControllerWidget : Form
         DoubleBuffered = true;
         Text = "SKZ Connect Widget";
         _timer.Tick += (_, _) => UpdateContent(force: false);
-        _menu.Opening += (_, _) => BuildMenu();
+        _menu.Opening += (_, e) =>
+        {
+            BuildMenu();
+            e.Cancel = false; // beim ersten Mal ist das Menü noch leer – WinForms bräche das Öffnen sonst ab
+        };
         ContextMenuStrip = _menu;
         UpdateContent(force: true);
         PlaceInitially();

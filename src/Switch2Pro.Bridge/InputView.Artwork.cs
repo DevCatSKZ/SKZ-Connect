@@ -28,19 +28,74 @@ internal sealed partial class InputView
             + (first.Upright ? "_hochkant" : "_quer");
     }
 
-    private ArtworkLayer BeginArtwork(Graphics g)
+    /// <summary>
+    /// Controllerbild in Zielgröße samt Hintergrund. Das Verkleinern der großen Vorlage kostet je Bild rund 15 ms
+    /// Rechenzeit – darum einmal je Bild, Größe und Hintergrund und danach nur noch kopieren. Je Ansicht höchstens eines.
+    /// </summary>
+    private Bitmap? _scaledArtwork;
+    private (string Name, Size Size, Color Back) _scaledFor;
+
+    /// <summary>Größere Ansichten (Pixel) direkt zeichnen statt zwischenzuspeichern (16 MB).</summary>
+    private const int MaxScaledPixels = 4_000_000;
+
+    private void ReleaseScaledArtwork()
+    {
+        _scaledArtwork?.Dispose();
+        _scaledArtwork = null;
+    }
+
+    /// <summary>Controllerbild zeichnen (in Pixeln des Steuerelements, vor der Skalierung); false = keine Bildressource.</summary>
+    private bool DrawArtwork(Graphics g)
     {
         var name = CurrentArtworkName();
         if (!ArtworkCache.TryGetValue(name, out var image))
         {
             using var stream = typeof(InputView).Assembly.GetManifestResourceStream($"ControllerArt.{name}.png");
             if (stream is null)
-                return default; // Vektor-Rückfall für unvollständige Entwicklungs-Builds.
+                return false; // Vektor-Rückfall für unvollständige Entwicklungs-Builds.
             using var source = Image.FromStream(stream);
             ArtworkCache[name] = image = new Bitmap(source);
         }
+        if (Width <= 0 || Height <= 0 || (long)Width * Height > MaxScaledPixels)
+        {
+            ReleaseScaledArtwork();
+            ScaleArtwork(g, image);
+            return true;
+        }
+        var wanted = (name, Size, Back);
+        if (_scaledArtwork is null || _scaledFor != wanted)
+        {
+            ReleaseScaledArtwork();
+            var scaled = new Bitmap(Width, Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+            using (var target = Graphics.FromImage(scaled))
+            {
+                target.Clear(Back);
+                ScaleArtwork(target, image);
+            }
+            _scaledArtwork = scaled;
+            _scaledFor = wanted;
+        }
+        var state = g.Save();
+        g.InterpolationMode = InterpolationMode.NearestNeighbor; // 1 : 1
+        g.CompositingMode = CompositingMode.SourceCopy;
+        g.DrawImage(_scaledArtwork, new Rectangle(0, 0, Width, Height));
+        g.Restore(state);
+        return true;
+    }
+
+    private void ScaleArtwork(Graphics g, Image image)
+    {
+        var state = g.Save();
+        ApplyScale(g);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
         g.DrawImage(image, ArtworkCanvas);
+        g.Restore(state);
+    }
+
+    /// <summary>Ab hier nur noch aktive Bedienelemente über das Bild zeichnen.</summary>
+    private ArtworkLayer BeginArtwork(Graphics g)
+    {
         _artworkVisible = true;
         var state = g.Save();
         g.SetClip(RectangleF.Empty);

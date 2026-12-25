@@ -59,6 +59,10 @@ internal static partial class Theme
     /// <summary>Text auf Akzentflächen: schwarz auf hellem Akzent (Windows dunkel), sonst weiß.</summary>
     public static Color OnAccent => Decoration is { } d && (Dark || ActiveScheme.Id == "tageslicht")
         ? C(d.OnAccent) : Luminance(Accent) > 0.36f ? Color.Black : Color.White;
+    /// <summary>Text auf einer Fläche in <see cref="Accent"/> (gewählter Listeneintrag): <see cref="OnAccent"/>, wenn der
+    /// Kontrast reicht (4,5 : 1), sonst Schwarz oder Weiß – was besser lesbar ist.</summary>
+    public static Color SelectionText => Contrast(OnAccent, Accent) >= 4.5f ? OnAccent
+        : Contrast(Color.Black, Accent) >= Contrast(Color.White, Accent) ? Color.Black : Color.White;
     /// <summary>Gedrückte Tasten in der Controller-Grafik.</summary>
     public static Color Pressed => AccentLine;
     /// <summary>Neon-Effekte (Verläufe, Leuchten) aktiv? Im Windows-Schema aus.</summary>
@@ -307,7 +311,7 @@ internal static partial class Theme
         bool editField = (e.State & DrawItemState.ComboBoxEdit) != 0;
         bool selected = !editField && (e.State & DrawItemState.Selected) != 0;
         var back = selected ? Accent : combo.Enabled ? Current.SurfaceHover : Current.Surface;
-        var fore = selected ? OnAccent : combo.Enabled ? Current.Text : Current.TextMuted;
+        var fore = selected ? SelectionText : combo.Enabled ? Current.Text : Current.TextMuted;
         using (var brush = new SolidBrush(back))
             e.Graphics.FillRectangle(brush, e.Bounds);
         if (e.Index >= 0)

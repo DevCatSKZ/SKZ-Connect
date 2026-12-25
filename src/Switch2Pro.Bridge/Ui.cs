@@ -421,6 +421,9 @@ internal sealed class Heading : Control, IHeightForWidth, ISelfTranslating
         TabStop = false;
     }
 
+    protected override AccessibleObject CreateAccessibilityInstance() =>
+        new UiAccessible(this, AccessibleRole.StaticText) { Label = () => Text, Details = () => _subtitle is null ? null : Sub };
+
     /// <summary>Seitenüberschrift (groß) – im Gegensatz zu den Gruppenüberschriften darunter.</summary>
     internal bool IsPage { get; }
 
@@ -472,7 +475,17 @@ internal sealed class SettingRow : Control, IHeightForWidth, IExtraTexts, ISelfT
 
     /// <summary>Zeile, die wie ein Link zu einer anderen Seite führt (mit Pfeil rechts).</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public bool Navigates { get; init; }
+    public bool Navigates
+    {
+        get => _navigates;
+        init
+        {
+            _navigates = value;
+            TabStop = value; // auch mit der Tastatur erreichbar
+        }
+    }
+
+    private readonly bool _navigates;
 
     public SettingRow(string title, string? description = null, Control? content = null, string? glyph = null)
     {
@@ -483,9 +496,11 @@ internal sealed class SettingRow : Control, IHeightForWidth, IExtraTexts, ISelfT
         _glyph = glyph;
         _content = content;
         BackColor = Theme.Current.Surface;
+        SetStyle(ControlStyles.StandardDoubleClick, false); // schneller zweiter Klick ist ein Klick, kein Doppelklick
         TabStop = false;
         if (content is not null)
         {
+            UiAccess.NameInputs(content, title);
             content.BackColor = Theme.Current.Surface;
             Controls.Add(content);
             // Wächst das Bedienelement (z. B. Auswahlfeld passt sich der Übersetzung an), Zeile und Gruppe neu anordnen.
@@ -588,7 +603,38 @@ internal sealed class SettingRow : Control, IHeightForWidth, IExtraTexts, ISelfT
         if (Navigates)
             TextRenderer.DrawText(g, Glyph.Chevron, Glyph.Font(10f), new Rectangle(Width - Pad - UiScale.Px(20), 0, UiScale.Px(20), Height), p.Text,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
+        if (Navigates && Focused && ShowFocusCues)
+            using (var pen = new Pen(p.Text, 1.5f))
+            using (var path = Theme.RoundedRect(new RectangleF(3, 3, Width - 7, Height - 7), UiScale.Px(4)))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.DrawPath(pen, path);
+            }
     }
+
+    protected override AccessibleObject CreateAccessibilityInstance() =>
+        new UiAccessible(this, Navigates ? AccessibleRole.Link : AccessibleRole.Grouping)
+        {
+            Label = () => Text,
+            Details = () => _description is null ? null : Tr.T(_description),
+            Invoke = () => { if (Navigates) OnClick(EventArgs.Empty); },
+        };
+
+    protected override void OnClick(EventArgs e)
+    {
+        if (UiAccess.IsPrimary(e))
+            base.OnClick(e);
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (Navigates && e.KeyCode is (Keys.Enter or Keys.Space))
+            OnClick(EventArgs.Empty);
+    }
+
+    protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
+    protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
 
     protected override void OnMouseEnter(EventArgs e)
     {
@@ -615,6 +661,7 @@ internal sealed class ToggleSwitch : Control, ISelfTranslating
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint
                  | ControlStyles.Selectable | ControlStyles.StandardClick, true);
+        SetStyle(ControlStyles.StandardDoubleClick, false); // zwei schnelle Klicks schalten zweimal um
         // Breite nach dem längsten übersetzten Zustand („Ein“/„Aus“) plus Schalter; alles in der aktuellen Skalierung.
         int label = Math.Max(TextRenderer.MeasureText(Tr.T("Ein"), UiFonts.Body).Width, TextRenderer.MeasureText(Tr.T("Aus"), UiFonts.Body).Width);
         Size = new Size(Math.Max(UiScale.Px(96), label + UiScale.Px(56)), UiScale.Px(24));
@@ -638,6 +685,7 @@ internal sealed class ToggleSwitch : Control, ISelfTranslating
             _checked = value;
             _knob.Target = value ? 1 : 0;
             Invalidate();
+            AccessibilityNotifyClients(AccessibleEvents.StateChange, -1);
             CheckedChanged?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -645,8 +693,17 @@ internal sealed class ToggleSwitch : Control, ISelfTranslating
     protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); _hover = true; Invalidate(); }
     protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); _hover = false; Invalidate(); }
 
+    protected override AccessibleObject CreateAccessibilityInstance() => new UiAccessible(this, AccessibleRole.CheckButton)
+    {
+        Reading = () => Tr.T(_checked ? "Ein" : "Aus"),
+        States = () => _checked ? AccessibleStates.Checked : AccessibleStates.None,
+        Invoke = () => Checked = !Checked,
+    };
+
     protected override void OnClick(EventArgs e)
     {
+        if (!UiAccess.IsPrimary(e))
+            return;
         base.OnClick(e);
         if (Enabled)
         {
@@ -744,9 +801,13 @@ internal sealed class Slider : Control, ISelfTranslating
                 return;
             _value = v;
             Invalidate();
+            AccessibilityNotifyClients(AccessibleEvents.ValueChange, -1);
             ValueChanged?.Invoke(this, EventArgs.Empty);
         }
     }
+
+    protected override AccessibleObject CreateAccessibilityInstance() =>
+        new UiAccessible(this, AccessibleRole.Slider) { Reading = () => Tr.T(Format(_value)) };
 
     private RectangleF Track => new(UiScale.Px(10f), Height / 2f - UiScale.Px(2f), Width - ValueWidth - UiScale.Px(20), UiScale.Px(4f));
 
@@ -884,6 +945,8 @@ internal sealed class Segmented : Control, IExtraTexts, ISelfTranslating
             _selected = value;
             _slide.Target = value;
             Invalidate();
+            if (Focused)
+                AccessibilityNotifyClients(AccessibleEvents.Focus, value);
             SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -896,6 +959,11 @@ internal sealed class Segmented : Control, IExtraTexts, ISelfTranslating
         return new Rectangle(x, inset, TextRenderer.MeasureText(Tr.T(_options[i]), UiFonts.Body).Width + CellPad, Height - 2 * inset);
     }
 
+    protected override AccessibleObject CreateAccessibilityInstance() =>
+        new UiListAccessible(this, AccessibleRole.Grouping, AccessibleRole.RadioButton,
+            () => _options.Select((o, i) => new UiAccessItem(Tr.T(o), Cell(i), i == _selected, () => SelectedIndex = i)).ToList())
+        { Reading = () => _selected < _options.Length ? Tr.T(_options[_selected]) : "" };
+
     private int HitTest(Point pt)
     {
         for (int i = 0; i < _options.Length; i++)
@@ -907,6 +975,8 @@ internal sealed class Segmented : Control, IExtraTexts, ISelfTranslating
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
+        if (e.Button != MouseButtons.Left)
+            return;
         Focus();
         int i = HitTest(e.Location);
         if (i >= 0 && Enabled)
@@ -931,7 +1001,13 @@ internal sealed class Segmented : Control, IExtraTexts, ISelfTranslating
         if (e.KeyCode == Keys.Right) SelectedIndex = Math.Min(_options.Length - 1, _selected + 1);
     }
 
-    protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
+    protected override void OnGotFocus(EventArgs e)
+    {
+        base.OnGotFocus(e);
+        Invalidate();
+        AccessibilityNotifyClients(AccessibleEvents.Focus, _selected);
+    }
+
     protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -993,6 +1069,7 @@ internal sealed class GlyphButton : Control, ISelfTranslating
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint
                  | ControlStyles.Selectable | ControlStyles.StandardClick, true);
+        SetStyle(ControlStyles.StandardDoubleClick, false); // schneller zweiter Klick ist ein Klick, kein Doppelklick
         Text = text;
         _glyph = glyph;
         Accent = accent;
@@ -1011,7 +1088,27 @@ internal sealed class GlyphButton : Control, ISelfTranslating
     public bool Checked
     {
         get => _checked;
-        set { _checked = value; Invalidate(); }
+        set
+        {
+            if (_checked == value)
+                return;
+            _checked = value;
+            Invalidate();
+            AccessibilityNotifyClients(AccessibleEvents.StateChange, -1);
+        }
+    }
+
+    protected override AccessibleObject CreateAccessibilityInstance() => new UiAccessible(this, AccessibleRole.PushButton)
+    {
+        Label = () => Text,
+        States = () => Toggle && _checked ? AccessibleStates.Pressed : AccessibleStates.None,
+        Invoke = () => OnClick(EventArgs.Empty),
+    };
+
+    protected override void OnClick(EventArgs e)
+    {
+        if (UiAccess.IsPrimary(e))
+            base.OnClick(e);
     }
 
     public void FitWidth()
@@ -1037,7 +1134,7 @@ internal sealed class GlyphButton : Control, ISelfTranslating
 
     protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); _hoverAnim.Target = 1; Invalidate(); }
     protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); _down = false; _hoverAnim.Target = 0; Invalidate(); }
-    protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); _down = true; Invalidate(); }
+    protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); _down = e.Button == MouseButtons.Left; Invalidate(); }
     protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); _down = false; Invalidate(); }
     protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
     protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
@@ -1142,6 +1239,8 @@ internal sealed class PivotTabs : Control, IExtraTexts, ISelfTranslating
                 return;
             _selected = value;
             Invalidate();
+            if (Focused)
+                NotifyFocusedTab();
             SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -1159,9 +1258,19 @@ internal sealed class PivotTabs : Control, IExtraTexts, ISelfTranslating
         }
     }
 
+    protected override AccessibleObject CreateAccessibilityInstance() =>
+        new UiListAccessible(this, AccessibleRole.PageTabList, AccessibleRole.PageTab,
+            () => Cells().Select(c => new UiAccessItem(Tr.T(_tabs[c.Index].Text), c.Bounds, c.Index == _selected, () => SelectedIndex = c.Index)).ToList());
+
+    /// <summary>Bildschirmleser: gewählten Reiter ansagen (gezählt werden nur die sichtbaren).</summary>
+    private void NotifyFocusedTab() =>
+        AccessibilityNotifyClients(AccessibleEvents.Focus, Cells().Select(c => c.Index).ToList().IndexOf(_selected));
+
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
+        if (e.Button != MouseButtons.Left)
+            return;
         foreach (var (i, r) in Cells())
             if (r.Contains(e.Location))
                 SelectedIndex = i;
@@ -1187,7 +1296,7 @@ internal sealed class PivotTabs : Control, IExtraTexts, ISelfTranslating
         if (e.KeyCode == Keys.Right && pos < shown.Count - 1) SelectedIndex = shown[pos + 1];
     }
 
-    protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
+    protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); NotifyFocusedTab(); }
     protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -1243,9 +1352,12 @@ internal sealed class NavItem : Control, ISelfTranslating
         TabStop = true;
         Margin = new Padding(0, 0, 0, UiScale.Px(4));
         _hoverAnim = new Anim(this);
+        _select = select;
         MouseDown += (_, e) =>
         {
-            if (e.Button == MouseButtons.Left && Expandable && e.X >= Width - UiScale.Px(34))
+            if (e.Button != MouseButtons.Left)
+                return;
+            if (Expandable && e.X >= Width - UiScale.Px(34))
                 ExpandToggled?.Invoke();
             else
                 select();
@@ -1268,8 +1380,23 @@ internal sealed class NavItem : Control, ISelfTranslating
     public bool Expanded
     {
         get => _expanded;
-        set { _expanded = value; Invalidate(); }
+        set
+        {
+            _expanded = value;
+            Invalidate();
+            AccessibilityNotifyClients(AccessibleEvents.StateChange, -1);
+        }
     }
+
+    private readonly Action _select;
+
+    protected override AccessibleObject CreateAccessibilityInstance() => new UiAccessible(this, AccessibleRole.OutlineItem)
+    {
+        Label = () => Text,
+        States = () => (_selected ? AccessibleStates.Selected : AccessibleStates.None)
+                       | (!Expandable ? AccessibleStates.None : _expanded ? AccessibleStates.Expanded : AccessibleStates.Collapsed),
+        Invoke = _select,
+    };
 
     /// <summary>Klick auf den Pfeil rechts (Auf-/Zuklappen ohne die Seite zu wechseln).</summary>
     public event Action? ExpandToggled;
@@ -1348,6 +1475,7 @@ internal sealed class NavSubItem : Control, ISelfTranslating
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint
                  | ControlStyles.Selectable | ControlStyles.ResizeRedraw, true);
+        SetStyle(ControlStyles.StandardDoubleClick, false);
         Text = text;
         Height = UiScale.Px(32);
         Enabled = select is not null;
@@ -1360,6 +1488,22 @@ internal sealed class NavSubItem : Control, ISelfTranslating
             KeyDown += (_, e) => { if (e.KeyCode is Keys.Enter or Keys.Space) select(); };
         }
     }
+
+    protected override AccessibleObject CreateAccessibilityInstance() => new UiAccessible(this, AccessibleRole.OutlineItem)
+    {
+        Label = () => Text,
+        States = () => _selected ? AccessibleStates.Selected : AccessibleStates.None,
+        Invoke = () => OnClick(EventArgs.Empty),
+    };
+
+    protected override void OnClick(EventArgs e)
+    {
+        if (UiAccess.IsPrimary(e))
+            base.OnClick(e);
+    }
+
+    protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
+    protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
 
     /// <summary>Gewählter Unterpunkt: Akzentmarke links, gleiche Füllung wie <see cref="NavItem.Selected"/>.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -1394,6 +1538,10 @@ internal sealed class NavSubItem : Control, ISelfTranslating
         TextRenderer.DrawText(g, Tr.T(Text), UiFonts.Small, new Rectangle(UiScale.Px(48), 0, Width - UiScale.Px(62), Height),
             Enabled ? p.Text : p.TextMuted,
             TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+        if (Focused && ShowFocusCues)
+            using (var pen = new Pen(p.Text, 1.5f))
+            using (var path = Theme.RoundedRect(new RectangleF(1.5f, 1.5f, Width - 3.5f, Height - 3.5f), 5))
+                g.DrawPath(pen, path);
     }
 }
 

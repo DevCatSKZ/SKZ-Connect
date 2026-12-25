@@ -18,6 +18,11 @@ internal sealed class ConnectOverlay : Form
     private readonly IControllerLink _link;
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 15 };
     private long _shownAt;
+    /// <summary>Platz im Stapel (0 = oben); bleibt bis zum Ausblenden belegt.</summary>
+    private int _slot;
+
+    /// <summary>Oberster freier Platz – nicht die Anzahl: ist eine ältere Einblendung schon weg, läge die neue sonst auf einer anderen.</summary>
+    internal static int FreeSlot(IReadOnlyCollection<int> used) => Enumerable.Range(0, used.Count + 1).First(i => !used.Contains(i));
 
     private ConnectOverlay(int player, string name, IControllerLink link)
     {
@@ -55,10 +60,10 @@ internal sealed class ConnectOverlay : Form
     {
         foreach (var old in Open.Where(o => o.IsDisposed).ToList())
             Open.Remove(old);
-        var overlay = new ConnectOverlay(player.Index + 1, player.DisplayName(settings), link);
+        var overlay = new ConnectOverlay(player.Index + 1, player.DisplayName(settings), link) { _slot = FreeSlot(Open.Select(o => o._slot).ToList()) };
         var area = Screen.PrimaryScreen?.WorkingArea ?? new Rectangle(0, 0, 1280, 720);
         int gap = UiScale.Px(12);
-        int y = area.Top + gap + Open.Count * (overlay.Height + UiScale.Px(8));
+        int y = area.Top + gap + overlay._slot * (overlay.Height + UiScale.Px(8));
         overlay.Location = new Point(area.Right - overlay.Width - gap, y);
         Open.Add(overlay);
         overlay.Show();

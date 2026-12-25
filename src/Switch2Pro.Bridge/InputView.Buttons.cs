@@ -7,7 +7,9 @@ namespace Switch2Pro.Bridge;
 internal sealed partial class InputView
 {
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public bool ButtonsOnly { get; set; }
+    public bool ButtonsOnly { get => _buttonsOnly; set => Set(ref _buttonsOnly, value); }
+
+    private bool _buttonsOnly;
 
     internal readonly record struct ButtonIndicator(string Label, bool Active, float? Level = null);
 
