@@ -12,7 +12,7 @@ public sealed class Player : IDisposable
 {
     private readonly object _lock = new();
     private readonly Dictionary<Switch2Device, ControllerState> _states = [];
-    private IVirtualPad? _pad;
+    private readonly OutputSlot _output;
 
     public int Index { get; set; }
     public List<Switch2Device> Devices { get; } = [];
@@ -21,9 +21,16 @@ public sealed class Player : IDisposable
     /// <summary>Zuletzt ausgegebener Gamepad-Zustand (für die Testanzeige).</summary>
     public GamepadState LastGamepad { get; private set; }
     public PadInput? LastInput { get; private set; }
-    public bool HasOutput => _pad is not null;
+    public bool HasOutput => _output.Active;
 
-    public Player(int index) => Index = index;
+    /// <summary>Virtueller Controller ausgefallen – der Dienst legt ihn neu an.</summary>
+    public bool OutputBroken => _output.Broken;
+
+    public Player(int index)
+    {
+        Index = index;
+        _output = new OutputSlot(OnRumble);
+    }
 
     public string Name => IsPair ? "Joy-Con-Paar" : Texts.ShortName(Devices.FirstOrDefault()?.Kind ?? ControllerKind.Unknown);
 
@@ -78,18 +85,8 @@ public sealed class Player : IDisposable
         Devices.Count == 1 && Devices[0].Kind.IsJoyCon() && device.Kind.IsJoyCon()
         && Devices[0].Kind.IsLeftJoyCon() != device.Kind.IsLeftJoyCon();
 
-    public void AttachOutput(IVirtualPad? pad)
-    {
-        lock (_lock)
-        {
-            if (_pad is not null)
-                _pad.Rumble -= OnRumble;
-            _pad?.Dispose();
-            _pad = pad;
-            if (_pad is not null)
-                _pad.Rumble += OnRumble;
-        }
-    }
+    /// <summary>Ausgabe setzen bzw. ersetzen; ist der Spieler schon getrennt, wird <paramref name="pad"/> sofort entsorgt.</summary>
+    public void AttachOutput(IVirtualPad? pad) => _output.Attach(pad);
 
     public void Add(Switch2Device device)
     {
@@ -159,7 +156,7 @@ public sealed class Player : IDisposable
         DsuServer.Instance?.Publish(Index, Mac, gamepad, input);
         try
         {
-            _pad?.Update(gamepad);
+            _output.Update(gamepad);
         }
         catch (Exception e)
         {
@@ -232,7 +229,7 @@ public sealed class Player : IDisposable
 
     public void Dispose()
     {
-        AttachOutput(null);
+        _output.Close();
         _macros.Clear();
         foreach (var d in Devices.ToList())
             d.Dispose();

@@ -39,6 +39,10 @@ public sealed class ControllerService : Service
     /// <summary>Nach Fehlschlägen zunehmend lange Pause vor dem nächsten Versuch (Fehlversuche, Pause bis).</summary>
     private readonly ConcurrentDictionary<string, (int Failures, long Until)> _retry = new();
     private readonly CancellationTokenSource _cts = new();
+    /// <summary>Weckt <see cref="WatchOutputAsync"/>, wenn ein virtueller Controller ausgefallen ist.</summary>
+    private readonly SemaphoreSlim _outputWake = new(0, 1);
+    private readonly Backoff _padRepair = new(2_000, 300_000, 600_000);
+    private readonly Backoff _scanRetry = new(30_000, 30_000, 60_000);
     private BluetoothStateReceiver? _btReceiver;
     private Kodi.KodiStatusWriter? _kodiStatus;
 
@@ -85,6 +89,7 @@ public sealed class ControllerService : Service
         _btReceiver = new BluetoothStateReceiver(this);
         RegisterReceiver(_btReceiver, new IntentFilter(BluetoothAdapter.ActionStateChanged));
         OutputRouter.Changed += UpdateNotification;
+        OutputRouter.PadBroken += WakeOutputWatch;
         TouchService.StateChanged += OnTouchStateChanged;
         _kodiStatus = new Kodi.KodiStatusWriter(this);
         _kodiStatus.Start();
@@ -150,6 +155,7 @@ public sealed class ControllerService : Service
             Log.Error("Controller-Dienst konnte nicht starten", e);
         }
         _scanner.Stop();
+        EndNotification();
         StopForeground(StopForegroundFlags.Remove);
         StopSelf();
         return false;
@@ -164,6 +170,18 @@ public sealed class ControllerService : Service
     {
         try
         {
+            // Root-Freigabe gilt nur für den laufenden Prozess – nach einem Neustart einmal still übernehmen.
+            if (AppPrefs.Mode is OutputPath.Root or OutputPath.Auto)
+            {
+                try
+                {
+                    await RootShell.Instance.RestorePermissionAsync().WaitAsync(TimeSpan.FromSeconds(20), ct);
+                }
+                catch (TimeoutException)
+                {
+                    Log.Warn("Root: keine Antwort auf die Prüfung der Freigabe");
+                }
+            }
             while (!ct.IsCancellationRequested)
             {
                 var before = OutputRouter.Shell;
@@ -171,7 +189,8 @@ public sealed class ControllerService : Service
                 if (before is null || lost)
                 {
                     var now = await OutputRouter.ResolveAsync(interactive: false);
-                    if (now is not null && now != before)
+                    // „lost“: Shizuku war kurz weg und ist schon wieder da – die alten hid-Prozesse sind trotzdem tot.
+                    if (now is not null && (now != before || lost))
                     {
                         Log.Info($"Ausgabeweg bereit: {now.Name}");
                         await ReapplyOutputAsync();
@@ -179,14 +198,37 @@ public sealed class ControllerService : Service
                     else if (lost && now is null)
                     {
                         Log.Warn($"{before!.Name} nicht mehr verfügbar – virtuelle Controller pausiert");
-                        RaiseChanged();
+                        await RecreatePadsAsync(_ => true); // tote Pads entfernen (Touch bleibt)
                     }
                 }
-                await Task.Delay(before is null || lost ? 2000 : 15000, ct);
+                int wait = before is null || lost ? 2000 : 15000;
+                if (Players.Any(p => p.OutputBroken))
+                {
+                    if (OutputRouter.Shell is { } shell && shell.HasPermission()
+                        && _padRepair.TryBegin(System.Environment.TickCount64))
+                    {
+                        Log.Info("Ausgefallenen virtuellen Controller neu anlegen");
+                        await RecreatePadsAsync(p => p.OutputBroken);
+                    }
+                    wait = 2000;
+                }
+                await _outputWake.WaitAsync(wait, ct);
             }
         }
         catch (System.OperationCanceledException)
         {
+        }
+    }
+
+    private void WakeOutputWatch()
+    {
+        try
+        {
+            _outputWake.Release();
+        }
+        catch (SemaphoreFullException)
+        {
+            // ist schon geweckt
         }
     }
 
@@ -207,6 +249,8 @@ public sealed class ControllerService : Service
                 {
                     if (_scanner is { Scanning: true, LowPower: false } && System.Environment.TickCount64 >= _fastScanUntil)
                         UpdateScanning(); // schnelles Suchfenster abgelaufen → stromsparend weitersuchen
+                    else if (!_scanner.Scanning && BluetoothOn && _scanRetry.TryBegin(System.Environment.TickCount64))
+                        UpdateScanning(); // Suche von Android abgelehnt oder abgebrochen → erneut versuchen
                     foreach (var player in Players)
                     {
                         if (player.CheckBattery() is { } warning)
@@ -230,6 +274,8 @@ public sealed class ControllerService : Service
 
     private void StartAsForeground()
     {
+        lock (_notifyLock)
+            _ending = false;
         var n = BuildNotification();
         if (OperatingSystem.IsAndroidVersionAtLeast(29))
             StartForeground(NotificationId, n, ForegroundService.TypeConnectedDevice);
@@ -351,9 +397,24 @@ public sealed class ControllerService : Service
                 NoteFailure(f.Address);
                 return;
             }
-            _retry.TryRemove(f.Address, out _); // Fehlerzähler bei Erfolg zurücksetzen
             _bondCache.TryRemove(f.Address, out _); // evtl. gerade neu gekoppelt
-            AddToPlayer(device);
+            bool added = false;
+            try
+            {
+                added = AddToPlayer(device);
+            }
+            finally
+            {
+                if (!added)
+                {
+                    OnLost(device); // falls schon einem Spieler zugeordnet
+                    device.Dispose();
+                }
+            }
+            if (added)
+                _retry.TryRemove(f.Address, out _); // Fehlerzähler bei Erfolg zurücksetzen
+            else
+                NoteFailure(f.Address);
         }
         catch (Exception e) when (!_cts.IsCancellationRequested)
         {
@@ -376,13 +437,16 @@ public sealed class ControllerService : Service
         _retry[address] = (failures, System.Environment.TickCount64 + delay);
     }
 
-    private void AddToPlayer(Switch2Device device)
+    /// <summary>Controller einem Spieler zuordnen. false = kein Platz frei oder der Dienst endet gerade.</summary>
+    private bool AddToPlayer(Switch2Device device)
     {
         var settings = AppPrefs.Settings;
         Player player;
         bool pairing = false;
         lock (_players)
         {
+            if (_cts.IsCancellationRequested)
+                return false; // OnDestroy hat die Spieler schon abgebaut
             var partner = settings.CombineJoyCons && !settings.IsSingleJoyCon(device.Address)
                 ? _players.FirstOrDefault(p => p.CanPairWith(device))
                 : null;
@@ -393,7 +457,12 @@ public sealed class ControllerService : Service
             }
             else
             {
-                int index = Enumerable.Range(0, 8).First(i => _players.All(p => p.Index != i));
+                int index = Enumerable.Range(0, 8).Where(i => _players.All(p => p.Index != i)).FirstOrDefault(-1);
+                if (index < 0)
+                {
+                    Log.Warn($"{device.Address}: alle acht Spielerplätze sind belegt – nicht übernommen");
+                    return false;
+                }
                 player = new Player(index);
                 _players.Add(player);
                 _players.Sort((a, b) => a.Index.CompareTo(b.Index));
@@ -402,6 +471,12 @@ public sealed class ControllerService : Service
         }
         device.StateReceived += player.OnState;
         device.Lost += OnLost;
+        if (device.IsLost)
+        {
+            // Abbruch zwischen Einrichtung und Anmeldung: Das Ereignis kam ohne Empfänger und wiederholt sich nicht.
+            OnLost(device);
+            return true;
+        }
         KnownControllers.Remember(device.Address, device.Kind, device.SerialNumber);
         if (!pairing)
             player.AttachOutput(OutputRouter.CreatePad(player.Index, L.F("SKZ Connect Spieler {0}", player.Index + 1)));
@@ -411,6 +486,7 @@ public sealed class ControllerService : Service
             : $"{Texts.ShortName(device.Kind)} verbunden (Spieler {player.Index + 1})");
         UpdateScanning();
         RaiseChanged();
+        return true;
     }
 
     private void OnLost(Switch2Device device)
@@ -449,7 +525,11 @@ public sealed class ControllerService : Service
             none = _players.Count == 0;
         }
         Quiet(player);
-        _ = Task.Run(player.Dispose); // Prozess-/Bluetooth-Abbau nicht auf dem Hauptthread
+        _ = Task.Run(() => // Prozess-/Bluetooth-Abbau nicht auf dem Hauptthread
+        {
+            player.Dispose();
+            DsuServer.Instance?.Clear(player.Index); // erst danach – bis dahin kommen noch Eingaben an
+        });
         Log.Info($"Spieler {player.Index + 1} getrennt");
         if (none)
             StartScan();
@@ -467,11 +547,15 @@ public sealed class ControllerService : Service
             _players.Clear();
         }
         foreach (var p in all)
-        {
             Quiet(p);
-            DsuServer.Instance?.Clear(p.Index);
-        }
-        _ = Task.Run(() => { foreach (var p in all) p.Dispose(); });
+        _ = Task.Run(() =>
+        {
+            foreach (var p in all)
+            {
+                p.Dispose();
+                DsuServer.Instance?.Clear(p.Index); // erst danach – bis dahin kommen noch Eingaben an
+            }
+        });
         StartScan();
     }
 
@@ -486,7 +570,13 @@ public sealed class ControllerService : Service
     public async Task ReapplyOutputAsync()
     {
         await OutputRouter.ResolveAsync(interactive: false);
-        var players = Players;
+        await RecreatePadsAsync(_ => true);
+    }
+
+    /// <summary>Ausgabe der passenden Spieler über den aktuellen Weg neu anlegen.</summary>
+    private async Task RecreatePadsAsync(Func<Player, bool> which)
+    {
+        var players = Players.Where(which).ToList();
         await Task.Run(() =>
         {
             foreach (var p in players)
@@ -508,6 +598,7 @@ public sealed class ControllerService : Service
         _scanner.Stop();
         DsuServer.Instance?.Dispose();
         DisconnectAll();
+        EndNotification();
         StopForeground(StopForegroundFlags.Remove);
         StopSelf();
     }
@@ -515,6 +606,7 @@ public sealed class ControllerService : Service
     public override void OnDestroy()
     {
         _cts.Cancel();
+        EndNotification();
         _scanner.Stop();
         lock (_players)
         {
@@ -527,6 +619,7 @@ public sealed class ControllerService : Service
         _kodiStatus?.Dispose();
         _kodiStatus = null;
         OutputRouter.Changed -= UpdateNotification;
+        OutputRouter.PadBroken -= WakeOutputWatch;
         TouchService.StateChanged -= OnTouchStateChanged;
         Instance = null;
         Changed?.Invoke();
@@ -618,13 +711,31 @@ public sealed class ControllerService : Service
         }
     }
 
+    private readonly object _notifyLock = new();
+    private bool _ending;
+
+    /// <summary>
+    /// Ab jetzt keine Statusbenachrichtigung mehr: Ein noch laufender Verbindungsaufbau meldet sich beim Abbruch und
+    /// zeigte sie sonst nach „Beenden“ erneut an.
+    /// </summary>
+    private void EndNotification()
+    {
+        lock (_notifyLock)
+            _ending = true;
+    }
+
     private void UpdateNotification()
     {
         if (Instance is null)
             return;
         try
         {
-            NotificationManagerCompat.From(this)!.Notify(NotificationId, BuildNotification());
+            var notification = BuildNotification();
+            lock (_notifyLock)
+            {
+                if (!_ending)
+                    NotificationManagerCompat.From(this)!.Notify(NotificationId, notification);
+            }
         }
         catch (Java.Lang.SecurityException)
         {

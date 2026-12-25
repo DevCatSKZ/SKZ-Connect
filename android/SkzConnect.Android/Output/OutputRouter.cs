@@ -25,6 +25,11 @@ public static class OutputRouter
 
     public static event Action? Changed;
 
+    /// <summary>Ein virtueller Controller ist ausgefallen und muss neu angelegt werden (beliebiger Thread).</summary>
+    public static event Action? PadBroken;
+
+    internal static void ReportBroken() => PadBroken?.Invoke();
+
     public static PathState RootState()
     {
         if (RootShell.Instance.HasPermission())
@@ -127,6 +132,7 @@ public static class OutputRouter
             catch (Exception e)
             {
                 Log.Error($"Virtueller Controller über {shell.Name} nicht möglich", e);
+                pads.Add(new FailedPad());
             }
         }
         bool touch = AppPrefs.Mode == OutputPath.Touch || AppPrefs.TouchEnabled;

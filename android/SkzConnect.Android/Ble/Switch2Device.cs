@@ -36,7 +36,8 @@ public sealed class Switch2Device : IDisposable
     private volatile int _rumbleLarge, _rumbleSmall;
     private float _rumbleStrength = 1f;
     private readonly SemaphoreSlim _rumbleSignal = new(0, int.MaxValue);
-    private int _closed, _lostRaised, _reports, _parseFailures;
+    private readonly LossLatch _loss = new();
+    private int _closed, _reports, _parseFailures;
     private long _totalReports;
     private long _rateWindowStart = Environment.TickCount64;
 
@@ -49,7 +50,7 @@ public sealed class Switch2Device : IDisposable
     public string? Firmware { get; private set; }
     public ControllerState? LastState { get; private set; }
     public double ReportRate { get; private set; }
-    public bool IsLost => Volatile.Read(ref _lostRaised) == 1;
+    public bool IsLost => _loss.IsLost;
 
     public event Action<Switch2Device, ControllerState>? StateReceived;
     public event Action<Switch2Device>? Lost;
@@ -87,6 +88,7 @@ public sealed class Switch2Device : IDisposable
         // Android meldet beim ersten Versuch gern Status 133 – bis zu drei Anläufe.
         for (int attempt = 1; ; attempt++)
         {
+            _loss.BeginAttempt();
             _connected = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             _gatt = _device.ConnectGatt(_context, false, _events, BluetoothTransports.Le);
             var done = await Task.WhenAny(_connected.Task, Task.Delay(10000, ct)).ConfigureAwait(false);
@@ -379,6 +381,7 @@ public sealed class Switch2Device : IDisposable
     {
         if (state == ProfileState.Connected && status == GattStatus.Success)
         {
+            _loss.SetConnected();
             _connected?.TrySetResult(true);
             return;
         }
@@ -389,7 +392,7 @@ public sealed class Switch2Device : IDisposable
             if (Volatile.Read(ref _closed) == 0)
             {
                 Log.Info($"{Address}: Bluetooth getrennt (Status {(int)status})");
-                RaiseLost();
+                RaiseLost(); // wirkt nur nach bestehender Verbindung, nicht bei einem gescheiterten Anlauf
             }
         }
     }
@@ -462,7 +465,7 @@ public sealed class Switch2Device : IDisposable
 
     private void RaiseLost()
     {
-        if (Interlocked.Exchange(ref _lostRaised, 1) == 0)
+        if (_loss.TrySetLost())
             Lost?.Invoke(this);
     }
 

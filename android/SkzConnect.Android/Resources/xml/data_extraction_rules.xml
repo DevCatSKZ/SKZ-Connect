@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sicherung und Gerätewechsel ab Android 12: alles außer Daten, die nur für dieses Gerät gelten – eigene
+     Bluetooth-Adresse, Root-Freigabe und die mit diesem Gerät gekoppelten Controller. -->
+<data-extraction-rules>
+  <cloud-backup>
+    <exclude domain="sharedpref" path="skzconnect_device.xml" />
+    <exclude domain="file" path="known_controllers.json" />
+  </cloud-backup>
+  <device-transfer>
+    <exclude domain="sharedpref" path="skzconnect_device.xml" />
+    <exclude domain="file" path="known_controllers.json" />
+  </device-transfer>
+</data-extraction-rules>

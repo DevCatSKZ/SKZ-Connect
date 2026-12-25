@@ -168,7 +168,7 @@ public sealed class HelpPage(MainActivity host) : IPage
         string? fallback = kodi ? Core.ControllerService.Instance?.KodiStatusFallback : null;
         string html =
             (fallback is not null
-                ? L.F("<b>Kodi findet den Status womöglich nicht:</b> Im Ordner Documents/SKZ Connect liegt noch eine " +
+                ? L.F("<b>Kodi findet den Status womöglich nicht:</b> Im Ordner Documents/SKZ-Connect liegt noch eine " +
                       "status.json einer früheren Installation, die SKZ Connect nicht ändern darf – SKZ Connect schreibt " +
                       "deshalb in <i>{0}</i>. Lösche die alte status.json mit einem Dateimanager, beende SKZ Connect " +
                       "(Benachrichtigung → Beenden) und öffne es wieder.<br><br>", fallback)
