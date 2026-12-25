@@ -334,6 +334,7 @@ internal sealed class Player : IDisposable
         return p.Buttons != ProButtons.None
                || MathF.Abs(p.LeftX) > 0.3f || MathF.Abs(p.LeftY) > 0.3f || MathF.Abs(p.RightX) > 0.3f || MathF.Abs(p.RightY) > 0.3f
                || p.LeftTrigger > 0.3f || p.RightTrigger > 0.3f
+               || p.Touch is { Any: true }
                || p.Motion is { } m && (Math.Abs((int)m.GyroX) > GyroActive || Math.Abs((int)m.GyroY) > GyroActive || Math.Abs((int)m.GyroZ) > GyroActive);
     }
 
@@ -449,6 +450,11 @@ internal sealed class Player : IDisposable
     private void Emit(PadInput input, ulong mac, bool motionFresh, (float X, float Y)? pointer, Settings settings, bool repeats,
         PadInput? repeatOf = null)
     {
+        // Touchpad als Maus: Finger und Klick gehören dann der Maus, nicht dem Spiel.
+        TouchState? mouseTouch = settings.TouchpadMouse ? input.Touch : null;
+        bool touchClick = mouseTouch is not null && input.Has(ProButtons.Capture);
+        if (mouseTouch is not null)
+            input = input with { Touch = null, Buttons = input.Buttons & ~ProButtons.Capture };
         var output = Mapping.Evaluate(input, settings, turbo: _turbo);
         var gamepad = output.Gamepad;
         lock (_output)
@@ -477,10 +483,12 @@ internal sealed class Player : IDisposable
             {
                 gamepad = default;
                 keys = [];
+                input = input with { Touch = null };
             }
             UpdateSpecials(desktop ? SpecialAction.None : output.Specials, motionFresh && !desktop ? input.Motion : null, settings);
             if (settings.WiiPointerMouse && pointer is { } target)
                 MovePointer(target);
+            MoveTouchpad(mouseTouch, touchClick);
             // Gyro als rechter Stick: immer, beim Zielen (linker Trigger) oder per Taste (halten/ein-aus).
             bool gyroStick = settings.GyroStick == GyroStickMode.Always
                              || settings.GyroStick == GyroStickMode.WhileAiming && gamepad.LeftTrigger > 40
@@ -784,10 +792,56 @@ internal sealed class Player : IDisposable
         WindowsInput.MoveMouseAbsolute(0.5f + (x - 0.5f) * Stretch, 0.5f + (y - 0.5f) * Stretch);
     }
 
+    private readonly TouchpadMouse _touchpad = new();
+    private readonly SmoothMouse _touchpadMouse = new();
+    private bool _touchpadUsed, _touchpadLeft, _touchpadRight;
+    private float _touchpadWheel, _touchpadTilt;
+
+    /// <summary>
+    /// Touchpad eines PlayStation-Controllers als Maus (<see cref="TouchpadMouse"/>); null = aus oder keine Daten.
+    /// Aufruf unter <see cref="_output"/>.
+    /// </summary>
+    private void MoveTouchpad(TouchState? touch, bool click)
+    {
+        if (touch is not { } t)
+        {
+            if (!_touchpadUsed)
+                return;
+            _touchpadUsed = false;
+            _touchpad.Reset();
+            _touchpadMouse.Reset();
+            _touchpadWheel = _touchpadTilt = 0;
+            Press(false, false);
+            return;
+        }
+        _touchpadUsed = true;
+        var step = _touchpad.Update(t, click);
+        Press(step.Left, step.Right);
+        if (step.MoveX != 0 || step.MoveY != 0)
+            _touchpadMouse.Add(step.MoveX, step.MoveY);
+        // Ein Touchpad-Schritt ≙ 1/120 Raste; Reste unter 1 kommen beim nächsten Bericht dazu.
+        _touchpadWheel += step.ScrollY;
+        _touchpadTilt += step.ScrollX;
+        int wheel = (int)_touchpadWheel, tilt = (int)_touchpadTilt;
+        _touchpadWheel -= wheel;
+        _touchpadTilt -= tilt;
+        WindowsInput.Wheel(wheel);
+        WindowsInput.HorizontalWheel(tilt);
+
+        void Press(bool left, bool right)
+        {
+            if (left != _touchpadLeft)
+                WindowsInput.MouseButtonState(WindowsInput.MouseButton.Left, _touchpadLeft = left);
+            if (right != _touchpadRight)
+                WindowsInput.MouseButtonState(WindowsInput.MouseButton.Right, _touchpadRight = right);
+        }
+    }
+
     /// <summary>Gehaltene Maustasten lösen (beim Freigeben). Aufruf unter <see cref="_output"/>.</summary>
     private void ReleaseSpecials()
     {
         UpdateSpecials(SpecialAction.None, null, _settings());
+        MoveTouchpad(null, click: false);
         _gyroMouseToggled = false;
         _gyroStickToggled = false;
         _macros.Clear();

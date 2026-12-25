@@ -196,6 +196,8 @@ internal sealed class HidChannel : IDisposable
     public int InputLength { get; }
     public int OutputLength { get; }
     public int FeatureLength { get; }
+    /// <summary>Gamepad oder Joystick laut HID-Beschreibung (statt z. B. Tastatur oder herstellereigener Schnittstelle)?</summary>
+    public bool IsGamepad { get; }
 
     public HidChannel(string path)
     {
@@ -206,6 +208,7 @@ internal sealed class HidChannel : IDisposable
             InputLength = caps.InputReportByteLength;
             OutputLength = caps.OutputReportByteLength;
             FeatureLength = caps.FeatureReportByteLength;
+            IsGamepad = caps is { UsagePage: 0x01, Usage: 0x04 or 0x05 };
             _stream = new FileStream(_file, FileAccess.ReadWrite, 0, isAsync: true);
         }
         catch

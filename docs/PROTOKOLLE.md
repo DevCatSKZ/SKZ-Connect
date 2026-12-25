@@ -37,7 +37,8 @@ Herstellerdaten Kennung **0x0553**; Inhalt (ohne die 2 Kennungs-Bytes):
 | `7492866c-ec3e-4619-8258-32755ffcc0f8` | Bericht 0x09 (nur Pro, Ausweichweg) |
 | `649d4ac9-8eb7-4e6c-af44-1ea54fe5f005` | Befehle (Schreiben ohne Antwort) |
 | `c765a961-d9d8-4d36-a20a-5315b111836a` | Antworten (Benachrichtigung) |
-| `cc483f51-9258-427d-a939-630c31f72b05` | Vibration Pro/GameCube |
+| `cc483f51-9258-427d-a939-630c31f72b05` | Vibration Pro |
+| `3f8fb670-ab25-45bf-b540-38c72834d064` | Vibration GameCube-Controller |
 | `289326cb-a471-485d-a8f4-240c14f18241` / `fa19b0fb-cd1f-46a7-84a1-bbb09e00c149` | Vibration Joy-Con 2 L / R |
 
 Verbindungsintervall: der Controller wählt 30 ms (~33 Berichte/s); SKZ Connect fordert „ThroughputOptimized“
@@ -93,10 +94,11 @@ Akku aus Spannung siehe FUNKTIONEN 11 (`InputReports.BatteryPercentFromMillivolt
 ### 1.5 Vibration (HD-Rumble 2)
 Frame 5 Byte (40 Bit LE): hohe Frequenz (Bit 0–9), hohe Amplitude (10–19), tiefe Frequenz (20–29), tiefe
 Amplitude (30–39). SKZ Connect: hoch 0x187, tief 0x112, Amplitude ≤ 453 (= 29000 ≫ 6 wie SDL).
-- Pro/GameCube BLE: 33 Byte, Byte 0 = 0, ab Byte 1 und 0x11 je `50|Zähler` + Frame.
+- Pro BLE: 33 Byte, Byte 0 = 0, ab Byte 1 und 0x11 je `50|Zähler` + Frame.
 - Joy-Con 2 BLE: 17 Byte, Byte 1 = `50|Zähler`, Frame ab Byte 2.
 - USB: HID-Ausgabebericht 0x02 (64 Byte) wie BLE-Paket mit Report-ID statt der 0.
 - GameCube USB: Bericht 0x03, Byte 2: 1 an, 0 aus, 2 Stopp (Stärke per Fehlerdiffusion über die Zeit).
+- GameCube BLE: 5 Byte, `00`, `50|Zähler`, 1 an / 0 aus, `00 00` (Format wie BlueRetro; mit echter Hardware noch nicht geprüft).
 - Wiederholt etwa alle 12 ms, solange vibriert wird.
 
 ### 1.6 Kopplung mit dem PC (Befehl 0x15, nach SYNC)
@@ -162,6 +164,8 @@ ab 0x08 Einträge à 0x28: Host-Adresse (6, höchstes Byte zuerst), 12×0, LTK (
 - **Nunchuk**: Stick Byte 0–1 (8 Bit), C/Z Byte 5 Bit 1/0 (0 = gedrückt). **Classic**: 6-/5-Bit-Sticks, Tasten in
   Byte 4–5 (0 = gedrückt). **MotionPlus**: 14 Bit je Achse (Mitte 8192), „langsam“-Bits → ±440 °/s statt ±2000,
   Durchreichen wechselt sich mit den Erweiterungsdaten ab (Byte 5 Bit 1 unterscheidet).
+- **Bewegungsachsen** (nach SDL) in Switch-2-Rohachsen: Gyro X = −Nicken, Y = −Rollen, Z = Gieren; Beschl. X = −x, Y = −y,
+  Z = z. Quer gehalten danach wie beim linken Joy-Con gedreht (X = −Y, Y = X).
 - **Wii U Pro** (Erweiterungsdaten ≥ 11 Byte): vier 12-Bit-Sticks LX, RX, LY, RY (16 Bit LE), Tasten wie Classic
   in Byte 8–9, Byte 10: Stick-Klicks (0 = gedrückt), Akku Bit 4–6 (0–4), Laden Bit 2 (0 = lädt).
 - **IR** (einfaches Format, 10 Byte = 4 Punkte): Kamera-Setup `08 → B00030`, Empfindlichkeit `B00000`/`B0001A`,
@@ -169,12 +173,24 @@ ab 0x08 Einträge à 0x28: Host-Adresse (6, höchstes Byte zuerst), 12×0, LTK (
 - **Kopplung**: binäre PIN = 6 Byte Bluetooth-Adresse (LE): Adresse des PCs (rote SYNC-Taste, verbindet sich
   später per Tastendruck) oder die eigene (1+2, kein Wiederverbinden).
 
-## 5. Kabel-Pads HORI/PowerA/PDP (USB-HID)
-Bekannte VID/PID in `WiredSwitchPad.Known` (z. B. 0F0D:00C1 HORIPAD, 20D6:A711–A716 PowerA, 0E6F:0180–0188 PDP).
+## 5. Kabel-Pads HORI/PowerA/PDP u. a. (USB-HID)
+Bekannte VID/PID in `WiredSwitchPad.Known` (z. B. 0F0D:00C1 HORIPAD, 20D6:A711–A718 PowerA, 0E6F:0180–018B PDP).
 Bericht ohne Report-ID, 7 Byte (+ herstellerspezifisch):
 `[0]` Y 01, B 02, A 04, X 08, L 10, R 20, ZL 40, ZR 80 · `[1]` − 01, + 02, LS 04, RS 08, HOME 10, Aufnahme 20 ·
-`[2]` Steuerkreuz 0–7 ab „oben“ im Uhrzeigersinn, 8/15 = keins · `[3..6]` LX, LY, RX, RY (0–255, Mitte 128,
+`[2]` Steuerkreuz 0–7 ab „oben“ im Uhrzeigersinn, 8/15 = keins, C 80 (nur Pads für die Switch 2: 0E6F:0196–0198) · `[3..6]` LX, LY, RX, RY (0–255, Mitte 128,
 **Y nach unten**). Kein Gyro, keine Vibration. Mit echter Hardware noch nicht geprüft.
+
+## 5a. PlayStation-Controller
+Berichte von Sony: siehe `PlayStationPad.cs` (nach SDL und hid-playstation). Touchpad: je Finger 4 Byte (Bit 7 = kein Finger,
+Kennung 7 Bit, X und Y je 12 Bit) ab Nutzdaten-Byte 34 (DualShock 4, 1920 × 942) bzw. 32 (DualSense, 1920 × 1080).
+DualSense BT: LED-Reset mit EnableBits2 `08`, sobald der Sensor-Zeitstempel (Byte 27–30, ⅓ µs) 10 200 000 erreicht.
+
+**Andere Hersteller** (Kennungen in `PlayStationDevices.Known`), Feature-Bericht 03: Byte 2 = 27 (PS4) / 28 (PS5);
+Byte 4: Bewegung 02, Lichtleiste 04, Vibration 08, Touchpad 40; Byte 20: Spieler-LEDs 80 (PS5); PS4: Byte 10–13 Gyro und
+14–17 Beschleunigung als Zähler/Nenner (16 Bit LE, °/s bzw. g je Schritt).
+- PS4: Eingabe 01 auch über Bluetooth voll; Ausgabe immer 05 (32 Byte), über Bluetooth mit CRC32 in den letzten 4 Byte.
+- PS5: Akku in Byte 29 (Stufe C = keiner), Touchpad ab Byte 31.
+- Funkempfänger: Zähler (PS4 Byte 9–10, PS5 Byte 11–14) steht, solange kein Controller verbunden ist.
 
 ## 6. Bluetooth-Kopplung klassischer Controller (Windows-API)
 `BluetoothFindFirstDevice` mit Suche (Inquiry, Dauer `cTimeoutMultiplier` × 1,28 s; SKZ Connect: 1) liefert auch
@@ -192,11 +208,11 @@ mit 6-Zeichen-PIN (Adressbytes). Danach `BluetoothSetServiceState` (HID-Dienst 0
 
 ### 7.2 DualShock 4 (ViGEm, `DS4_REPORT_EX`, 63 Byte ohne Report-ID)
 Byte 0–3 Sticks (0–255, Y umgedreht), 4–5 Steuerkreuz (Hat) + Tasten (□ 4, ✕ 5, ○ 6, △ 7, L1 8, R1 9, L2 10, R2 11,
-Share 12, Options 13, L3 14, R3 15), 6 PS (Bit 0) / Touchpad-Klick (Bit 1), 7–8 Trigger, 9–10 Zeitstempel
+Share 12, Options 13, L3 14, R3 15), 6 PS (Bit 0) / Touchpad-Klick (Bit 1), 32 = 1, 33 Zähler, 34–41 zwei Touchpunkte (wie 5a), 7–8 Trigger, 9–10 Zeitstempel
 (5,33 µs), 12–17 Gyro (16 LSB je °/s: X, Z, −Y), 18–23 Beschl. (8192 je g: X, Z, −Y). Ohne Bewegungsdaten:
 Beschl. 1 g nach oben. Vibration vom Spiel: USB-Ausgabebericht 0x05 (Byte 4 klein, Byte 5 groß).
 
 ### 7.3 Cemuhook/DSU (UDP 127.0.0.1:26760)
 Kopf „DSUS“, Version 1001, Länge, CRC-32 (zlib) über das ganze Paket mit genulltem CRC-Feld, Server-ID, Typ:
 0x100000 Version, 0x100001 Port-Info (4 Slots), 0x100002 Daten (80 Byte: Slot-Info, Paketnummer, Tasten wie DS4,
-Sticks 0–255 Y oben, Druckwerte, Zeitstempel µs, Beschl. in g und Gyro in °/s in DS4-Achsen). Slot = Spielernummer.
+Sticks 0–255 Y oben, Druckwerte, Zeitstempel µs, Beschl. in g und Gyro in °/s in DS4-Achsen, ab Byte 36 zwei Touchpunkte: aktiv, Kennung, X, Y (16 Bit)). Slot = Spielernummer.

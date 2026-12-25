@@ -434,7 +434,7 @@ public sealed class Switch2Device : IDisposable
     {
         if (_rumble is null)
             return;
-        int counter = 0;
+        var encoder = new Rumble.BluetoothEncoder(Kind);
         bool wasActive = false;
         try
         {
@@ -444,13 +444,13 @@ public sealed class Switch2Device : IDisposable
                 bool active = (large | small) != 0;
                 if (active)
                 {
-                    await WriteAsync(_rumble, Rumble.BuildPacket(Kind, large, small, counter++, _rumbleStrength), ct).ConfigureAwait(false);
+                    await WriteAsync(_rumble, encoder.Next(large, small, _rumbleStrength), ct).ConfigureAwait(false);
                     await Task.Delay(RumbleIntervalMs, ct).ConfigureAwait(false);
                 }
                 else
                 {
                     if (wasActive)
-                        await WriteAsync(_rumble, Rumble.BuildPacket(Kind, 0, 0, counter++, 0), ct).ConfigureAwait(false);
+                        await WriteAsync(_rumble, encoder.Stop(), ct).ConfigureAwait(false);
                     while (_rumbleSignal.CurrentCount > 0)
                         _rumbleSignal.Wait(0);
                     await _rumbleSignal.WaitAsync(1000, ct).ConfigureAwait(false);

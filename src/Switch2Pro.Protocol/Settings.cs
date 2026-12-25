@@ -248,6 +248,8 @@ public sealed class Settings
     public string? HidHideVersion { get; set; }
     /// <summary>Wii-Fernbedienung: Zeiger über die Sensorleiste (IR-Kamera) steuert den Mauszeiger.</summary>
     public bool WiiPointerMouse { get; set; }
+    /// <summary>PlayStation-Controller: Das Touchpad steuert die Maus und geht dann nicht ans Spiel.</summary>
+    public bool TouchpadMouse { get; set; }
     /// <summary>Hinweis „an der Switch 2 neu koppeln“ wurde schon einmal gezeigt.</summary>
     public bool ConsoleHintShown { get; set; }
     /// <summary>Autostart wurde beim ersten Start eingerichtet (danach entscheidet nur noch der Benutzer).</summary>
@@ -649,6 +651,7 @@ public sealed class Settings
         CheckHidHideUpdates = other.CheckHidHideUpdates;
         HidHideVersion = other.HidHideVersion;
         WiiPointerMouse = other.WiiPointerMouse;
+        TouchpadMouse = other.TouchpadMouse;
         ConsoleHintShown = other.ConsoleHintShown;
         AutostartConfigured = other.AutostartConfigured;
         Theme = other.Theme;

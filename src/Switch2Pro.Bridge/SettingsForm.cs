@@ -93,6 +93,7 @@ internal sealed class SettingsForm : UiForm
     private readonly ToggleSwitch _mouse = new();
     private readonly Slider _mouseSpeed = Bar(1, 50, v => $"{v / 10f:0.0}×");
     private readonly ToggleSwitch _wiiPointer = new();
+    private readonly ToggleSwitch _touchpadMouse = new();
     private readonly ToggleSwitch _switchCardHint = new();
 
     // ---------- Tastenbelegung ----------
@@ -418,7 +419,7 @@ internal sealed class SettingsForm : UiForm
 
     private Control BuildJoyConPage()
     {
-        var page = NewPage("Joy-Con & Wii", "Joy-Con als Paar oder einzeln, Joy-Con 2 als Maus und Wii-Controller.");
+        var page = NewPage("Joy-Con & Wii", "Joy-Con als Paar oder einzeln, Joy-Con 2 als Maus, Wii-Controller und PlayStation-Touchpad.");
         page.AddGroup("Joy-Con",
             Row("Zu einem Controller zusammenfassen", "Ein linker und ein rechter Joy-Con werden automatisch ein Paar.", _combine, Glyph.Swap),
             Row("Gyro beim Paar vom", null, _gyroSource, Glyph.Rotate),
@@ -432,6 +433,9 @@ internal sealed class SettingsForm : UiForm
                 "R/L = Linksklick, ZR/ZL = Rechtsklick, Stick drücken = Mittelklick, Stick hoch/runter = Scrollen.", null, Glyph.Info));
         page.AddGroup("Wii",
             Row("Zeiger steuert die Maus", "Wii-Fernbedienung auf die Sensorleiste richten, um den Mauszeiger zu bewegen.", _wiiPointer, Glyph.Pointer));
+        page.AddGroup("PlayStation",
+            Row("Touchpad steuert die Maus", "Ein Finger bewegt den Zeiger, zwei Finger scrollen, Klick = Linksklick, Klick mit zwei Fingern = " +
+                "Rechtsklick. Das Touchpad geht dann nicht ans Spiel.", _touchpadMouse, Glyph.Mouse));
         var pairing = new GlyphButton("Kopplungsdaten von der Switch übernehmen", Glyph.Import) { Enabled = _pairingData is not null };
         pairing.Click += (_, _) => _pairingData?.Invoke();
         page.AddGroup("Kopplungsdaten",
@@ -805,6 +809,7 @@ internal sealed class SettingsForm : UiForm
         _invertX.CheckedChanged += (_, _) => Apply(() => _settings.MouseInvertX = _invertX.Checked);
         _invertY.CheckedChanged += (_, _) => Apply(() => _settings.MouseInvertY = _invertY.Checked);
         _wiiPointer.CheckedChanged += (_, _) => Apply(() => _settings.WiiPointerMouse = _wiiPointer.Checked);
+        _touchpadMouse.CheckedChanged += (_, _) => Apply(() => _settings.TouchpadMouse = _touchpadMouse.Checked);
         _switchCardHint.CheckedChanged += (_, _) => Apply(() => _settings.SwitchCardDetection = _switchCardHint.Checked);
         _inactivity.SelectedIndexChanged += (_, _) =>
             Apply(() => _settings.InactivityMinutes = _inactivityValues[Math.Max(0, _inactivity.SelectedIndex)]);
@@ -918,6 +923,7 @@ internal sealed class SettingsForm : UiForm
         _invertX.Checked = _settings.MouseInvertX;
         _invertY.Checked = _settings.MouseInvertY;
         _wiiPointer.Checked = _settings.WiiPointerMouse;
+        _touchpadMouse.Checked = _settings.TouchpadMouse;
         _switchCardHint.Checked = _settings.SwitchCardDetection;
         // Auswahl jedes Mal neu aufbauen; ein von Hand eingetragener Wert (z. B. 20) erscheint als eigener Eintrag.
         _inactivityValues.Clear();

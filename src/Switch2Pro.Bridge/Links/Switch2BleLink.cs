@@ -455,7 +455,7 @@ internal sealed class Switch2BleLink : IControllerLink
             Log.Info($"{Id}: kein Vibrationskanal für {Kind}");
             return;
         }
-        int counter = 0;
+        var encoder = new Rumble.BluetoothEncoder(Kind);
         bool wasActive = false;
         try
         {
@@ -465,13 +465,13 @@ internal sealed class Switch2BleLink : IControllerLink
                 bool active = (large | small) != 0;
                 if (active)
                 {
-                    await WriteAsync(_rumble, Rumble.BuildPacket(Kind, large, small, counter++, _rumbleStrength));
+                    await WriteAsync(_rumble, encoder.Next(large, small, _rumbleStrength));
                     await Task.Delay(RumbleIntervalMs, ct);
                 }
                 else
                 {
                     if (wasActive)
-                        await WriteAsync(_rumble, Rumble.BuildPacket(Kind, 0, 0, counter++, 0));
+                        await WriteAsync(_rumble, encoder.Stop());
                     while (_rumbleSignal.CurrentCount > 0)
                         _rumbleSignal.Wait(0);
                     await _rumbleSignal.WaitAsync(1000, ct);
@@ -514,7 +514,7 @@ internal sealed class Switch2BleLink : IControllerLink
         try
         {
             if (_rumble is not null && _device.ConnectionStatus == BluetoothConnectionStatus.Connected)
-                await WriteAsync(_rumble, Rumble.BuildPacket(Kind, 0, 0, 0, 0)).WaitAsync(TimeSpan.FromMilliseconds(300));
+                await WriteAsync(_rumble, new Rumble.BluetoothEncoder(Kind).Stop()).WaitAsync(TimeSpan.FromMilliseconds(300));
         }
         catch (Exception)
         {

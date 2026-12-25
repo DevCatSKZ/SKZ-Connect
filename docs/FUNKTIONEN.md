@@ -11,16 +11,17 @@ Fundstellen in Klammern (`Datei`/`Klasse`), damit sich Details schnell nachschla
 |---|---|---|---|
 | Switch 2 Pro Controller | BLE (eigene GATT-Dienste), USB (WinUSB + HID) | Tasten inkl. C, GL/GR, Sticks, Gyro/Beschl., Akku | HD-Rumble, Spieler-LEDs, „Verbunden“-Klick |
 | Joy-Con 2 (L/R) | BLE | wie oben + optischer Maussensor, Charging Grip (GL/GR) | HD-Rumble (1 Motor), LEDs |
-| GameCube-Controller (Switch 2) | BLE, USB | Tasten, Sticks, **analoge Trigger** | Motor an/aus (USB: über Fehlerdiffusion abgestuft), LEDs |
+| GameCube-Controller (Switch 2) | BLE, USB | Tasten, Sticks, **analoge Trigger** | Motor an/aus (Stärke über Fehlerdiffusion abgestuft), LEDs |
 | Switch Pro Controller (Switch 1) | Bluetooth Classic HID, USB | Tasten, Sticks, Gyro, Akku, NFC | HD-Rumble, LEDs |
 | Joy-Con (L/R) (Switch 1) | Bluetooth Classic HID | Tasten, Stick, Gyro, NFC (R), IR-Kamera (R), Ring-Con (R) | HD-Rumble, LEDs |
 | NES, SNES, N64, Mega Drive (NSO) | Bluetooth Classic HID (Switch-1-Protokoll) | Tasten, N64-Stick | LEDs |
 | Wii-Fernbedienung (+ Plus) | Bluetooth Classic HID | Tasten, Beschl., IR-Zeiger, MotionPlus, Nunchuk, Classic | Vibration, LEDs |
 | Wii U Pro Controller | Bluetooth Classic HID (Wii-Protokoll) | Tasten, 2 Sticks, Akku | Vibration, LEDs |
-| Kabel-Pads HORI/PowerA/PDP | USB-HID (einfaches Format) | Tasten, Sticks, Steuerkreuz | – |
+| Kabel-Pads HORI/PowerA/PDP/Turtle Beach/ZUIKI | USB-HID (einfaches Format) | Tasten, Sticks, Steuerkreuz, C (Pads für die Switch 2) | – |
 | Lizenz- und Nachbau-Controller im Switch-Modus (PowerA, 8BitDo, „Lic Pro Controller“, Bluetooth-VID 0000) | wie Switch Pro Controller | wie Pro Controller, soweit unterstützt | wie Pro Controller, soweit vorhanden (kein NFC-Leser) |
-| DualShock 4 (Sony) | USB und Bluetooth Classic HID (VID 054C, PID 05C4/09CC/0BA0) | Tasten, Touchpad-Klick, Sticks, analoge Trigger, Gyro/Beschl., Akku | Vibration, Lichtleiste |
+| DualShock 4 (Sony) | USB und Bluetooth Classic HID (VID 054C, PID 05C4/09CC/0BA0) | Tasten, Touchpad (2 Finger, Klick), Sticks, analoge Trigger, Gyro/Beschl., Akku | Vibration, Lichtleiste |
 | DualSense / DualSense Edge (Sony) | USB und Bluetooth Classic HID (VID 054C, PID 0CE6/0DF2) | wie DualShock 4 + Mikro-Taste, Edge-Fn- und -Rücktasten | Vibration, Lichtleiste, Spieler-LEDs, Mikro-LED |
+| PlayStation-Controller anderer Hersteller (HORI, Razer, Nacon, Victrix, Qanba … – Liste in `PlayStationDevices.Known`) | USB, teils Bluetooth oder Funkempfänger | wie DualShock 4 bzw. DualSense, soweit vorhanden | Vibration, Lichtleiste, Spieler-LEDs, soweit vorhanden |
 | Xbox-Controller (360, One, Series, Elite, XInput-kompatible) | beliebig (USB, Bluetooth, Xbox-Wireless-Adapter) – über **XInput** | Tasten, Sticks, analoge Trigger, Guide-Taste, Akku | Vibration direkt über XInput; **nativ**, kein virtueller Controller |
 
 Bis zu **8 Spieler** gleichzeitig (`ControllerManager.MaxPlayers`). Der 9. Controller wird abgewiesen (Einblendung
@@ -162,8 +163,11 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   (mit der Aufgabe ohne Abfrage).
 
 ### 2.4 Kabel-Pads und Nachbauten
-- HORI/PowerA/PDP-Kabel-Pads werden an Hersteller-/Produktkennung erkannt (`WiredSwitchPad.Known`) und laufen als
+- Kabel-Pads (HORI, PowerA, PDP, Turtle Beach, ZUIKI) werden an Hersteller-/Produktkennung erkannt (`WiredSwitchPad.Known`) und laufen als
   „Switch Pro Controller“ (gleiche Tasten, Grafik, Belegung) unter eigenem Namen – ohne Gyro/Vibration/LEDs.
+  Die C-Taste der Pads für die Switch 2 ist frei belegbar (`WiredSwitchPad.HasCButton`).
+- Funk-Pads mit eigener Kennung (HORI Wireless Switch Pad, PDP Afterglow/REALMz, Turtle Beach, ZUIKI Evotop) sprechen über
+  Bluetooth das Switch-1-Protokoll und werden dort erkannt (`Switch1Devices.WirelessPadName`), am Kabel nicht.
 - Nachbauten im Switch-Modus: Beantworten sie Speicher-Lesebefehle nicht, nutzt SKZ Connect nach der ersten
   ausbleibenden Antwort Standardwerte (keine weiteren Wartezeiten). Melden sie keine Bluetooth-Adresse
   (00:… bzw. FF:…), dient die Geräte-Instanz als Kennung.
@@ -203,7 +207,17 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   DS5-Mikro und Edge-Tasten (Byte 9), Gyro/Beschl. (auf die internen Switch-2-Achsen gedreht), Akku.
   Ungültige Bluetooth-CRCs werden verworfen.
 - **DualSense Bluetooth:** startet im einfachen Modus – SKZ Connect schickt einmalig einen Effekt-Bericht (0xA2 mit
-  CRC), womit der Controller in den erweiterten Modus wechselt (Gyro, Akku, Touchpad).
+  CRC), womit der Controller in den erweiterten Modus wechselt (Gyro, Akku, Touchpad). Bis die LED-Animation des
+  Controllers vorbei ist (~3,4 s nach dem Einschalten), nimmt er keine Farben an; erst danach setzt SKZ Connect die LEDs
+  einmal zurück und sendet Lichtleiste und Spieler-LEDs (`DualSenseLedReset`).
+- **Touchpad:** Beide Finger gehen an den virtuellen DualShock 4 und den DSU-Server (nicht an Xbox 360, das kennt kein
+  Touchpad). Mit *Joy-Con & Wii › PlayStation › Touchpad steuert die Maus* (`Settings.TouchpadMouse`, Standard aus)
+  steuert es stattdessen die Maus: ein Finger = Zeiger, zwei Finger = Scrollen, Klick = links, Klick mit zwei Fingern =
+  rechts (`TouchpadMouse`); Finger und Klick gehen dann nicht ans Spiel.
+- **Andere Hersteller** (`PlayStationDevices`, `PlayStationFeatures`): nur Modelle aus der Liste, unbekannte werden nicht
+  abgefragt. Was ein Gerät kann, steht in Feature-Bericht 0x03; gesendet wird nur, was es unterstützt. Funkempfänger zählen
+  erst als Controller, wenn der Zähler in den Berichten läuft (`PlayStationDongleWatch`). Weitere HID-Schnittstellen
+  (Tastatur, Maus) bleiben unberührt. Mit echter Hardware noch nicht geprüft.
 - **Ausgaben an den Sony-Controller:** Vibration (DS4 0x05/0x11, DS5 0x02/0x31 inkl. Trigger-Effekte-Felder),
   Lichtleiste (vom virtuellen DS4-Ausgang des Spiels durchgereicht, `IControllerLink.SetLightbarAsync`),
   DS5-Spieler-LEDs und Mikro-LED; Bluetooth-Berichte mit Seed 0xA2 + CRC32. Gesendet wird über eine eigene
@@ -397,6 +411,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 
 - **Haltung**: Ohne Nunchuk/Classic quer (Steuerkreuz links): ▲ → links, ▼ → rechts, ◀ → unten, ▶ → oben;
   1 = Y-Position, 2 = B-Position, B (Abzug) = ZR. Mit Nunchuk senkrecht: C = L, Z = ZL, Stick = linker Stick.
+- **Bewegung**: Achsen wie bei SDL; quer gehalten wird sie wie beim linken Joy-Con mitgedreht.
 - **Classic Controller** (auch Pro): volle Belegung wie Pro Controller.
 - **MotionPlus** (Aufsatz oder „Inside“): automatisch eingeschaltet, auch mit Nunchuk/Classic dahinter (Daten
   wechseln sich ab); Nullpunkt wird laufend nachgeführt, wenn die Fernbedienung ~0,5 s ruhig liegt (≤ 3 °/s).

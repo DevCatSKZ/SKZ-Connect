@@ -27,6 +27,22 @@ public sealed class Switch1DevicesTests
             Switch1Devices.KindFromHidPath(ProBluetooth.Replace("2009", "2006")));
     }
 
+    [Theory]
+    [InlineData("0f0d", "00f6")]
+    [InlineData("0e6f", "0186")]
+    [InlineData("0e6f", "018c")]
+    [InlineData("0e6f", "0193")]
+    [InlineData("33dd", "0018")]
+    public void FunkPadsMitEigenerKennung_NurUeberBluetooth(string vid, string pid)
+    {
+        string bluetooth = ProBluetooth.Replace("057e", vid).Replace("2009", pid);
+        Assert.Equal(ControllerKind.Pro1, Switch1Devices.KindFromHidPath(bluetooth));
+        Assert.NotNull(Switch1Devices.WirelessPadName(bluetooth));
+        string usb = ProUsb.Replace("057e", vid).Replace("2009", pid);
+        Assert.Equal(ControllerKind.Unknown, Switch1Devices.KindFromHidPath(usb));
+        Assert.Null(Switch1Devices.WirelessPadName(ProBluetooth));
+    }
+
     [Fact]
     public void LizenzController_NichtAmVidErkannt()
     {

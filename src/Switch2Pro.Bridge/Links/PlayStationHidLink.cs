@@ -5,8 +5,9 @@ using Switch2Pro.Protocol;
 namespace Switch2Pro.Bridge.Links;
 
 /// <summary>
-/// Sony DualShock 4 oder DualSense (auch Edge) über USB oder Bluetooth-Classic-HID.
-/// Liest die Eingabeberichte (Buttons, Sticks, analoge Trigger, Gyro, Akku), schickt Vibration und
+/// Sony DualShock 4 oder DualSense (auch Edge) sowie PlayStation-Controller anderer Hersteller
+/// (<see cref="PlayStationDevices"/>) über USB oder Bluetooth-Classic-HID.
+/// Liest die Eingabeberichte (Buttons, Sticks, analoge Trigger, Gyro, Touchpad, Akku), schickt Vibration und
 /// Lichtleiste/Spieler-LEDs zurück. Bei DualSense über Bluetooth wird mit dem ersten Ausgabebericht
 /// der verbesserte Modus eingeschaltet (volle Berichte mit Gyro/Akku statt des 10-Byte-Grundberichts).
 /// </summary>
@@ -18,6 +19,14 @@ internal sealed class PlayStationHidLink : IControllerLink
     private readonly bool _bluetooth;
     /// <summary>Sony-USB-Adapter: bleibt am PC, auch wenn der Controller dahinter aus ist.</summary>
     private readonly bool _adapter;
+    private readonly PlayStationModel _model;
+    private readonly PlayStationFeatures _features;
+    /// <summary>Funkempfänger eines anderen Herstellers: meldet nur über seinen Zähler, ob der Controller an ist.</summary>
+    private readonly PlayStationDongleWatch? _dongle;
+    /// <summary>DualSense über Bluetooth: LED-Farben erst nach der Animation des Controllers senden.</summary>
+    private readonly DualSenseLedReset? _ledReset;
+    private int _ledResetPending;
+    private volatile bool _ledsReady;
     /// <summary>Virtuelles Gerät (z. B. ViGEm-Pad): nie Vibration/Lichtleiste hineinschreiben.</summary>
     private readonly bool _virtual;
     private readonly object _effectGate = new();
@@ -53,10 +62,15 @@ internal sealed class PlayStationHidLink : IControllerLink
     public event Action<IControllerLink, ControllerState>? StateReceived;
     public event Action<IControllerLink>? Lost;
 
-    private PlayStationHidLink(string path, ControllerKind kind, HidChannel hid, bool bluetooth)
+    private PlayStationHidLink(string path, PlayStationModel model, HidChannel hid, bool bluetooth, PlayStationFeatures features, PlayStationDongleWatch? dongle)
     {
         Id = path;
-        Kind = kind;
+        _model = model;
+        Kind = model.Kind;
+        _features = features;
+        _dongle = dongle;
+        _ledReset = bluetooth && !model.Licensed && model.Kind == ControllerKind.DualSense ? new DualSenseLedReset() : null;
+        _ledsReady = _ledReset is null;
         _hid = hid;
         _bluetooth = bluetooth;
         _adapter = PlayStationPad.IsAdapterPath(path);
@@ -70,26 +84,39 @@ internal sealed class PlayStationHidLink : IControllerLink
             Log.Warn($"{path}: virtuelles Gerät – Vibration und Lichtleiste werden nicht gesendet");
     }
 
-    public static async Task<PlayStationHidLink> ConnectAsync(string path, ControllerKind kind, CancellationToken ct)
+    /// <summary>Verbinden; null, wenn die Schnittstelle kein Gamepad ist (manche Geräte haben weitere, z. B. eine Tastatur).</summary>
+    public static async Task<PlayStationHidLink?> ConnectAsync(string path, PlayStationModel model, CancellationToken ct)
     {
         var hid = new HidChannel(path);
         try
         {
+            if (model.Licensed && !hid.IsGamepad)
+            {
+                hid.Dispose();
+                return null;
+            }
             bool bluetooth = PlayStationPad.IsBluetoothHidPath(path);
-            var link = new PlayStationHidLink(path, kind, hid, bluetooth);
+            var kind = model.Kind;
+            var dongle = PlayStationDongleWatch.IsDongle(model) ? new PlayStationDongleWatch(model.Kind) : null;
+            if (dongle is not null && !await DongleHasControllerAsync(hid, dongle, ct))
+                throw new IOException("kein Controller am Funkempfänger");
+            // Im Hintergrund: Antwortet das Gerät nicht, blockiert die Abfrage sonst den Suchlauf.
+            var capabilities = model.Licensed ? await Task.Run(() => hid.GetFeatureReport(PlayStationFeatures.ReportId), ct) : null;
+            var link = new PlayStationHidLink(path, model, hid, bluetooth, PlayStationFeatures.For(model, capabilities), dongle);
             if (link._adapter && !await AdapterHasControllerAsync(hid, ct))
                 throw new IOException("kein Controller am USB-Adapter");
             string? product = hid.GetString(serial: false);
-            link.ProductName = PlayStationPad.ProductName(path)
+            // Andere Hersteller: der Name aus der Liste – die Geräte selbst melden oft nur „Wireless Controller“.
+            link.ProductName = model.Name
                 ?? (product is { Length: > 0 } p && !p.StartsWith("HID#", StringComparison.Ordinal) ? p : null);
 
             // Seriennummer/Firmware per Feature-Bericht (USB: DS4 0x12, DS5 0x09/0x20; BT: nur DS5).
-            if (!ct.IsCancellationRequested)
-                link.ReadDetails(product);
+            if (!ct.IsCancellationRequested && !model.Licensed)
+                link.ReadDetails();
 
-            // DualSense über Bluetooth: ein erster Ausgabebericht schaltet die vollen Berichte ein
-            // und setzt gleich Lichtleiste + Spieler-LEDs (SDL: LED-Reset beim Verbinden).
-            if (bluetooth && kind == ControllerKind.DualSense && !link._virtual)
+            // DualSense über Bluetooth: ein erster Ausgabebericht schaltet die vollen Berichte ein. Lichtleiste und
+            // Spieler-LEDs folgen erst, wenn die LED-Animation des Controllers vorbei ist (DualSenseLedReset).
+            if (link._ledReset is not null && !link._virtual)
             {
                 var report = link.BuildEffect(0, 0);
                 await hid.WriteAsync(report, ct);
@@ -124,10 +151,33 @@ internal sealed class PlayStationHidLink : IControllerLink
         }
     }
 
+    /// <summary>Hängt am Funkempfänger ein eingeschalteter Controller? Dann läuft der Zähler in seinen Berichten.</summary>
+    private static async Task<bool> DongleHasControllerAsync(HidChannel hid, PlayStationDongleWatch dongle, CancellationToken ct)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(1000);
+        var buffer = new byte[Math.Max(78, hid.InputLength)];
+        try
+        {
+            while (true)
+            {
+                int n = await hid.ReadAsync(buffer, timeout.Token);
+                if (n == 0)
+                    return false;
+                if (dongle.Update(buffer.AsSpan(0, n), Environment.TickCount64))
+                    return true;
+            }
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return false;
+        }
+    }
+
     private Task? _readTask;
 
     /// <summary>Seriennummer (Bluetooth-Adresse) und Firmware per Feature-Bericht lesen.</summary>
-    private void ReadDetails(string? product)
+    private void ReadDetails()
     {
         try
         {
@@ -135,12 +185,14 @@ internal sealed class PlayStationHidLink : IControllerLink
             string? firmware = null;
             if (Kind == ControllerKind.DualSense)
             {
+                // Ohne lesbare Version aktuelle Firmware annehmen; die DualSense Edge kann es immer (nach SDL).
+                _firmwareHasImprovedRumble = true;
                 if (_hid.GetFeatureReport(0x09) is { } sn)
                     serial = PlayStationPad.DualSenseSerial(sn);
                 if (_hid.GetFeatureReport(0x20) is { } fw && PlayStationPad.DualSenseFirmware(fw) is { } v)
                 {
                     firmware = $"0x{v:X4} ({v >> 8}.{(v & 0xFF) >> 4:X1}{v & 0xF:X1})";
-                    _firmwareHasImprovedRumble = v >= 0x0224;
+                    _firmwareHasImprovedRumble = v >= 0x0224 || _model.Product == PlayStationPad.DualSenseEdgePid;
                 }
             }
             else
@@ -165,7 +217,7 @@ internal sealed class PlayStationHidLink : IControllerLink
         {
             while (!ct.IsCancellationRequested)
             {
-                int n = await _hid.ReadAsync(buffer, ct);
+                int n = _dongle is null ? await _hid.ReadAsync(buffer, ct) : await ReadDongleAsync(buffer, ct);
                 if (n == 0)
                 {
                     RaiseLost();
@@ -191,17 +243,40 @@ internal sealed class PlayStationHidLink : IControllerLink
         }
     }
 
+    /// <summary>Bericht vom Funkempfänger lesen; 0, wenn der Controller dahinter aus ist (Zähler steht oder nichts kommt mehr).</summary>
+    private async Task<int> ReadDongleAsync(byte[] buffer, CancellationToken ct)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(2 * PlayStationDongleWatch.TimeoutMs);
+        try
+        {
+            int n = await _hid.ReadAsync(buffer, timeout.Token);
+            if (n == 0 || _dongle!.Update(buffer.AsSpan(0, n), Environment.TickCount64))
+                return n;
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+        }
+        Log.Info($"{ProductName ?? Kind.DisplayName()}: Controller am Funkempfänger ausgeschaltet");
+        return 0;
+    }
+
     /// <summary>Einen empfangenen Eingabebericht zerlegen und melden (eigene Methode: ReadOnlySpan ist nicht async-fähig).</summary>
     private void OnReport(byte[] buffer, int length)
     {
         var report = buffer.AsSpan(0, length);
         bool ok = Kind == ControllerKind.DualSense
-            ? PlayStationPad.TryParseDualSense(report, out var state, _bluetooth)
-            : PlayStationPad.TryParseDualShock4(report, out state, _bluetooth);
+            ? PlayStationPad.TryParseDualSense(report, out var state, _bluetooth, _features)
+            : PlayStationPad.TryParseDualShock4(report, out state, _bluetooth, _features);
         if (!ok)
             return;
         if (report[0] == 0x31)
             EnhancedMode = true;
+        if (_ledReset?.Update(report, Environment.TickCount64) == true)
+        {
+            Volatile.Write(ref _ledResetPending, 1);
+            SendEffect();
+        }
         Trace?.Add(Kind, Kind == ControllerKind.DualSense
             ? _bluetooth ? ReportTrace.DualSenseBluetooth : ReportTrace.DualSense
             : _bluetooth ? ReportTrace.DualShock4Bluetooth : ReportTrace.DualShock4, report, state.Buttons);
@@ -220,11 +295,14 @@ internal sealed class PlayStationHidLink : IControllerLink
     /// <summary>Ausgabebericht bauen (Vibration + Lichtleiste + Spieler-LEDs, je nach Art).</summary>
     private byte[] BuildEffect(byte small, byte large)
     {
+        if (!_features.Rumble)
+            small = large = 0;
         lock (_effectGate)
         {
             return Kind == ControllerKind.DualSense
-                ? PlayStationPad.BuildDualSenseOutput(_bluetooth, small, large, _lightbar, _playerIndex, _firmwareHasImprovedRumble)
-                : PlayStationPad.BuildDualShock4Output(_bluetooth, small, large, _lightbar.R, _lightbar.G, _lightbar.B);
+                ? PlayStationPad.BuildDualSenseOutput(_bluetooth, small, large, _ledsReady && _features.Lightbar ? _lightbar : null,
+                    _ledsReady && _features.PlayerLeds ? _playerIndex : -1, _firmwareHasImprovedRumble)
+                : PlayStationPad.BuildDualShock4Output(_bluetooth, small, large, _lightbar.R, _lightbar.G, _lightbar.B, _model.Licensed);
         }
     }
 
@@ -234,7 +312,7 @@ internal sealed class PlayStationHidLink : IControllerLink
     /// </summary>
     private void SendEffect()
     {
-        if (_closed != 0 || _virtual)
+        if (_closed != 0 || _virtual || !_features.HasOutput)
             return;
         if (Interlocked.Exchange(ref _effectPending, 1) == 0)
             _effectSignal.Release();
@@ -253,9 +331,17 @@ internal sealed class PlayStationHidLink : IControllerLink
                 byte small, large;
                 lock (_effectGate)
                     (small, large) = (_rumbleSmall, _rumbleLarge);
-                var report = BuildEffect(small, large);
                 try
                 {
+                    // Erst die LEDs zurücksetzen (eigener Bericht), dann mit dem normalen Stand die Farben setzen.
+                    if (Volatile.Read(ref _ledResetPending) == 1)
+                    {
+                        _ledsReady = true; // auch wenn das Zurücksetzen misslingt: Farben ab jetzt senden
+                        if (await WriteEffectAsync(PlayStationPad.BuildDualSenseOutput(_bluetooth, small, large, null, -1,
+                                _firmwareHasImprovedRumble, resetLeds: true), ct))
+                            Volatile.Write(ref _ledResetPending, 0);
+                    }
+                    var report = BuildEffect(small, large);
                     if (await WriteEffectAsync(report, ct))
                     {
                         Volatile.Write(ref _rumbleSent, (small | large) != 0 ? 1 : 0);

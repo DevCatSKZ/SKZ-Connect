@@ -38,6 +38,8 @@ public sealed record PadInput
     public bool Charging { get; init; }
     /// <summary>Wii-Zeiger (siehe ControllerState.Pointer).</summary>
     public (float X, float Y)? Pointer { get; init; }
+    /// <summary>Finger auf dem Touchpad (siehe ControllerState.Touch).</summary>
+    public TouchState? Touch { get; init; }
 
     public bool Has(ProButtons b) => (Buttons & b) != 0;
 }
@@ -64,6 +66,7 @@ public static class Mapping
             BatteryPercent = s.BatteryPercent,
             Charging = s.Charging,
             Pointer = s.Pointer,
+            Touch = s.Touch,
         };
 
         if (s.LeftTrigger >= 0 && s.RightTrigger >= 0)
@@ -536,11 +539,12 @@ public static class Mapping
         int level = p.BatteryPercent < 0 ? 10 : Math.Clamp(p.BatteryPercent / 10, 0, 10);
         r[29] = (byte)(p.Charging ? 0x10 | Math.Min(11, level) : level);
 
-        // Touchpad: kein Finger (Bit 7 gesetzt), sonst sehen Spiele Phantom-Berührungen.
+        // Touchpad: ohne Finger Bit 7 gesetzt, sonst sehen Spiele Phantom-Berührungen.
+        var touch = p.Touch?.ToDualShock4() ?? default;
         r[32] = 1;
         r[33] = touchCounter++;
-        r[34] = 0x80;
-        r[38] = 0x80;
+        TouchState.Write(r.AsSpan(34), touch.First);
+        TouchState.Write(r.AsSpan(38), touch.Second);
         return r;
     }
 

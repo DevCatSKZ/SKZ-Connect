@@ -476,6 +476,75 @@ public class DsuTests
     }
 
     [Fact]
+    public void GameCube_Bluetooth_EigenerKanalUndEigenesFormat()
+    {
+        Assert.Equal(Gatt.GameCubeRumbleOutput, Gatt.RumbleOutput(ControllerKind.GameCube2));
+        Assert.Equal(Gatt.ProRumbleOutput, Gatt.RumbleOutput(ControllerKind.Pro2));
+        var encoder = new Rumble.BluetoothEncoder(ControllerKind.GameCube2);
+        Assert.Equal([0x00, 0x50, 1, 0, 0], encoder.Next(255, 0, 1f));
+        Assert.Equal([0x00, 0x51, 1, 0, 0], encoder.Next(0, 255, 1f));
+        Assert.Equal([0x00, 0x52, 0, 0, 0], encoder.Stop());
+        int on = Enumerable.Range(0, 100).Count(_ => encoder.Next(128, 0, 0.5f)[2] == 1);
+        Assert.InRange(on, 24, 26);
+    }
+
+    [Theory]
+    [InlineData(ControllerKind.Pro2, 33)]
+    [InlineData(ControllerKind.JoyCon2Left, 17)]
+    public void AndereSwitch2Controller_BehaltenIhrFormat(ControllerKind kind, int length)
+    {
+        var encoder = new Rumble.BluetoothEncoder(kind);
+        var first = encoder.Next(200, 100, 0.5f);
+        Assert.Equal(length, first.Length);
+        Assert.Equal(Rumble.BuildPacket(kind, 200, 100, 0, 0.5f), first);
+        Assert.Equal(Rumble.BuildPacket(kind, 0, 0, 1, 0f), encoder.Stop());
+    }
+
+    [Fact]
+    public void Wii_BewegungsachsenWieSdl()
+    {
+        // Ausgabe von ToDs4Report ist (X, Z, −Y) der Rohachsen. SDL: Gyro (−Nicken, Gieren, Rollen), Beschl. (−x, z, y).
+        var parser = new WiiParser();
+        var r = new byte[22];
+        r[0] = 0x35;
+        r[3] = 0x80 + 13; r[4] = 0x80 + 26; r[5] = 0x80; // x = ½ g, y = 1 g
+        ControllerState s = new();
+        MotionPlusBytes(8192, 8192, 8192).CopyTo(r, 6);
+        for (int i = 0; i < 60; i++)
+            parser.TryParse(r, WiiExtension.MotionPlusNunchuk, 80, out s);
+        Assert.Equal((-2048, -4096, 0), ((int)s.Motion!.Value.AccelX, (int)s.Motion.Value.AccelY, (int)s.Motion.Value.AccelZ));
+        int turn = 8192 + (int)(100f / 440f * 8192f); // +100 °/s
+        MotionPlusBytes(8192, turn, 8192).CopyTo(r, 6);
+        parser.TryParse(r, WiiExtension.MotionPlusNunchuk, 80, out s);
+        Assert.InRange(s.Motion!.Value.GyroY, -1700, -1580); // Rollen
+        Assert.InRange(s.Motion.Value.GyroX, -20, 20);
+        MotionPlusBytes(8192, 8192, turn).CopyTo(r, 6);
+        parser.TryParse(r, WiiExtension.MotionPlusNunchuk, 80, out s);
+        Assert.InRange(s.Motion!.Value.GyroX, -1700, -1580); // Nicken
+        Assert.InRange(s.Motion.Value.GyroY, -20, 20);
+    }
+
+    [Fact]
+    public void Wii_QuerGehalten_BewegungWieLinkerJoyCon()
+    {
+        var parser = new WiiParser();
+        var r = new byte[22];
+        r[0] = 0x35;
+        r[3] = 0x80 + 13; r[4] = 0x80 + 26; r[5] = 0x80;
+        MotionPlusBytes(8192, 8192, 8192).CopyTo(r, 6);
+        ControllerState quer = new();
+        for (int i = 0; i < 60; i++)
+            parser.TryParse(r, WiiExtension.MotionPlus, 80, out quer);
+        MotionPlusBytes(8192, 8192, 8192 + (int)(100f / 440f * 8192f)).CopyTo(r, 6); // Nicken
+        parser.TryParse(r, WiiExtension.MotionPlus, 80, out quer);
+        var m = quer.Motion!.Value;
+        // Hochkant wären es Beschl. (−2048, −4096) und Gyro (−Nicken, 0); gedreht wie in Mapping.Normalize.
+        Assert.Equal((4096, -2048), ((int)m.AccelX, (int)m.AccelY));
+        Assert.InRange(m.GyroY, -1700, -1580);
+        Assert.InRange(m.GyroX, -20, 20);
+    }
+
+    [Fact]
     public void UsbReportIsBluetoothReportWithReportId()
     {
         // USB-Bericht = Report-ID + Bluetooth-Bericht 0x05 (gleiche Offsets +1, vgl. SDL: Tasten ab Byte 5).

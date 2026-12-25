@@ -83,12 +83,15 @@ public sealed class HidHideTests
     [InlineData(@"HID\{00001124-0000-1000-8000-00805f9b34fb}_VID&0002057e_PID&2006\c&4aed3bf&5&0000")]
     [InlineData(@"HID\VID_054C&PID_05C4&MI_03\8&2a1b3c4d&0&0000")]
     [InlineData(@"HID\VID_0F0D&PID_00C1\7&1&0&0000")]
+    [InlineData(@"HID\VID_1532&PID_1007&MI_03\7&1&0&0000")] // PlayStation-Pad eines anderen Herstellers
+    [InlineData(@"HID\{00001124-0000-1000-8000-00805f9b34fb}_VID&00020f0d_PID&00f6\9&1&0&0000")] // Funk-Pad mit Pro-Protokoll
     [InlineData(@"HID\VID_054C&PID_05C4&REV_0100\2&be03103&0&0000")]
     public void EigeneController_DuerfenFreigegebenWerden(string id) => Assert.True(HidHide.IsReleasable(id));
 
     [Theory]
     [InlineData(@"HID\VID_046D&PID_C52B&MI_00\8&2a1b3c4d&0&0000")] // Tastatur
     [InlineData(@"HID\VID_045E&PID_02FF&IG_00\8&2a1b3c4d&0&0000")]
+    [InlineData(@"HID\VID_1532&PID_0084&MI_00\8&2a1b3c4d&0&0000")] // Razer-Maus
     [InlineData(@"USB\VID_057E&PID_2009\000000000001")]
     [InlineData("HID\\VID_057E&PID_2009\\a&35c399e5&0&0000\" --cloak-off \"")]
     [InlineData(@"HID\VID_057E&PID_2009\a&35c399e5&0&0000 --cloak-off")]

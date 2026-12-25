@@ -6,8 +6,9 @@ namespace Switch2Pro.Protocol;
 
 /// <summary>
 /// Sony-Controller (DualShock 4, DualSense/DualSense Edge) über USB-HID oder Bluetooth-Classic-HID:
-/// Erkennung an VID/PID, Zerlegen der Eingabeberichte und Bauen der Ausgabeberichte (Vibration,
-/// Lichtleiste, Spieler-LEDs). Formate nach SDL (SDL_hidapi_ps4/ps5) und hid-playstation (Linux).
+/// Zerlegen der Eingabeberichte und Bauen der Ausgabeberichte (Vibration,
+/// Lichtleiste, Spieler-LEDs). Controller anderer Hersteller weichen etwas ab (<see cref="PlayStationFeatures"/>).
+/// Formate nach SDL (SDL_hidapi_ps4/ps5) und hid-playstation (Linux).
 ///
 /// Tasten kommen positionsgetreu im Pro-Controller-Schema an: Kreuz (unten) = B, Kreis (rechts) = A,
 /// Viereck (links) = Y, Dreieck (oben) = X – wie die Xbox-Positionen, die Spiele erwarten.
@@ -23,46 +24,17 @@ public static class PlayStationPad
     public const ushort DualSensePid = 0x0CE6;         // DualSense
     public const ushort DualSenseEdgePid = 0x0DF2;     // DualSense Edge
 
-    /// <summary>Controller-Art aus VID/PID, sonst null (unbekannte Sony-Geräte, Dritthersteller).</summary>
-    public static ControllerKind? KindFromVidPid(ushort vid, ushort pid) => vid != VendorId ? null : pid switch
-    {
-        DualShock4Pid or DualShock4V2Pid or DualShock4DonglePid => ControllerKind.DualShock4,
-        DualSensePid or DualSenseEdgePid => ControllerKind.DualSense,
-        _ => null,
-    };
+    public const ushort StrikePadPid = 0x05C5;         // Aufsatz für den DualShock 4, eigene Sensorwerte
+    public const ushort AccessControllerPid = 0x0E5F;  // PS5 Access Controller
 
     /// <summary>
     /// Controller-Art aus einem HID-Gerätepfad, sonst null. Bluetooth: …vid&amp;0002054c_pid&amp;09cc…,
-    /// USB: …vid_054c&amp;pid_09cc… .
+    /// USB: …vid_054c&amp;pid_09cc… . Auch Controller anderer Hersteller (<see cref="PlayStationDevices"/>).
     /// </summary>
-    public static ControllerKind? KindFromHidPath(string path)
-    {
-        var p = path.ToLowerInvariant();
-        bool bt = p.Contains("vid&0002054c_pid&");
-        if (!bt && !p.Contains("vid_054c&pid_"))
-            return null;
-        if (ContainsPid(p, "05c4") || ContainsPid(p, "09cc") || ContainsPid(p, "0ba0"))
-            return ControllerKind.DualShock4;
-        if (ContainsPid(p, "0ce6") || ContainsPid(p, "0df2"))
-            return ControllerKind.DualSense;
-        return null;
-    }
+    public static ControllerKind? KindFromHidPath(string path) => PlayStationDevices.FromHidPath(path)?.Kind;
 
-    private static bool ContainsPid(string path, string pid) =>
-        path.Contains($"pid&{pid}", StringComparison.Ordinal) || path.Contains($"pid_{pid}", StringComparison.Ordinal);
-
-    /// <summary>Bluetooth-HID-Gerät (VID kodiert als vid&amp;0002054c) statt USB (vid_054c)?</summary>
-    public static bool IsBluetoothHidPath(string path) =>
-        path.Contains("vid&0002054c_pid&", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>Eigener Gerätename je Produkt (für DualSense Edge ein anderer als für DualSense).</summary>
-    public static string? ProductName(string path)
-    {
-        var p = path.ToLowerInvariant();
-        if (ContainsPid(p, "0df2"))
-            return "Sony DualSense Edge";
-        return null; // sonst Anzeigename der Controller-Art
-    }
+    /// <summary>Bluetooth-HID-Gerät (vid&amp;0002054c) statt USB (vid_054c)?</summary>
+    public static bool IsBluetoothHidPath(string path) => HidPath.TryParse(path, out var id) && id.Bluetooth;
 
     /// <summary>8-Bit-Sticks auf den 12-Bit-Bereich wie bei den lizenzierten Kabel-Gamepads.</summary>
     public static DeviceCalibration Calibration => WiredSwitchPad.Calibration;
@@ -172,15 +144,19 @@ public static class PlayStationPad
     /// DualShock-4-Eingabebericht zerlegen (mit Report-ID als erstes Byte, wie Windows ihn liefert).
     /// USB: ID 0x01, Daten ab Byte 1. Bluetooth: ID 0x11–0x19, Daten ab Byte 3, mit CRC32 am Ende; bis dahin der
     /// Grundbericht (ID 0x01, 9 Byte Daten). Den füllt Windows auf – <paramref name="bluetooth"/> verhindert, dass die
-    /// Füllbytes als Bewegung und leerer Akku gelten.
+    /// Füllbytes als Bewegung und leerer Akku gelten. Controller anderer Hersteller senden auch über Bluetooth den vollen
+    /// Bericht 0x01; steht hinter den Tasten nichts, ist es doch der Grundbericht.
     /// </summary>
-    public static bool TryParseDualShock4(ReadOnlySpan<byte> report, out ControllerState state, bool bluetooth = false)
+    public static bool TryParseDualShock4(ReadOnlySpan<byte> report, out ControllerState state, bool bluetooth = false,
+        PlayStationFeatures? features = null)
     {
+        features ??= PlayStationFeatures.Sony;
         state = new ControllerState { Kind = ControllerKind.DualShock4 };
         ReadOnlySpan<byte> p;
         if (report.Length >= 10 && report[0] == 0x01)
         {
-            p = bluetooth ? report.Slice(1, 9) : report[1..];
+            bool basic = bluetooth && (!features.Licensed || report[10..].IndexOfAnyExcept((byte)0) < 0);
+            p = basic ? report.Slice(1, 9) : report[1..];
         }
         else if (report.Length >= 13 && report[0] is >= 0x11 and <= 0x19)
         {
@@ -205,22 +181,13 @@ public static class PlayStationPad
         if (rt == 0 && (p[5] & 0x08) != 0) rt = 255;
 
         Motion? motion = null;
-        if (p.Length >= 24)
-        {
-            // Sony-Achsen → Nintendo-Rohachsen (Umkehrung von ToDs4Report): X bleibt, Z wird Y, Y wird −Z.
-            // Gyro: ±2000 °/s auf ±32767 (wie Nintendo, ~16 LSB/°/s); Beschl.: 8192 LSB/g → halbieren auf 4096 ≙ 1 g.
-            motion = new Motion(
-                (short)(BinaryPrimitives.ReadInt16LittleEndian(p[18..]) / 2),
-                Neg((short)(BinaryPrimitives.ReadInt16LittleEndian(p[22..]) / 2)),
-                (short)(BinaryPrimitives.ReadInt16LittleEndian(p[20..]) / 2),
-                BinaryPrimitives.ReadInt16LittleEndian(p[12..]),
-                Neg(BinaryPrimitives.ReadInt16LittleEndian(p[16..])),
-                BinaryPrimitives.ReadInt16LittleEndian(p[14..]));
-        }
+        if (features.Motion && p.Length >= 24)
+            motion = ReadMotion(p.Slice(12, 12), features);
+        TouchState? touch = features.Touchpad && p.Length >= 42 ? TouchState.Parse(p[34..], TouchState.DualShock4Height) : null;
 
         int percent = -1;
         bool charging = false;
-        if (p.Length >= 30)
+        if (features.Battery && p.Length >= 30)
         {
             int level = p[29] & 0x0F;
             charging = (p[29] & 0x10) != 0;
@@ -234,10 +201,26 @@ public static class PlayStationPad
             LeftX = X(p[0]), LeftY = Y(p[1]), RightX = X(p[2]), RightY = Y(p[3]),
             LeftTrigger = lt, RightTrigger = rt,
             Motion = motion,
+            Touch = touch,
             BatteryPercent = percent,
             Charging = charging,
         };
         return true;
+    }
+
+    /// <summary>
+    /// Bewegungsdaten (Gyro X/Y/Z, Beschleunigung X/Y/Z, je 16 Bit): Sony-Achsen → Nintendo-Rohachsen (Umkehrung von
+    /// <see cref="Mapping.ToDs4Report"/>): X bleibt, Z wird Y, Y wird −Z. Gyro: ±2000 °/s auf ±32767 (wie Nintendo,
+    /// ~16 LSB/°/s); Beschl.: 8192 LSB/g → 4096 ≙ 1 g. Andere Hersteller können andere Schritte melden.
+    /// </summary>
+    private static Motion ReadMotion(ReadOnlySpan<byte> d, PlayStationFeatures features)
+    {
+        short gx = Read(d, 0, features.GyroScale), gy = Read(d, 2, features.GyroScale), gz = Read(d, 4, features.GyroScale);
+        short ax = Read(d, 6, features.AccelScale), ay = Read(d, 8, features.AccelScale), az = Read(d, 10, features.AccelScale);
+        return new Motion(ax, Neg(az), ay, gx, Neg(gz), gy);
+
+        static short Read(ReadOnlySpan<byte> d, int at, float scale) =>
+            (short)Math.Clamp(BinaryPrimitives.ReadInt16LittleEndian(d[at..]) * scale, short.MinValue, short.MaxValue);
     }
 
     /// <summary>
@@ -249,18 +232,21 @@ public static class PlayStationPad
 
     /// <summary>Sony-USB-Adapter für den DualShock 4 (kein Controller, sondern ein Funkempfänger)?</summary>
     public static bool IsAdapterPath(string path) =>
-        ContainsPid(path.ToLowerInvariant(), "0ba0") && KindFromHidPath(path) == ControllerKind.DualShock4;
+        PlayStationDevices.FromHidPath(path) is { Licensed: false, Product: DualShock4DonglePid };
 
     /// <summary>
     /// DualShock-4-Ausgabebericht: Vibration (kleiner/großer Motor) und Lichtleiste (RGB, Blinken).
     /// USB: 32 Byte, ID 0x05, Effekte ab Byte 4, Maske Byte 1. Bluetooth: 78 Byte, ID 0x11,
     /// Byte 1 = 0xC4 (HID+CRC, Rate 4 ms), Maske Byte 3, Effekte ab Byte 6, CRC32 über 0xA2+Daten am Ende.
+    /// Controller anderer Hersteller (<paramref name="licensed"/>) erwarten auch über Bluetooth den USB-Bericht, dort
+    /// mit CRC in den letzten 4 Byte.
     /// </summary>
-    public static byte[] BuildDualShock4Output(bool bluetooth, byte small, byte large, byte red, byte green, byte blue)
+    public static byte[] BuildDualShock4Output(bool bluetooth, byte small, byte large, byte red, byte green, byte blue, bool licensed = false)
     {
-        var report = new byte[bluetooth ? 78 : 32];
+        bool bluetoothFormat = bluetooth && !licensed;
+        var report = new byte[bluetoothFormat ? 78 : 32];
         int offset;
-        if (bluetooth)
+        if (bluetoothFormat)
         {
             report[0] = 0x11;
             report[1] = 0xC4; // 0xC0 | Berichtsintervall 4
@@ -280,7 +266,7 @@ public static class PlayStationPad
         report[offset + 4] = blue;
         // offset+5/+6: Blinkdauer (0 = dauerhaft an)
         if (bluetooth)
-            BinaryPrimitives.WriteUInt32LittleEndian(report.AsSpan(74), Crc32(0xA2, report.AsSpan(0, 74)));
+            BinaryPrimitives.WriteUInt32LittleEndian(report.AsSpan(report.Length - 4), Crc32(0xA2, report.AsSpan(0, report.Length - 4)));
         return report;
     }
 
@@ -291,9 +277,12 @@ public static class PlayStationPad
     /// Bluetooth verbessert: ID 0x31 (CRC geprüft), Daten ab Byte 2. Bluetooth einfach: ID 0x01
     /// mit dem 9-Byte-Grundbericht ab Byte 1 (Sticks, Tasten, digitale Trigger – kein Gyro/Akku); Windows füllt ihn auf
     /// 78 Byte auf, daher zählt zusätzlich <paramref name="bluetooth"/> (USB-Berichte haben 64 Byte).
+    /// Controller anderer Hersteller: Akku in Byte 29 und Touchpad ab Byte 31 statt 52 und 32.
     /// </summary>
-    public static bool TryParseDualSense(ReadOnlySpan<byte> report, out ControllerState state, bool bluetooth = false)
+    public static bool TryParseDualSense(ReadOnlySpan<byte> report, out ControllerState state, bool bluetooth = false,
+        PlayStationFeatures? features = null)
     {
+        features ??= PlayStationFeatures.Sony;
         state = new ControllerState { Kind = ControllerKind.DualSense };
         ReadOnlySpan<byte> p;
         if (report.Length >= 34 && report[0] == 0x31)
@@ -337,21 +326,18 @@ public static class PlayStationPad
         if (ltFull == 0 && (p[8] & 0x04) != 0) ltFull = 255;
         if (rtFull == 0 && (p[8] & 0x08) != 0) rtFull = 255;
 
-        var motionFull = new Motion(
-            (short)(BinaryPrimitives.ReadInt16LittleEndian(p[21..]) / 2),
-            Neg((short)(BinaryPrimitives.ReadInt16LittleEndian(p[25..]) / 2)),
-            (short)(BinaryPrimitives.ReadInt16LittleEndian(p[23..]) / 2),
-            BinaryPrimitives.ReadInt16LittleEndian(p[15..]),
-            Neg(BinaryPrimitives.ReadInt16LittleEndian(p[19..])),
-            BinaryPrimitives.ReadInt16LittleEndian(p[17..]));
+        Motion? motionFull = features.Motion ? ReadMotion(p.Slice(15, 12), features) : null;
+        TouchState? touch = features.Touchpad ? TouchState.Parse(p[(features.Licensed ? 31 : 32)..], TouchState.DualSenseHeight) : null;
 
-        // Akku-Byte 52: untere 4 Bit = Stufe 0–10, obere 4 Bit = Status: 0x0 entlädt, 0x1 lädt, 0x2 voll,
+        // Akku-Byte: untere 4 Bit = Stufe 0–10, obere 4 Bit = Status: 0x0 entlädt, 0x1 lädt, 0x2 voll,
         // 0xA/0xB Spannung bzw. Temperatur außerhalb des Bereichs und 0xF Fehler (jeweils lädt nicht) – auch per USB.
-        byte battery = p[52];
+        // Stufe 0xC bei anderen Herstellern: kein Akkustand.
+        byte battery = p[features.Licensed ? 29 : 52];
         int levelFull = battery & 0x0F;
         int chargeStatus = battery >> 4;
-        bool chargingFull = chargeStatus == 0x1;
-        int percentFull = levelFull >= 10 || chargeStatus == 0x2 ? 100 : Math.Min(levelFull * 10 + 5, 100);
+        bool batteryKnown = features.Battery && !(features.Licensed && levelFull == 0x0C);
+        bool chargingFull = batteryKnown && chargeStatus == 0x1;
+        int percentFull = !batteryKnown ? -1 : levelFull >= 10 || chargeStatus == 0x2 ? 100 : Math.Min(levelFull * 10 + 5, 100);
 
         state = new ControllerState
         {
@@ -360,6 +346,7 @@ public static class PlayStationPad
             LeftX = X(p[0]), LeftY = Y(p[1]), RightX = X(p[2]), RightY = Y(p[3]),
             LeftTrigger = ltFull, RightTrigger = rtFull,
             Motion = motionFull,
+            Touch = touch,
             BatteryPercent = percentFull,
             Charging = chargingFull,
         };
@@ -372,10 +359,10 @@ public static class PlayStationPad
     /// Effekte ab Byte 2, CRC32 über 0xA2+Daten am Ende.
     /// Vibration: Firmware ≥ 2.24 braucht EnableBits3 0x04, ältere EnableBits1 0x01 mit halben Werten. Gesetzt wird
     /// immer nur eines davon, je nach <paramref name="firmwareHasImprovedRumble"/> (Firmware ≥ 0x0224, siehe
-    /// <see cref="DualSenseFirmware"/>).
+    /// <see cref="DualSenseFirmware"/>). <paramref name="resetLeds"/>: LEDs zurücksetzen, siehe <see cref="DualSenseLedReset"/>.
     /// </summary>
     public static byte[] BuildDualSenseOutput(bool bluetooth, byte small, byte large,
-        (byte R, byte G, byte B)? lightbar, int playerIndex, bool firmwareHasImprovedRumble)
+        (byte R, byte G, byte B)? lightbar, int playerIndex, bool firmwareHasImprovedRumble, bool resetLeds = false)
     {
         var report = new byte[bluetooth ? 78 : 48];
         int offset;
@@ -407,6 +394,8 @@ public static class PlayStationPad
             }
             report[offset + 0] |= 0x02; // Audio-Haptik aus, solange vibriert wird
         }
+        if (resetLeds)
+            report[offset + 1] |= 0x08; // EnableBits2: LEDs zurücksetzen
         if (lightbar is { } color)
         {
             report[offset + 1] |= 0x04; // EnableBits2: Lichtleiste

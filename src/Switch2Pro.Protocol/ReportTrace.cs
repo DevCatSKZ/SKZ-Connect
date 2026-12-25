@@ -13,7 +13,7 @@ public sealed class ReportTrace
     /// <summary>So viele Tastenwechsel werden behalten (die letzten).</summary>
     public const int MaxChanges = 200;
     /// <summary>Format der Berichte (hinter der Report-ID beginnend, wo der Parser es so erwartet).</summary>
-    public const string Switch2 = "Switch2", Switch1Full = "Switch1", WiredPad = "WiredPad", Wii = "Wii",
+    public const string Switch2 = "Switch2", Switch1Full = "Switch1", WiredPad = "WiredPad", WiredPadC = "WiredPadC", Wii = "Wii",
         DualSense = "DualSense", DualSenseBluetooth = "DualSenseBT", DualShock4 = "DualShock4", DualShock4Bluetooth = "DualShock4BT";
 
     private const string Context = "-", Comment = "#";
@@ -104,7 +104,7 @@ public sealed class ReportTrace
             {
                 Switch2 => InputReports.TryParseReport05(report, out state, kind),
                 Switch1Full => Switch1.TryParseFull(report, kind, new ImuCalibration(), out state),
-                WiredPad => WiredSwitchPad.TryParse(report, out state),
+                WiredPad or WiredPadC => WiredSwitchPad.TryParse(report, out state, format == WiredPadC),
                 DualSense or DualSenseBluetooth => PlayStationPad.TryParseDualSense(report, out state, format == DualSenseBluetooth),
                 DualShock4 or DualShock4Bluetooth => PlayStationPad.TryParseDualShock4(report, out state, format == DualShock4Bluetooth),
                 _ => throw new FormatException($"Unbekanntes Format „{format}“"),

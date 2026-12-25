@@ -40,7 +40,8 @@ Ohne Installation: [Portable Version](hilfe.md#portable-version).
 | Wii U Pro Controller | SYNC-Taste auf der Unterseite drücken. |
 | DualShock 4, DualSense | PS + Teilen bzw. PS + Create halten, bis die Lichtleiste schnell blinkt, dann auf die Meldung „Neuer Controller gefunden“ klicken. Alternativ per USB-Kabel oder über die Bluetooth-Einstellungen von Windows. |
 | Xbox | Wie gewohnt per USB, Bluetooth oder Xbox-Wireless-Adapter. Über Bluetooth kann auch „Controller koppeln …“ den Controller koppeln (Kopplungstaste oben halten). |
-| Kabel-Controller von HORI, PowerA, PDP | USB-Kabel anstecken. |
+| PlayStation-Controller anderer Hersteller (z. B. HORI, Razer, Nacon) | USB-Kabel oder Funkempfänger anstecken; Schalter am Controller auf PS4 bzw. PS5 stellen, falls vorhanden. |
+| Kabel-Controller für die Switch (HORI, PowerA, PDP, Turtle Beach) | USB-Kabel anstecken. |
 | Bluetooth-Controller von PowerA u. a. („Lic Pro Controller“) | SYNC-Taste halten; Kopplung und Betrieb wie beim Switch Pro Controller – aber ohne NFC und meist ohne Vibration. |
 
 Danach genügt beim nächsten Mal ein Tastendruck. Bis zu 8 Controller laufen gleichzeitig.
@@ -110,6 +111,9 @@ Danach genügt beim nächsten Mal ein Tastendruck. Bis zu 8 Controller laufen gl
   jeweils unter Karte › Einstellungen › Extras.
 - **Wii:** Nunchuk, Classic Controller und MotionPlus werden erkannt; der Zeiger kann die Maus steuern (Sensorleiste
   nötig).
+- **PlayStation-Touchpad als Maus** (Seite *Joy-Con & Wii*, Standard aus): ein Finger bewegt den Zeiger, zwei Finger scrollen,
+  Klick = Linksklick, Klick mit zwei Fingern = Rechtsklick. Ausgeschaltet geht das Touchpad ans Spiel, wenn der Controller
+  dort als DualShock 4 erscheint.
 - **Kopplungsdaten** (Seite *Joy-Con & Wii*): Kopplungen von einer Switch mit Bluepick_RCM/hekate übernehmen oder für
   einen anderen PC exportieren, wahlweise mit Passwort.
 

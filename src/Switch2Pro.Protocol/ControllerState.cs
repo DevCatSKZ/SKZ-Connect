@@ -171,6 +171,8 @@ public sealed record ControllerState
     public float? RingFlex { get; init; }
     /// <summary>Wii-Zeiger (Sensorleiste): Position 0…1 auf dem Bildschirm (links oben = 0,0); null = nicht sichtbar.</summary>
     public (float X, float Y)? Pointer { get; init; }
+    /// <summary>Finger auf dem Touchpad (PlayStation); null = kein Touchpad bzw. keine Daten.</summary>
+    public TouchState? Touch { get; init; }
     /// <summary>Akkuspannung in mV (nur Switch 2), sonst 0.</summary>
     public int BatteryMillivolts { get; init; }
     /// <summary>Akkustand 0–100 % oder −1, wenn unbekannt.</summary>

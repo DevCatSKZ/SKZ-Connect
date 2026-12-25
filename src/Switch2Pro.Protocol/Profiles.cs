@@ -105,7 +105,7 @@ public static class ControllerButtons
         ControllerKind.Pro1 =>
         [
             .. Face, ProButtons.L, ProButtons.R, ProButtons.ZL, ProButtons.ZR, ProButtons.Minus, ProButtons.Plus,
-            ProButtons.LeftStick, ProButtons.RightStick, ProButtons.Home, ProButtons.Capture, .. Dpad,
+            ProButtons.LeftStick, ProButtons.RightStick, ProButtons.Home, ProButtons.Capture, ProButtons.C, .. Dpad,
         ],
         ControllerKind.JoyConPair =>
         [
@@ -200,6 +200,7 @@ public static class ControllerButtons
         }
         switch (kind, button)
         {
+            case (ControllerKind.Pro1, ProButtons.C): return "C (Pads für Switch 2)"; // hat nur ein Teil der Pads anderer Hersteller
             case (ControllerKind.NesController or ControllerKind.SnesController, ProButtons.Minus): return "SELECT";
             case (ControllerKind.NesController or ControllerKind.SnesController, ProButtons.Plus): return "START";
             case (ControllerKind.N64Controller, ProButtons.B): return "A";

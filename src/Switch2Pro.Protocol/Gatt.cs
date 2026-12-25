@@ -32,11 +32,15 @@ public static class Gatt
     /// <summary>Vibration rechter Joy-Con 2.</summary>
     public static readonly Guid JoyConRightRumbleOutput = new("fa19b0fb-cd1f-46a7-84a1-bbb09e00c149");
 
-    /// <summary>Vibrationskanal je Controller-Art (GameCube: wie Pro, falls vorhanden).</summary>
+    /// <summary>Vibration GameCube-Controller (Ausgabebericht 0x03, siehe <see cref="Rumble.GameCubeMotor"/>).</summary>
+    public static readonly Guid GameCubeRumbleOutput = new("3f8fb670-ab25-45bf-b540-38c72834d064");
+
+    /// <summary>Vibrationskanal je Controller-Art.</summary>
     public static Guid RumbleOutput(ControllerKind kind) => kind switch
     {
         ControllerKind.JoyCon2Left => JoyConLeftRumbleOutput,
         ControllerKind.JoyCon2Right => JoyConRightRumbleOutput,
+        ControllerKind.GameCube2 => GameCubeRumbleOutput,
         _ => ProRumbleOutput,
     };
 

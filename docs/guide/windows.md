@@ -41,7 +41,8 @@ Without installing: [portable version](troubleshooting.md#portable-version).
 | Wii U Pro Controller | Press the SYNC button on the bottom. |
 | DualShock 4, DualSense | Hold PS + Share or PS + Create until the light bar blinks quickly, then click the notification “New controller found”. Alternatively via USB cable or the Windows Bluetooth settings. |
 | Xbox | As usual via USB, Bluetooth or the Xbox Wireless Adapter. Over Bluetooth, “Pair controller …” can also pair the controller (hold the pairing button on top). |
-| Wired controllers by HORI, PowerA, PDP | Plug in the USB cable. |
+| PlayStation controllers by other brands (e.g. HORI, Razer, Nacon) | Plug in the USB cable or wireless receiver; set the switch on the controller to PS4 or PS5, if there is one. |
+| Wired Switch controllers (HORI, PowerA, PDP, Turtle Beach) | Plug in the USB cable. |
 | Bluetooth controllers by PowerA and others (“Lic Pro Controller”) | Hold the SYNC button; pairing and use like a Switch Pro Controller – but no NFC and usually no rumble. |
 
 After that, a single button press is enough next time. Up to 8 controllers work at the same time.
@@ -112,6 +113,9 @@ After that, a single button press is enough next time. Up to 8 controllers work 
   each under card › Settings › Extras.
 - **Wii:** Nunchuk, Classic Controller and MotionPlus are detected; the pointer can control the mouse (sensor bar
   required).
+- **PlayStation touchpad as a mouse** (*Joy-Con & Wii* page, off by default): one finger moves the pointer, two fingers scroll,
+  click = left click, click with two fingers = right click. When off, the touchpad goes to the game if the controller appears
+  there as a DualShock 4.
 - **Pairing data** (*Joy-Con & Wii* page): take over pairings from a Switch via Bluepick_RCM/hekate or export them for
   another PC, optionally with a password.
 

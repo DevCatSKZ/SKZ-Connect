@@ -68,8 +68,9 @@ public static class Rumble
     public static byte[] StopPacket(int counter) => BuildPacket(0, 0, counter);
 
     /// <summary>
-    /// Bluetooth-Paket je Controller-Art: Joy-Con 2 haben einen Motor (17 Byte, wie switch2controllerpc),
-    /// Pro Controller 2 und GameCube-Controller zwei Seiten (33 Byte).
+    /// Bluetooth-Paket für HD-Rumble: Joy-Con 2 haben einen Motor (17 Byte, wie switch2controllerpc), der
+    /// Pro Controller 2 zwei Seiten (33 Byte). Der GameCube-Controller hat einen anderen Motor – daher über
+    /// <see cref="BluetoothEncoder"/> senden, der das passende Format wählt.
     /// </summary>
     public static byte[] BuildPacket(ControllerKind kind, byte largeMotor, byte smallMotor, int counter, float strength)
     {
@@ -82,13 +83,46 @@ public static class Rumble
     }
 
     /// <summary>
+    /// Vibrationspakete einer Bluetooth-Verbindung: zählt mit und wählt das Format des Controllers.
+    /// </summary>
+    public sealed class BluetoothEncoder(ControllerKind kind)
+    {
+        private readonly GameCubeMotor? _gameCube = kind == ControllerKind.GameCube2 ? new GameCubeMotor() : null;
+        private int _counter;
+
+        public byte[] Next(byte largeMotor, byte smallMotor, float strength)
+        {
+            int counter = _counter++;
+            return _gameCube is null
+                ? BuildPacket(kind, largeMotor, smallMotor, counter, strength)
+                : _gameCube.NextBluetoothPacket(Math.Max(largeMotor, smallMotor) / 255f * strength, counter);
+        }
+
+        /// <summary>Vibration aus.</summary>
+        public byte[] Stop() => Next(0, 0, 0f);
+    }
+
+    /// <summary>
     /// GameCube-Controller: einfacher Motor (nur an/aus, HID-Bericht 0x03 über USB). Die Stärke entsteht durch
     /// schnelles An- und Ausschalten: ein Fehlerspeicher verteilt die An-Phasen gleichmäßig (Fehlerdiffusion).
-    /// Byte 2: 1 = an, 0 = aus, 2 = Stopp.
+    /// Byte 2: 1 = an, 0 = aus, 2 = Stopp. Bluetooth: dieselben Bytes ohne Report-ID (Byte 0 = 0), 5 Byte an
+    /// <see cref="Gatt.GameCubeRumbleOutput"/>; angehalten wird dort mit 0 (wie BlueRetro).
     /// </summary>
     public sealed class GameCubeMotor
     {
+        public const int BluetoothPacketSize = 5;
+
         private float _error;
+
+        /// <summary>Nächstes Bluetooth-Paket (5 Byte).</summary>
+        public byte[] NextBluetoothPacket(float strength, int counter)
+        {
+            var packet = NextReport(strength, counter)[..BluetoothPacketSize];
+            packet[0] = 0;
+            if (packet[2] == 2)
+                packet[2] = 0;
+            return packet;
+        }
 
         public byte[] NextReport(float strength, int counter)
         {

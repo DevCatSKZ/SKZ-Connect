@@ -31,7 +31,7 @@ SKZ Connect brings Nintendo, PlayStation and other controllers to Windows games 
 
 ## Controllers and requirements
 
-Windows supports Switch 1/2 and NSO, Wii/Wii U, DualShock 4 and DualSense, plus selected wired pads. Xbox controllers use native Windows support; SKZ Connect adds display and remapping. Device support differs by platform: [controllers and setup](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/docs/guide/windows.md).
+Windows supports Switch 1/2 and NSO, Wii/Wii U, DualShock 4 and DualSense, selected PlayStation controllers by other brands (including HORI, Razer, Nacon), plus wired Switch pads. Xbox controllers use native Windows support; SKZ Connect adds display and remapping. Device support differs by platform: [controllers and setup](https://github.com/DevCatSKZ/SKZ-Connect/blob/main/docs/guide/windows.md).
 
 SKZ Connect on Android supports Switch 2 controllers only. The operating system may support other gamepads directly. On LibreELEC, Linux handles input from additional paired third-party controllers.
 

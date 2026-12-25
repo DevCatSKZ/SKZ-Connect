@@ -51,6 +51,8 @@ internal sealed partial class InputView
                     ProButtons.Plus, ProButtons.Home, ProButtons.RightStick, ProButtons.SLRight, ProButtons.SRRight];
             if (!left && _joyCons[0].Kind.IsSwitch2()) keys.Add(ProButtons.C);
         }
+        if (kind == ControllerKind.Pro1 && _input?.Has(ProButtons.C) != true)
+            keys.Remove(ProButtons.C); // hat nur ein Teil der Pads anderer Hersteller
         if (kind == ControllerKind.XboxController)
             keys.AddRange([ProButtons.ZL, ProButtons.ZR]);
         if (_joyCons is { Count: 2 } parts && parts.All(p => !p.Kind.IsSwitch2()))

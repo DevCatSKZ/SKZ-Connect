@@ -476,8 +476,9 @@ internal sealed class ControllerManager : IAsyncDisposable
             string? wiredPad = kind == ControllerKind.Unknown ? WiredSwitchPad.NameFromHidPath(path) : null;
             // Sony DualShock 4 / DualSense (USB und Bluetooth-Classic-HID). Unser eigener virtueller
             // DualShock 4 (ViGEm) sieht genauso aus – an der Gerätehierarchie erkennbar (ViGEmBus statt USB-Host/Bluetooth).
-            ControllerKind? sony = kind == ControllerKind.Unknown && wiredPad is null
-                && PlayStationPad.KindFromHidPath(path) is { } ps && DeviceTree.IsPhysical(path) ? ps : null;
+            // Dazu PlayStation-Controller anderer Hersteller (HORI, Razer, Nacon …).
+            PlayStationModel? sony = kind == ControllerKind.Unknown && wiredPad is null && !_notGamepads.ContainsKey(path)
+                && PlayStationDevices.FromHidPath(path) is { } ps && DeviceTree.IsPhysical(path) ? ps : null;
             if (kind == ControllerKind.Unknown && wiredPad is null && sony is null || _links.ContainsKey(path) || _connecting.ContainsKey(path)
                 || _locks.Contains(path) || IsOnCable(path))
                 continue;
@@ -489,8 +490,8 @@ internal sealed class ControllerManager : IAsyncDisposable
             if (!_connecting.TryAdd(path, 0))
                 continue;
             Track(wiredPad is not null ? ConnectWiredPadAsync(path, wiredPad)
-                : sony is { } psKind ? ConnectPlayStationAsync(path, psKind)
-                : ConnectHidAsync(path, kind, licensedName));
+                : sony is not null ? ConnectPlayStationAsync(path, sony)
+                : ConnectHidAsync(path, kind, licensedName ?? Switch1Devices.WirelessPadName(path)));
         }
     }
 
@@ -571,17 +572,26 @@ internal sealed class ControllerManager : IAsyncDisposable
         }
     }
 
-    private async Task ConnectPlayStationAsync(string path, ControllerKind kind)
+    /// <summary>HID-Schnittstellen bekannter PlayStation-Controller, die kein Gamepad sind (z. B. Tastatur): nicht erneut öffnen.</summary>
+    private readonly ConcurrentDictionary<string, byte> _notGamepads = new(StringComparer.OrdinalIgnoreCase);
+
+    private async Task ConnectPlayStationAsync(string path, PlayStationModel model)
     {
+        string name = model.Name ?? model.Kind.DisplayName();
         Changed?.Invoke();
         if (!_unreachable.ContainsKey(path)) // sonst alle 5 s ein Eintrag, z. B. beim USB-Adapter ohne Controller
-            Log.Info($"{kind.DisplayName()} gefunden ({path})");
+            Log.Info($"{name} gefunden ({path})");
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
             timeout.CancelAfter(TimeSpan.FromSeconds(10));
-            var link = await PlayStationHidLink.ConnectAsync(path, kind, timeout.Token);
+            var link = await PlayStationHidLink.ConnectAsync(path, model, timeout.Token);
             _unreachable.TryRemove(path, out _);
+            if (link is null)
+            {
+                _notGamepads.TryAdd(path, 0);
+                return;
+            }
             if (!Attach(link))
                 _retryAfter[path] = Environment.TickCount64 + 10000;
         }
@@ -593,7 +603,7 @@ internal sealed class ControllerManager : IAsyncDisposable
             // Z. B. gekoppelt, aber ausgeschaltet oder von einem anderen Programm (Steam/DS4Windows) belegt:
             // Windows zeigt das HID-Gerät trotzdem. Nur einmal melden, dann still weiter versuchen.
             if (_unreachable.TryAdd(path, 0))
-                Log.Warn($"{kind.DisplayName()}: nicht erreichbar ({Log.Reason(e)}) – wird still weiter versucht");
+                Log.Warn($"{name}: nicht erreichbar ({Log.Reason(e)}) – wird still weiter versucht");
             _retryAfter[path] = Environment.TickCount64 + 5000;
         }
         finally
@@ -1546,6 +1556,8 @@ internal static class Switch1Devices
     /// </summary>
     public static ControllerKind KindFromHidPath(string path)
     {
+        if (WirelessPadName(path) is not null)
+            return ControllerKind.Pro1;
         var p = path.ToLowerInvariant();
         if (!p.Contains("vid&0002057e_pid&") && !p.Contains("vid_057e&pid_"))
             return ControllerKind.Unknown;
@@ -1567,6 +1579,22 @@ internal static class Switch1Devices
         }
         return ControllerKind.Unknown;
     }
+
+    /// <summary>
+    /// Funk-Pads anderer Hersteller, die über Bluetooth das Protokoll des Switch Pro Controllers sprechen, sich aber mit
+    /// eigener Kennung melden (nach SDL). Nur über Bluetooth: Am Kabel laden manche nur oder senden ein anderes Format.
+    /// </summary>
+    public static string? WirelessPadName(string path) => !HidPath.TryParse(path, out var id) || !id.Bluetooth ? null
+        : (id.Vendor, id.Product) switch
+        {
+            (0x0F0D, 0x00F6) => "HORI Wireless Switch Pad",
+            (0x0E6F, 0x0186) => "PDP Afterglow Wireless Controller",
+            (0x0E6F, 0x018C) => "PDP REALMz Wireless Controller",
+            (0x0E6F, 0x0193) => "Turtle Beach Wireless Controller (Switch 2)",
+            (0x33DD, 0x0018) => "ZUIKI Evotop",
+            (0x33DD, 0x0021) => "ZUIKI Evotop Axis",
+            _ => null,
+        };
 
     /// <summary>
     /// Lizenz-Controller im Switch-1-Protokoll (PowerA „Enhanced Wireless“ u. a.) melden über Bluetooth

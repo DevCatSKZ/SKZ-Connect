@@ -341,6 +341,9 @@ Nach C# übertragen und angepasst (geänderte Fassung, nicht die Original-Softwa
   Achsenzuordnung der Bewegungssensoren
 - `Switch2Pro.Protocol/Mapping.cs` – Achsenzuordnung des Gyros
 - `Switch2Pro.Protocol/PlayStationPad.cs` – Berichtsformate DualShock 4/DualSense
+- `Switch2Pro.Protocol/PlayStationDevices.cs` – Kennungen (`controller_list.h`), Fähigkeiten und Sonderfälle der
+  PlayStation-Controller anderer Hersteller, LED-Reset der DualSense (`SDL_hidapi_ps4.c`, `SDL_hidapi_ps5.c`)
+- `Switch2Pro.Protocol/Wii.cs` – Achsenzuordnung der Bewegungssensoren (`SDL_hidapi_wii.c`)
 - `Switch2Pro.Protocol/WiredSwitchPad.cs` – Berichtsformat lizenzierter Kabel-Gamepads
 - Windows: `Links/Switch2UsbLink.cs`, `Links/Switch1HidLink.cs` – Abläufe und Zeitabstände
 

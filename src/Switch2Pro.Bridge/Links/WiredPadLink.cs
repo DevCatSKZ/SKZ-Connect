@@ -13,6 +13,7 @@ internal sealed class WiredPadLink : IControllerLink
     private readonly HidChannel _hid;
     private readonly CancellationTokenSource _cts = new();
     private readonly RateMeter _rate = new();
+    private readonly bool _cButton;
     private int _closed, _lostRaised;
 
     public ControllerKind Kind => ControllerKind.Pro1;
@@ -39,6 +40,7 @@ internal sealed class WiredPadLink : IControllerLink
         HidInstanceId = UsbNative.GetInstanceId(path);
         Address = $"USB:{HidInstanceId ?? path}";
         ProductName = name;
+        _cButton = WiredSwitchPad.HasCButton(path);
         _hid = hid;
     }
 
@@ -64,9 +66,9 @@ internal sealed class WiredPadLink : IControllerLink
                     return;
                 }
                 // Windows stellt die Report-ID voran (0 = Gerät ohne Report-IDs).
-                if (n < 8 || !WiredSwitchPad.TryParse(buffer.AsSpan(1, n - 1), out var state))
+                if (n < 8 || !WiredSwitchPad.TryParse(buffer.AsSpan(1, n - 1), out var state, _cButton))
                     continue;
-                Trace?.Add(Kind, ReportTrace.WiredPad, buffer.AsSpan(1, n - 1), state.Buttons);
+                Trace?.Add(Kind, _cButton ? ReportTrace.WiredPadC : ReportTrace.WiredPad, buffer.AsSpan(1, n - 1), state.Buttons);
                 _rate.Tick();
                 LastState = state;
                 try

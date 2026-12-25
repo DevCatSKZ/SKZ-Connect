@@ -402,13 +402,18 @@ public sealed class WiiParser
             short gx = 0, gy = 0, gz = 0;
             if (_gyro is { } g)
             {
-                // Grad/s → Rohwerte wie Switch 2 (2000 °/s ≙ 32767): Nicken = X, Gieren = Z, Rollen = −Y
-                // (Achsen wie in Mapping.ToDs4Report). Nullpunkt laufend nachgeführt.
+                // Grad/s → Rohwerte wie Switch 2 (2000 °/s ≙ 32767): Nicken = −X, Gieren = Z, Rollen = −Y
+                // (ergibt über Mapping.ToDs4Report dieselben Achsen wie SDL_hidapi_wii.c). Nullpunkt laufend nachgeführt.
                 var (yaw, roll, pitch) = _zero.Apply(g);
                 static short R(float dps) => (short)Math.Clamp(dps * 32767f / 2000f, -32768f, 32767f);
-                (gx, gy, gz) = (R(pitch), R(-roll), R(yaw));
+                (gx, gy, gz) = (R(-pitch), R(-roll), R(yaw));
             }
-            motion = new Motion(A(accel[0]), A(accel[1]), A(accel[2]), gx, gy, gz);
+            // Beschleunigung: X und Y der Fernbedienung zeigen entgegengesetzt zu den Switch-2-Achsen (wie SDL).
+            short ax = (short)-A(accel[0]), ay = (short)-A(accel[1]), az = A(accel[2]);
+            // Quer gehalten (Steuerkreuz links, siehe oben): Sensorachsen wie beim linken Joy-Con mitdrehen.
+            motion = !ext.HasNunchuk() && !ext.HasClassic()
+                ? new Motion((short)-ay, ax, az, (short)-gy, gx, gz)
+                : new Motion(ax, ay, az, gx, gy, gz);
         }
 
         (float X, float Y)? pointer = ir.Length >= 10 ? Wii.Pointer(Wii.ParseIrBasic(ir)) : null;

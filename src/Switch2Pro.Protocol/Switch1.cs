@@ -206,6 +206,8 @@ public static class Switch1
         Map(right, 0x10, ProButtons.SRRight); Map(right, 0x20, ProButtons.SLRight); Map(right, 0x40, ProButtons.R); Map(right, 0x80, ProButtons.ZR);
         Map(shared, 0x01, ProButtons.Minus); Map(shared, 0x02, ProButtons.Plus); Map(shared, 0x04, ProButtons.RightStick);
         Map(shared, 0x08, ProButtons.LeftStick); Map(shared, 0x10, ProButtons.Home); Map(shared, 0x20, ProButtons.Capture);
+        if (kind == ControllerKind.Pro1)
+            Map(shared, 0x40, ProButtons.C); // nur Funk-Pads anderer Hersteller für die Switch 2 (nach SDL)
         Map(left, 0x01, ProButtons.Down); Map(left, 0x02, ProButtons.Up); Map(left, 0x04, ProButtons.Right); Map(left, 0x08, ProButtons.Left);
         Map(left, 0x10, ProButtons.SRLeft); Map(left, 0x20, ProButtons.SLLeft); Map(left, 0x40, ProButtons.L); Map(left, 0x80, ProButtons.ZL);
 

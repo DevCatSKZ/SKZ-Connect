@@ -36,7 +36,7 @@ public class ControllerButtonsTests
     {
         Assert.Contains(ProButtons.GL, ControllerButtons.For(ControllerKind.Pro2));
         Assert.Contains(ProButtons.C, ControllerButtons.For(ControllerKind.Pro2));
-        Assert.DoesNotContain(ProButtons.C, ControllerButtons.For(ControllerKind.Pro1));
+        Assert.Contains(ProButtons.C, ControllerButtons.For(ControllerKind.Pro1)); // Pads anderer Hersteller für die Switch 2
         Assert.DoesNotContain(ProButtons.GL, ControllerButtons.For(ControllerKind.Pro1));
         // Einzelner Joy-Con quer: kein Steuerkreuz (seine Richtungstasten sind jetzt A/B/X/Y), kein rechter Stick.
         foreach (var kind in new[] { ControllerKind.JoyCon1Left, ControllerKind.JoyCon1Right, ControllerKind.JoyCon2Left, ControllerKind.JoyCon2Right })

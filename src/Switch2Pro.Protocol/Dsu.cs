@@ -141,7 +141,12 @@ public static class Dsu
         d[33] = On(XButtons.LB) ? (byte)255 : (byte)0;
         d[34] = g.RightTrigger;
         d[35] = g.LeftTrigger;
-        // 36–47: zwei Touchpunkte, ungenutzt
+        // 36–47: zwei Touchpunkte (aktiv, Kennung, X, Y) im Wertebereich des DualShock 4
+        if (p.Touch?.ToDualShock4() is { } touch)
+        {
+            Touch(d.AsSpan(36), touch.First);
+            Touch(d.AsSpan(42), touch.Second);
+        }
         BinaryPrimitives.WriteUInt64LittleEndian(d.AsSpan(48), timestampMicros);
         if (p.Motion is { } m)
         {
@@ -175,6 +180,16 @@ public static class Dsu
     {
         int b = ((invert ? -v : v) + 32768) >> 8;
         return (byte)Math.Clamp(b, 0, 255);
+    }
+
+    private static void Touch(Span<byte> d, TouchPoint p)
+    {
+        if (!p.Down)
+            return;
+        d[0] = 1;
+        d[1] = p.Id;
+        BinaryPrimitives.WriteUInt16LittleEndian(d[2..], (ushort)p.X);
+        BinaryPrimitives.WriteUInt16LittleEndian(d[4..], (ushort)p.Y);
     }
 
     private static void Float(byte[] d, int offset, float value) =>

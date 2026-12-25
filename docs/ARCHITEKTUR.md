@@ -48,6 +48,8 @@ braucht deshalb keine Android-Workload.
 | `Wii.cs` | Wii-Fernbedienung, Erweiterungen, MotionPlus, IR-Zeiger, Wii U Pro |
 | `WiredSwitchPad.cs` | Kabel-Pads HORI/PowerA/PDP |
 | `PlayStationPad.cs` | DualShock 4 / DualSense (Edge): USB- und BT-Berichte, CRC32, Effekt-Berichte, Seriennummer/Firmware |
+| `PlayStationDevices.cs` | Liste der PlayStation-Controller (auch HORI, Razer, Nacon …), Fähigkeiten, Funkempfänger, LED-Reset |
+| `Touch.cs` | Touchpad: Finger lesen/schreiben, Touchpad als Maus |
 | `XboxPad.cs` | XInput-Zustand → `ControllerState`, Akku, Modellname aus VID/PID |
 | `XboxBtReport.cs` | Virtueller Xbox-One-S-Controller (045E:02FD) als HID-Gerät: Deskriptor, Bericht, UHID-Befehle – Ausgabe unter Android |
 | `Mapping.cs` | Normalisieren, Paar zusammenführen, Belegung auswerten, Sticks/Trigger, Gyro → Stick, DS4-Bericht |

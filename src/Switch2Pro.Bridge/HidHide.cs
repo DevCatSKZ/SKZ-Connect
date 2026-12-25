@@ -477,7 +477,8 @@ internal static partial class HidHide
         hidPath.Contains("vid&0002057e_pid&", StringComparison.OrdinalIgnoreCase)
         || hidPath.Contains("vid_057e&pid_", StringComparison.OrdinalIgnoreCase)
         || Protocol.PlayStationPad.KindFromHidPath(hidPath) is not null
-        || Protocol.WiredSwitchPad.NameFromHidPath(hidPath) is not null;
+        || Protocol.WiredSwitchPad.NameFromHidPath(hidPath) is not null
+        || Switch1Devices.WirelessPadName(hidPath) is not null;
 
     private static string Quote(string s) => $"\"{s.Replace("\"", "")}\"";
 }
