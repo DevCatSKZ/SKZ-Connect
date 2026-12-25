@@ -102,7 +102,7 @@ public static class AppPrefs
     }
 
     /// <summary>
-    /// Bluetooth-Adresse dieses Geräts (z. B. „04:C8:B0:F5:B2:27“). Normale Apps dürfen sie nicht lesen; mit Root/Shizuku
+    /// Bluetooth-Adresse dieses Geräts (z. B. „12:34:56:78:9A:BC“). Normale Apps dürfen sie nicht lesen; mit Root/Shizuku
     /// liest SKZ Connect sie einmal aus, oder der Nutzer trägt sie ein. Nötig, damit Controller sich ohne SYNC wiederverbinden.
     /// </summary>
     public static string? HostAddress
@@ -187,7 +187,7 @@ public static class AppPrefs
         }
     }
 
-    /// <summary>„04:C8:B0:F5:B2:27“ → 0x04C8B0F5B227 (0 bei ungültiger Eingabe).</summary>
+    /// <summary>„12:34:56:78:9A:BC“ → 0x123456789ABC (0 bei ungültiger Eingabe).</summary>
     public static ulong ParseAddress(string? text)
     {
         if (string.IsNullOrWhiteSpace(text))

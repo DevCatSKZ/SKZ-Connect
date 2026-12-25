@@ -5,7 +5,7 @@ namespace Switch2Pro.Protocol.Tests;
 /// <summary>Eigene Controller-Namen und gemerkte Spielerplätze: setzen, entfernen, speichern/laden, Aufräumen.</summary>
 public class ControllerIdentityTests
 {
-    private const string Address = "98:E2:55:B7:35:7C";
+    private const string Address = "AA:BB:CC:DD:EE:01";
 
     [Fact]
     public void Name_SetzenUndEntfernen_GrossKleinEgal()

@@ -1884,18 +1884,18 @@
   "zh": "保存",
   "ko": "저장"
  },
- "Ungültige Adresse – Format: 12 Hex-Zeichen, z. B. 04:C8:B0:F5:B2:27": {
-  "en": "Invalid address – format: 12 hex characters, e.g. 04:C8:B0:F5:B2:27",
-  "es": "Dirección no válida: formato de 12 caracteres hexadecimales, p. ej. 04:C8:B0:F5:B2:27",
-  "fr": "Adresse invalide – format : 12 caractères hexadécimaux, par ex. 04:C8:B0:F5:B2:27",
-  "it": "Indirizzo non valido: formato di 12 caratteri esadecimali, ad es. 04:C8:B0:F5:B2:27",
-  "pt": "Endereço inválido – formato: 12 caracteres hexadecimais, p. ex. 04:C8:B0:F5:B2:27",
-  "nl": "Ongeldig adres – formaat: 12 hex-tekens, bijv. 04:C8:B0:F5:B2:27",
-  "pl": "Nieprawidłowy adres – format: 12 znaków szesnastkowych, np. 04:C8:B0:F5:B2:27",
-  "ru": "Недопустимый адрес – формат: 12 шестнадцатеричных символов, например 04:C8:B0:F5:B2:27",
-  "ja": "無効なアドレス – 形式：16 進数 12 文字、例：04:C8:B0:F5:B2:27",
-  "zh": "地址无效 – 格式：12 个十六进制字符，例如 04:C8:B0:F5:B2:27",
-  "ko": "잘못된 주소 – 형식: 16진수 12자, 예: 04:C8:B0:F5:B2:27"
+ "Ungültige Adresse – Format: 12 Hex-Zeichen, z. B. 12:34:56:78:9A:BC": {
+  "en": "Invalid address – format: 12 hex characters, e.g. 12:34:56:78:9A:BC",
+  "es": "Dirección no válida: formato de 12 caracteres hexadecimales, p. ej. 12:34:56:78:9A:BC",
+  "fr": "Adresse invalide – format : 12 caractères hexadécimaux, par ex. 12:34:56:78:9A:BC",
+  "it": "Indirizzo non valido: formato di 12 caratteri esadecimali, ad es. 12:34:56:78:9A:BC",
+  "pt": "Endereço inválido – formato: 12 caracteres hexadecimais, p. ex. 12:34:56:78:9A:BC",
+  "nl": "Ongeldig adres – formaat: 12 hex-tekens, bijv. 12:34:56:78:9A:BC",
+  "pl": "Nieprawidłowy adres – format: 12 znaków szesnastkowych, np. 12:34:56:78:9A:BC",
+  "ru": "Недопустимый адрес – формат: 12 шестнадцатеричных символов, например 12:34:56:78:9A:BC",
+  "ja": "無効なアドレス – 形式：16 進数 12 文字、例：12:34:56:78:9A:BC",
+  "zh": "地址无效 – 格式：12 个十六进制字符，例如 12:34:56:78:9A:BC",
+  "ko": "잘못된 주소 – 형식: 16진수 12자, 예: 12:34:56:78:9A:BC"
  },
  "Belegung zurücksetzen?": {
   "en": "Reset mapping?",

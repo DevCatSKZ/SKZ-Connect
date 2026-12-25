@@ -1,7 +1,7 @@
 # SKZ Connect für Linux / LibreELEC (Kodi-Add-ons)
 
-Stand: 17.10.2026 – `service.skzconnect` 0.4.4 (Programm `skzconnect` 0.4.4), `plugin.skzconnect.status` 1.1.1,
-`script.skzconnect.bundle` 1.0.2, `repository.devcatskz` 1.0.2.
+Stand: 25.12.2026 – `service.skzconnect` 0.4.12 (Programm `skzconnect` 0.4.12), `plugin.skzconnect.status` 1.1.6,
+`script.skzconnect.bundle` 1.0.10, `repository.devcatskz` 1.0.10.
 
 **Auf echter Hardware geprüft:** Raspberry Pi 4 mit LibreELEC 12.2.1 (Kodi 21.3, eingebautes Bluetooth).
 - Pro Controller 2: SYNC-Kopplung und Wiederverbinden per Tastendruck ohne SYNC funktionieren, ca. 89 Eingaben/s.
@@ -10,7 +10,7 @@ Stand: 17.10.2026 – `service.skzconnect` 0.4.4 (Programm `skzconnect` 0.4.4), 
 
 **Nicht auf echter Hardware geprüft:** alle übrigen Geräte (Pi 2/3 mit `linux-arm`, Pi 5, 64-Bit-Boxen, PCs),
 Batocera, Desktop-Linux, die Kopplung von Xbox-, PlayStation-, Switch-1- und Wii-Controllern, Vibration im Spiel,
-Kodi unter Android (Begleitmodus) und die Änderungen von 0.4.4 (siehe [Offen](#offen)).
+Kodi unter Android (Begleitmodus) und die Änderungen seit 0.4.4 (siehe [Offen](#offen)).
 
 ## Überblick
 
@@ -199,7 +199,7 @@ Xbox/PlayStation/Switch 1/Wii ──► BlueZ (bluetoothd, D-Bus) ◄───�
     [KodiIntegration.cs](../src/Switch2Pro.Bridge/KodiIntegration.cs)). Wird Kodi erst danach installiert, die App
     einmal neu starten.
   - **Android:** Die App darf nicht in Kodis Datenordner schreiben (Scoped Storage). Sie legt die Datei ab SKZ Connect
-    für Android **0.9.1** über MediaStore in `/sdcard/Documents/SKZ-Connect/status.json` ab (Android 8/9: externer
+    für Android **0.9.3** über MediaStore in `/sdcard/Documents/SKZ-Connect/status.json` ab (Android 8/9: externer
     App-Ordner); das Add-on liest dort mit
     ([KodiStatusWriter.cs](../android/SkzConnect.Android/Kodi/KodiStatusWriter.cs)). Ob Kodi ab Android 11 die Datei ohne
     „Zugriff auf alle Dateien“ lesen darf, ist **ungeprüft**.
@@ -348,7 +348,7 @@ Damals (0.1/0.2) geprüft und bestanden:
 
 ## Offen
 
-- **Hardwaretest der Änderungen von 0.4.4** auf dem Pi 4 (ohne Gerät nur gebaut und mit den [Tests](#tests) geprüft):
+- **Hardwaretest der Änderungen seit 0.4.4** auf dem Pi 4 (ohne Gerät nur gebaut und mit den [Tests](#tests) geprüft):
   `--kodi` (Ende mit Kodi, auch nach `kill -9` von Kodi), PID-Datei und Beenden eines Rests, Neustart über das Menü
   (DSU-Port danach wieder offen), `no_le`-Erkennung über `Roles` (ältere BlueZ ohne `Roles` gelten als LE-fähig),
   poll-Leser des virtuellen Controllers samt Vibration, Trennen während laufender Vibration (ATT-`shutdown` ohne
@@ -359,7 +359,7 @@ Damals (0.1/0.2) geprüft und bestanden:
 - **Batocera** auf echter Hardware prüfen.
 - **Desktop-Linux:** systemd-Dienst oder udev-Regel, damit `skzconnect` ohne root-Kodi läuft.
 - **Kodi unter Android:** prüfen, ob Kodi ab Android 11 `/sdcard/Documents/SKZ-Connect/status.json` lesen darf
-  (Scoped Storage), mit SKZ Connect für Android 0.9.1.
+  (Scoped Storage), mit SKZ Connect für Android ab 0.9.3.
 - **Settings im Begleitmodus:** Die Sperre nutzt InfoBool-Bedingungen in `settings.xml`; auf Kodi für Windows/Android
   einmal ansehen, ob Sperre und Hinweis-Knopf wie gedacht erscheinen.
 - **Kodi-Repository per Dateimanager:** Weg über GitHub Pages (`https://devcatskz.github.io/kodi-repo/`) einmal in Kodi

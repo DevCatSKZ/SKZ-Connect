@@ -389,7 +389,7 @@ public sealed class SettingsPage(MainActivity host) : IPage
 
     private void EditAddress()
     {
-        var layout = new TextInputLayout(host) { Hint = L.T("z. B. 04:C8:B0:F5:B2:27") };
+        var layout = new TextInputLayout(host) { Hint = L.T("z. B. 12:34:56:78:9A:BC") };
         var input = new TextInputEditText(layout.Context!) { Text = AppPrefs.HostAddress ?? "" };
         input.InputType = InputTypes.ClassText | InputTypes.TextFlagCapCharacters;
         layout.AddView(input);
@@ -410,7 +410,7 @@ public sealed class SettingsPage(MainActivity host) : IPage
                 else if (AppPrefs.ParseAddress(text) != 0)
                     AppPrefs.HostAddress = text.ToUpperInvariant();
                 else
-                    Ui.Toast(host, "Ungültige Adresse – Format: 12 Hex-Zeichen, z. B. 04:C8:B0:F5:B2:27");
+                    Ui.Toast(host, "Ungültige Adresse – Format: 12 Hex-Zeichen, z. B. 12:34:56:78:9A:BC");
                 host.Rebuild();
             })!
             .SetNegativeButton(L.T("Abbrechen"), (_, _) => { })!
