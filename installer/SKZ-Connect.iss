@@ -230,12 +230,14 @@ begin
   end;
 end;
 
-// ViGEmBus gilt als vorhanden, wenn der Treiber mindestens Version 1.17 hat – sonst wird er aktualisiert.
+// ViGEmBus gilt als vorhanden, wenn sein Treiberdienst eingetragen ist (die .sys allein kann von einer Deinstallation
+// übrig sein) und der Treiber mindestens Version 1.17 hat – sonst wird er installiert bzw. aktualisiert.
 function ViGEmInstalled: Boolean;
 var
   Version: String;
 begin
-  Result := GetVersionNumbersString(ExpandConstant('{sys}\drivers\ViGEmBus.sys'), Version)
+  Result := RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\ViGEmBus')
+            and GetVersionNumbersString(ExpandConstant('{sys}\drivers\ViGEmBus.sys'), Version)
             and (CompareVersion(Version, '1.17.0.0') >= 0);
 end;
 
@@ -496,10 +498,14 @@ begin
     RemoveAutostartEntries;
 end;
 
+// SuppressibleMsgBox: Beim stillen Update (/SUPPRESSMSGBOXES) wartete MsgBox sonst auf einen Klick, den keiner macht.
 procedure CheckViGEmResult;
 begin
   if not ViGEmInstalled then
-    MsgBox(CustomMessage('ViGEmFailed'), mbError, MB_OK);
+  begin
+    Log('ViGEmBus nicht installiert');
+    SuppressibleMsgBox(CustomMessage('ViGEmFailed'), mbError, MB_OK, IDOK);
+  end;
 end;
 
 // Laufende Instanz vor dem Update beenden, sonst ist die EXE gesperrt.
