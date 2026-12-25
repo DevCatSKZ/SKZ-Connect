@@ -13,7 +13,7 @@ namespace Switch2Pro.Bridge;
 internal sealed class Player : IDisposable
 {
     private readonly Func<Settings> _settings;
-    private readonly PadFactory _factory;
+    private readonly IPadFactory _factory;
     private readonly object _gate = new();
     private readonly object _output = new();
     private readonly List<IControllerLink> _links = [];
@@ -62,12 +62,28 @@ internal sealed class Player : IDisposable
         if (index == Index)
             return;
         lock (_output)
+        {
+            // Zusammen unter der Sperre: ein Bericht dazwischen würde den alten Slot sonst wieder belegen.
             DsuServer.Instance?.Clear(Index);
-        Index = index;
+            Index = index;
+        }
         foreach (var link in Links)
             link.SetPlayerAsync(index).Forget($"{link.Id}: Spieler-LED");
         Changed?.Invoke();
     }
+
+    /// <summary>
+    /// Letzten Stand noch einmal an den DSU-Server geben (Manager, nach dem Umsortieren): Beim Tauschen meldet der zweite
+    /// Umzug den Slot des ersten kurz frei, und ein Controller, der nur Änderungen sendet, belegt ihn nicht von selbst neu.
+    /// </summary>
+    internal void PublishDsu()
+    {
+        lock (_output)
+            if (!_disposed && _lastDsu is { } last)
+                DsuServer.Instance?.Publish(Index, last.Mac, last.Gamepad, last.Input);
+    }
+
+    private (ulong Mac, GamepadState Gamepad, PadInput Input)? _lastDsu;
 
     /// <summary>
     /// Virtuellen Controller abbauen (Manager, beim Umsortieren): Windows vergibt die Xbox-Plätze in der Reihenfolge,
@@ -96,8 +112,17 @@ internal sealed class Player : IDisposable
                 return;
         lock (_output)
             missing = _pad is null && !_disposed;
-        if (missing)
+        if (!missing)
+            return;
+        try
+        {
             CreatePad(DesiredOutput(_settings()));
+        }
+        catch
+        {
+            RecoverPadSoon(); // sonst bliebe der Spieler verbunden, aber für Spiele unsichtbar
+            throw;
+        }
     }
 
     /// <summary>Art des virtuellen Controllers, die gerade angelegt ist.</summary>
@@ -123,7 +148,7 @@ internal sealed class Player : IDisposable
     /// <summary>Ein einzelner Joy-Con möchte sich mit einem anderen verbinden (Schultertaste gedrückt).</summary>
     public event Action<Player>? PairRequested;
 
-    public Player(int index, IControllerLink first, Func<Settings> settings, PadFactory factory)
+    public Player(int index, IControllerLink first, Func<Settings> settings, IPadFactory factory)
     {
         Index = index;
         _settings = settings;
@@ -321,11 +346,78 @@ internal sealed class Player : IDisposable
                 LastActivity = Environment.TickCount64;
         }
 
+        Emit(input, mac, motionFresh, state.Pointer, settings, repeats: ReportsOnlyChanges(source));
+
+        CheckBattery(source, state);
+
+        int bucket = input.BatteryPercent / 5;
+        if (bucket != _lastBatteryBucket || input.Charging != _lastCharging)
+        {
+            _lastBatteryBucket = bucket;
+            _lastCharging = input.Charging;
+            Changed?.Invoke();
+        }
+    }
+
+    // ---------- Takt für Controller, die nur Änderungen melden ----------
+
+    /// <summary>Abstand, in dem der letzte Stand wiederholt wird (Windows rundet auf seinen Zeitgebertakt, meist ~16 ms).</summary>
+    private const int RepeatMs = 10;
+    /// <summary>Letzte Eingabe eines Controllers, der nur Änderungen meldet. Zugriff unter <see cref="_output"/>.</summary>
+    private (PadInput Input, ulong Mac)? _repeat;
+    private System.Threading.Timer? _repeatTimer;
+
+    /// <summary>
+    /// Meldet der Controller nur Änderungen? Makros, Dauerfeuer, Flick-Stick und Desktop-Modus rechnen mit der Zeit und
+    /// brauchen dann einen eigenen Takt – sonst bliebe z. B. eine Makrotaste gedrückt, bis sich am Controller etwas tut.
+    /// </summary>
+    private static bool ReportsOnlyChanges(IControllerLink link) =>
+        link.Native || link is WiredPadLink || link.Kind is ControllerKind.WiiRemote or ControllerKind.WiiUPro;
+
+    /// <summary>Ist etwas gedrückt oder ausgelenkt? In Ruhe gibt es (außer für laufende Makros) nichts zu wiederholen.</summary>
+    private static bool IsHeld(PadInput p) =>
+        p.Buttons != ProButtons.None
+        || MathF.Abs(p.LeftX) > 0.1f || MathF.Abs(p.LeftY) > 0.1f || MathF.Abs(p.RightX) > 0.1f || MathF.Abs(p.RightY) > 0.1f
+        || p.LeftTrigger > 0.05f || p.RightTrigger > 0.05f;
+
+    /// <summary>Nächste Wiederholung einplanen, solange etwas läuft oder gehalten wird. Aufruf unter <see cref="_output"/>.</summary>
+    private void ScheduleRepeat(PadInput input, ulong mac)
+    {
+        _repeat = (input, mac);
+        if (_macros.Count == 0 && !_flick.Active && !IsHeld(input))
+            return;
+        _repeatTimer ??= new System.Threading.Timer(_ => Repeat());
+        _repeatTimer.Change(RepeatMs, Timeout.Infinite);
+    }
+
+    private void Repeat()
+    {
+        try
+        {
+            (PadInput Input, ulong Mac)? last;
+            lock (_output)
+                last = _disposed ? null : _repeat;
+            // Keine neuen Messwerte: Bewegung und Zeiger nicht noch einmal ausgeben.
+            if (last is { } r)
+                Emit(r.Input, r.Mac, motionFresh: false, pointer: null, _settings(), repeats: true, repeatOf: r.Input);
+        }
+        catch (Exception e) // Timer-Thread: nie unbehandelt enden lassen
+        {
+            Log.Error($"Spieler {Index + 1}: Eingabe wiederholen", e);
+        }
+    }
+
+    /// <summary>Eingabe auswerten und ausgeben: virtueller Controller, Tasten, Maus, DSU.</summary>
+    /// <param name="repeats">Der Controller meldet nur Änderungen – den Stand im eigenen Takt wiederholen.</param>
+    /// <param name="repeatOf">Wiederholung dieser Eingabe; kam inzwischen eine neue, entfällt sie.</param>
+    private void Emit(PadInput input, ulong mac, bool motionFresh, (float X, float Y)? pointer, Settings settings, bool repeats,
+        PadInput? repeatOf = null)
+    {
         var output = Mapping.Evaluate(input, settings);
         var gamepad = output.Gamepad;
         lock (_output)
         {
-            if (_disposed)
+            if (_disposed || repeatOf is not null && !ReferenceEquals(_repeat?.Input, repeatOf))
                 return;
             if (++_updates == 1)
                 Log.Info($"Spieler {Index + 1}: erste Eingabe am virtuellen Controller ({Kind.DisplayName()})");
@@ -351,8 +443,8 @@ internal sealed class Player : IDisposable
                 keys = [];
             }
             UpdateSpecials(desktop ? SpecialAction.None : output.Specials, motionFresh && !desktop ? input.Motion : null, settings);
-            if (settings.WiiPointerMouse && state.Pointer is { } pointer)
-                MovePointer(pointer);
+            if (settings.WiiPointerMouse && pointer is { } target)
+                MovePointer(target);
             // Gyro als rechter Stick: immer, beim Zielen (linker Trigger) oder per Taste (halten/ein-aus).
             bool gyroStick = settings.GyroStick == GyroStickMode.Always
                              || settings.GyroStick == GyroStickMode.WhileAiming && gamepad.LeftTrigger > 40
@@ -379,29 +471,15 @@ internal sealed class Player : IDisposable
                 var (gx, gy) = Mapping.GyroToStick(motion, settings, gamepad.RightX, gamepad.RightY);
                 gamepad = gamepad with { RightX = gx, RightY = gy };
             }
-            try
-            {
-                _pad?.Update(gamepad, input);
-            }
-            catch (Exception e)
-            {
-                Log.Error($"Spieler {Index + 1}: virtueller Controller", e);
-            }
+            UpdatePad(gamepad, input);
             UpdateHotkeys(keys);
+            _lastDsu = (mac, gamepad, input);
             DsuServer.Instance?.Publish(Index, mac, gamepad, input);
             // Vibration abgeschaltet, während ein Spiel vibrieren lässt: sofort stoppen.
             if (_rumbling && !settings.RumbleEnabled)
                 StopRumble();
-        }
-
-        CheckBattery(source, state);
-
-        int bucket = input.BatteryPercent / 5;
-        if (bucket != _lastBatteryBucket || input.Charging != _lastCharging)
-        {
-            _lastBatteryBucket = bucket;
-            _lastCharging = input.Charging;
-            Changed?.Invoke();
+            if (repeats)
+                ScheduleRepeat(input, mac);
         }
     }
 
@@ -790,14 +868,100 @@ internal sealed class Player : IDisposable
 
     // ---------- virtueller Controller ----------
 
+    /// <summary>So lange dürfen Ausgaben scheitern, bevor der virtuelle Controller ersetzt wird (kurze Aussetzer nicht).</summary>
+    private const int PadFailMs = 1000;
+    /// <summary>Wartezeiten vor dem Neuanlegen; danach bleibt es bei der letzten.</summary>
+    private static readonly int[] PadRetryMs = [1000, 3000, 10_000, 30_000];
+    /// <summary>Hält ein neuer virtueller Controller so lange, beginnen die Wartezeiten wieder von vorn.</summary>
+    private const int PadStableMs = 60_000;
+    /// <summary>Beginn der laufenden Fehlerfolge, −1 = keine. Zugriff unter <see cref="_output"/>.</summary>
+    private long _padFailingSince = -1;
+    private long _padCreated;
+    private int _padRetries, _padRecovering;
+
+    /// <summary>
+    /// Stand an den virtuellen Controller geben. Scheitert das dauerhaft (ViGEmBus neu installiert o. Ä.), einmal
+    /// protokollieren – nicht bei jedem Bericht – und ihn neu anlegen. Aufruf unter <see cref="_output"/>.
+    /// </summary>
+    private void UpdatePad(GamepadState gamepad, PadInput input)
+    {
+        if (_pad is not { } pad)
+            return;
+        try
+        {
+            pad.Update(gamepad, input);
+            _padFailingSince = -1;
+        }
+        catch (Exception e)
+        {
+            long now = Environment.TickCount64;
+            if (_padFailingSince < 0)
+            {
+                _padFailingSince = now;
+                Log.Error($"Spieler {Index + 1}: virtueller Controller", e);
+            }
+            else if (now - _padFailingSince >= PadFailMs)
+            {
+                _padFailingSince = -1;
+                if (now - _padCreated > PadStableMs)
+                    _padRetries = 0;
+                StopRumble();
+                _pad = null;
+                Task.Run(() => DisposePad(pad)).Forget($"Spieler {Index + 1}: virtuellen Controller entfernen");
+                RecoverPadSoon();
+            }
+        }
+    }
+
+    /// <summary>Fehlenden virtuellen Controller im Hintergrund neu anlegen, mit wachsender Wartezeit, bis es klappt.</summary>
+    private void RecoverPadSoon()
+    {
+        if (Interlocked.Exchange(ref _padRecovering, 1) == 1)
+            return;
+        Task.Run(async () =>
+        {
+            try
+            {
+                while (PadMissing())
+                {
+                    await Task.Delay(PadRetryMs[Math.Min(_padRetries++, PadRetryMs.Length - 1)]);
+                    if (!PadMissing())
+                        return;
+                    try
+                    {
+                        CreatePad(DesiredOutput(_settings()));
+                        Log.Info($"Spieler {Index + 1}: virtueller Controller neu angelegt");
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Warn($"Spieler {Index + 1}: virtueller Controller nicht anlegbar ({Log.Reason(e)}) – wird weiter versucht");
+                    }
+                }
+            }
+            finally
+            {
+                Volatile.Write(ref _padRecovering, 0);
+                if (PadMissing())
+                    RecoverPadSoon(); // genau beim Beenden wieder ausgefallen
+            }
+        }).Forget($"Spieler {Index + 1}: virtuellen Controller neu anlegen");
+    }
+
+    private bool PadMissing()
+    {
+        lock (_output)
+            return _pad is null && !_disposed;
+    }
+
     private void CreatePad(OutputMode mode)
     {
         var pad = _factory.Create(mode);
+        // Vor dem Anmelden zurücksetzen: Ein schon bekannter Platz wird beim Anmelden sofort nachgeliefert.
+        GameSlot = null;
+        Lightbar = null;
         pad.Rumble += OnGameRumble;
         pad.PlayerIndexAssigned += OnGameSlot;
         pad.Lightbar += OnLightbar;
-        GameSlot = null; // neuer virtueller Controller: Windows meldet den Platz neu
-        Lightbar = null;
         IVirtualPad? old;
         lock (_output)
         {
@@ -810,6 +974,8 @@ internal sealed class Player : IDisposable
                 old = _pad;
                 _pad = pad;
                 Output = mode;
+                _padFailingSince = -1;
+                _padCreated = Environment.TickCount64;
             }
             if (old is not null)
                 StopRumble(); // altes Pad weg – dessen Vibration darf nicht weiterlaufen
@@ -880,6 +1046,7 @@ internal sealed class Player : IDisposable
             _desktop?.Leave();          // Desktop-Modus: Maustasten und Pfeiltasten loslassen
             StopRumble();
             DsuServer.Instance?.Clear(Index);
+            _repeatTimer?.Dispose();
             pad = _pad;
             _pad = null;
         }

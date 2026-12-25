@@ -20,7 +20,7 @@ internal sealed class ControllerManager : IAsyncDisposable
     internal const int MaxPlayers = 8;
 
     private readonly Func<Settings> _settings;
-    private readonly PadFactory _factory;
+    private readonly IPadFactory _factory;
     private readonly BluetoothLEAdvertisementWatcher _watcher = new() { ScanningMode = BluetoothLEScanningMode.Active };
     private readonly ConcurrentDictionary<string, IControllerLink> _links = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, byte> _connecting = new(StringComparer.OrdinalIgnoreCase);
@@ -35,8 +35,10 @@ internal sealed class ControllerManager : IAsyncDisposable
     private readonly ConcurrentDictionary<string, byte> _unreachable = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Geräte, die wegen voller Spielerplätze abgewiesen wurden – Meldung einmal je Versuch des Benutzers.</summary>
     private readonly RefusalNotices _refusedFull = new();
-    /// <summary>Von Hand getrennte USB-Controller (bis das Kabel abgezogen wird).</summary>
-    private readonly ConcurrentDictionary<string, byte> _usbSuppressed = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Von Hand getrennte Controller am Kabel, über XInput oder Bluetooth-HID (bis sie wirklich weg waren).</summary>
+    private readonly ReconnectLocks _locks = new();
+    /// <summary>Bluetooth-Kennung → Seriennummer eines Controllers, der zugleich am USB-Kabel steckt (siehe <see cref="IsOnCable"/>).</summary>
+    private readonly ConcurrentDictionary<string, string> _onCable = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<Player> _players = [];
     private readonly object _playerGate = new();
     private readonly CancellationTokenSource _cts = new();
@@ -67,7 +69,7 @@ internal sealed class ControllerManager : IAsyncDisposable
     /// <summary>Bluetooth-Adresse dieses PCs (für Kopplung und Wiederverbinden per Tastendruck).</summary>
     private ulong _hostAddress;
 
-    public ControllerManager(Func<Settings> settings, PadFactory factory)
+    public ControllerManager(Func<Settings> settings, IPadFactory factory)
     {
         _settings = settings;
         _factory = factory;
@@ -82,14 +84,29 @@ internal sealed class ControllerManager : IAsyncDisposable
 
     public void RequestSave() => SaveRequested?.Invoke();
 
-    /// <summary>Alle Controller eines Spielers trennen. Sie verbinden sich erst nach dem nächsten Tastendruck wieder.</summary>
-    public void Disconnect(Player player, string reason = "getrennt")
+    /// <summary>
+    /// Alle Controller eines Spielers trennen. Sie verbinden sich erst nach dem nächsten Tastendruck wieder, am Kabel erst
+    /// nach dem Abziehen. <paramref name="byUser"/> = false (Inaktivität): keine Sperre bis zum Ausschalten – lässt sich die
+    /// Bluetooth-Verbindung nicht beenden, soll der Controller beim Weiterspielen nicht tot wirken.
+    /// </summary>
+    public void Disconnect(Player player, string reason = "getrennt", bool byUser = true)
     {
         foreach (var link in player.Links)
         {
             _suppressed[link.Id] = Environment.TickCount64;
-            if (link.Transport is Transport.Usb or Transport.XInput)
-                _usbSuppressed[link.Id] = 0; // am Kabel/XInput: erst nach Abziehen bzw. Ausschalten wieder verwenden
+            string? address = link.Transport == Transport.Bluetooth ? BluetoothConnection.AddressOf(link) : null;
+            if (byUser && link.Transport != Transport.BluetoothLE)
+                _locks.Add(link.Id, link.Transport switch
+                {
+                    Transport.XInput => ReconnectLocks.Source.XInput,
+                    Transport.Bluetooth => ReconnectLocks.Source.HidBluetooth,
+                    _ => link is Switch2UsbLink ? ReconnectLocks.Source.Usb : ReconnectLocks.Source.HidCable,
+                }, address);
+            // Am Kabel getrennt, aber zugleich per Bluetooth verbunden (Sony): nicht gleich darüber wieder aufnehmen.
+            if (link.Transport == Transport.Usb && link.Info.SerialNumber is { } serial)
+                foreach (var (id, onCable) in _onCable)
+                    if (onCable == serial && id.StartsWith(@"\\?\", StringComparison.Ordinal))
+                        _locks.Add(id, ReconnectLocks.Source.HidBluetooth, serial);
             Log.Info($"{link.Id}: {reason}");
             Track(Task.Run(async () =>
             {
@@ -97,7 +114,12 @@ internal sealed class ControllerManager : IAsyncDisposable
                 var sleep = link.SleepAsync();
                 sleep.Forget($"{link.Id}: schlafen legen"); // Fehler auch nach Ablauf der Wartezeit beobachten
                 await Task.WhenAny(sleep, Task.Delay(1000));
-                OnLinkLost(link);
+                await RemoveLinkAsync(link);
+                // Sony und Wii kennen keinen Schlafbefehl: Bluetooth-Verbindung beenden, dann schalten sie sich selbst aus.
+                // Sonst hielte Windows sie wach, und die HID-Suche fände sie gleich wieder.
+                if (link is PlayStationHidLink { Transport: Transport.Bluetooth } or WiimoteHidLink
+                    && !BluetoothConnection.Disconnect(address))
+                    Log.Info($"{link.Id}: Bluetooth-Verbindung nicht beendet – Controller bitte selbst ausschalten");
             }));
         }
     }
@@ -141,11 +163,13 @@ internal sealed class ControllerManager : IAsyncDisposable
             return;
         foreach (var player in Players)
         {
-            // Am USB-Kabel lädt der Controller ohnehin – dort nicht trennen.
-            if (Environment.TickCount64 - player.LastActivity < minutes * 60_000L || player.Links.Any(l => l.Transport == Transport.Usb))
+            // Am USB-Kabel lädt der Controller ohnehin – dort nicht trennen. Xbox-Controller ebenso wenig: SKZ Connect liest
+            // sie nur mit, ausschalten kann sie nur Windows bzw. der Controller selbst – Trennen spart dort keinen Akku.
+            if (Environment.TickCount64 - player.LastActivity < minutes * 60_000L
+                || player.Links.Any(l => l.Transport is Transport.Usb or Transport.XInput))
                 continue;
             ConnectionNotify?.Invoke($"Spieler {player.Index + 1}: nach {minutes} min ohne Eingabe getrennt");
-            Disconnect(player, $"nach {minutes} min ohne Eingabe getrennt");
+            Disconnect(player, $"nach {minutes} min ohne Eingabe getrennt", byUser: false);
         }
     }
 
@@ -265,7 +289,7 @@ internal sealed class ControllerManager : IAsyncDisposable
         if (_disposed)
             return;
         string id = Switch2BleLink.FormatAddress(args.BluetoothAddress);
-        if (_links.ContainsKey(id) || _connecting.ContainsKey(id))
+        if (_links.ContainsKey(id) || _connecting.ContainsKey(id) || IsOnCable(id))
             return;
         if (_retryAfter.TryGetValue(id, out long until) && Environment.TickCount64 < until)
             return;
@@ -434,7 +458,9 @@ internal sealed class ControllerManager : IAsyncDisposable
 
     private void ScanHid()
     {
-        foreach (var path in UsbNative.GetInterfacePaths(UsbNative.HidInterface))
+        var paths = UsbNative.GetInterfacePaths(UsbNative.HidInterface);
+        _locks.ReleaseHid(paths, BluetoothConnection.IsConnected);
+        foreach (var path in paths)
         {
             var kind = Switch1Devices.KindFromHidPath(path);
             // Lizenzierte Bluetooth-Controller (PowerA „Enhanced Wireless“ u. a.) melden VID/PID 0000:0000
@@ -452,7 +478,8 @@ internal sealed class ControllerManager : IAsyncDisposable
             // DualShock 4 (ViGEm) sieht genauso aus – an der Gerätehierarchie erkennbar (ViGEmBus statt USB-Host/Bluetooth).
             ControllerKind? sony = kind == ControllerKind.Unknown && wiredPad is null
                 && PlayStationPad.KindFromHidPath(path) is { } ps && DeviceTree.IsPhysical(path) ? ps : null;
-            if (kind == ControllerKind.Unknown && wiredPad is null && sony is null || _links.ContainsKey(path) || _connecting.ContainsKey(path))
+            if (kind == ControllerKind.Unknown && wiredPad is null && sony is null || _links.ContainsKey(path) || _connecting.ContainsKey(path)
+                || _locks.Contains(path) || IsOnCable(path))
                 continue;
             if (_retryAfter.TryGetValue(path, out long until) && Environment.TickCount64 < until)
                 continue;
@@ -561,6 +588,7 @@ internal sealed class ControllerManager : IAsyncDisposable
                 foreach (var bt in _links.Values.Where(l => l.Transport == Transport.Bluetooth && l.Info.SerialNumber == serial).ToList())
                 {
                     _suppressed[bt.Id] = Environment.TickCount64;
+                    _onCable[bt.Id] = serial;
                     Log.Info($"{bt.Id}: per USB angeschlossen – Bluetooth-Verbindung wird beendet");
                     OnLinkLost(bt);
                 }
@@ -591,15 +619,11 @@ internal sealed class ControllerManager : IAsyncDisposable
     private void ScanXInput()
     {
         // Von Hand getrennte Xbox-Controller erst wieder aufnehmen, wenn der Platz frei wurde (ausgeschaltet/abgezogen).
-        foreach (var id in _usbSuppressed.Keys.Where(k => k.StartsWith("XINPUT:", StringComparison.Ordinal)).ToList())
-        {
-            if (int.TryParse(id.AsSpan(7), out int slot) && !XInputLink.IsConnected(slot))
-                _usbSuppressed.TryRemove(id, out _);
-        }
+        _locks.Release(ReconnectLocks.Source.XInput, id => int.TryParse(id.AsSpan(7), out int slot) && XInputLink.IsConnected(slot));
         for (int i = 0; i < XInput.MaxControllers; i++)
         {
             string id = $"XINPUT:{i}";
-            if (_links.ContainsKey(id) || _connecting.ContainsKey(id) || _usbSuppressed.ContainsKey(id))
+            if (_links.ContainsKey(id) || _connecting.ContainsKey(id) || _locks.Contains(id))
                 continue;
             if (_retryAfter.TryGetValue(id, out long until) && Environment.TickCount64 < until)
                 continue;
@@ -639,13 +663,11 @@ internal sealed class ControllerManager : IAsyncDisposable
     {
         var devices = UsbEnumerator.Find();
         // Von Hand getrennte USB-Controller erst wieder verwenden, nachdem das Kabel einmal abgezogen war.
-        foreach (var id in _usbSuppressed.Keys)
-            if (devices.All(d => d.DeviceId != id))
-                _usbSuppressed.TryRemove(id, out _);
+        _locks.Release(ReconnectLocks.Source.Usb, id => devices.Any(d => string.Equals(d.DeviceId, id, StringComparison.OrdinalIgnoreCase)));
         foreach (var device in devices)
         {
             string id = device.DeviceId;
-            if (_links.ContainsKey(id) || _connecting.ContainsKey(id) || _usbSuppressed.ContainsKey(id))
+            if (_links.ContainsKey(id) || _connecting.ContainsKey(id) || _locks.Contains(id))
                 continue;
             if (_retryAfter.TryGetValue(id, out long until) && Environment.TickCount64 < until)
                 continue;
@@ -671,6 +693,7 @@ internal sealed class ControllerManager : IAsyncDisposable
                 foreach (var ble in _links.Values.Where(l => l.Transport == Transport.BluetoothLE && l.Info.SerialNumber == serial).ToList())
                 {
                     _suppressed[ble.Id] = Environment.TickCount64;
+                    _onCable[ble.Id] = serial;
                     Log.Info($"{ble.Id}: per USB angeschlossen – Bluetooth-Verbindung wird beendet");
                     OnLinkLost(ble);
                 }
@@ -707,6 +730,20 @@ internal sealed class ControllerManager : IAsyncDisposable
 
     // ---------- Spieler ----------
 
+    /// <summary>
+    /// Steckt dieser Bluetooth-Controller noch am USB-Kabel? Dann gar nicht erst verbinden: Windows meldet ihn weiter, und
+    /// sonst würde er alle ~10 s geöffnet und in <see cref="Attach"/> wieder abgelehnt.
+    /// </summary>
+    private bool IsOnCable(string id)
+    {
+        if (!_onCable.TryGetValue(id, out var serial))
+            return false;
+        if (_links.Values.Any(l => l.Transport == Transport.Usb && l.Info.SerialNumber == serial))
+            return true;
+        _onCable.TryRemove(id, out _); // Kabel abgezogen
+        return false;
+    }
+
     /// <summary>Verbindung einem Spieler zuordnen. false, wenn die App gerade beendet wird.</summary>
     private bool Attach(IControllerLink link)
     {
@@ -717,6 +754,7 @@ internal sealed class ControllerManager : IAsyncDisposable
         {
             Log.Info($"{link.Id}: steckt am USB-Kabel – Bluetooth-Verbindung nicht verwendet");
             _suppressed[link.Id] = Environment.TickCount64;
+            _onCable[link.Id] = serial;
             link.DisposeAsync().AsTask().Forget($"{link.Id}: Trennen");
             return false;
         }
@@ -1023,43 +1061,42 @@ internal sealed class ControllerManager : IAsyncDisposable
         }
     }
 
-    private void OnLinkLost(IControllerLink link)
+    private void OnLinkLost(IControllerLink link) => Track(Task.Run(() => RemoveLinkAsync(link)));
+
+    private async Task RemoveLinkAsync(IControllerLink link)
     {
-        Track(Task.Run(async () =>
+        if (!_links.TryRemove(new KeyValuePair<string, IControllerLink>(link.Id, link)))
+            return;
+        link.Lost -= OnLinkLost;
+        Player? emptied = null;
+        lock (_playerGate)
         {
-            if (!_links.TryRemove(new KeyValuePair<string, IControllerLink>(link.Id, link)))
-                return;
-            link.Lost -= OnLinkLost;
-            Player? emptied = null;
-            lock (_playerGate)
+            var player = _players.FirstOrDefault(p => p.Links.Contains(link));
+            if (player is not null)
             {
-                var player = _players.FirstOrDefault(p => p.Links.Contains(link));
-                if (player is not null)
+                player.Remove(link);
+                if (player.IsEmpty)
                 {
-                    player.Remove(link);
-                    if (player.IsEmpty)
-                    {
-                        _players.Remove(player);
-                        emptied = player;
-                    }
+                    _players.Remove(player);
+                    emptied = player;
                 }
             }
-            emptied?.Dispose();
-            await link.DisposeAsync();
-            _retryAfter[link.Id] = Environment.TickCount64 + 1500;
-            ControllerPairing.NoteDisconnected(link.Address); // eben getrennt ≠ Kopplungsmodus
-            Log.Info($"{link.Kind.DisplayName()} getrennt");
-            // Geist-Platz: war unser eigener virtueller Controller (ViGEm) – dafür gibt es keine Meldung.
-            bool ghost = link.Id.StartsWith("XINPUT:", StringComparison.Ordinal) &&
-                int.TryParse(link.Id.AsSpan(7), out int ghostSlot) && XInput.IsVirtual(ghostSlot);
-            if (!_disposed && !ghost)
-            {
-                ConnectionNotify?.Invoke($"{link.Kind.DisplayName()} getrennt");
-                if (emptied is not null)
-                    CompactPlayers();
-            }
-            Changed?.Invoke();
-        }));
+        }
+        emptied?.Dispose();
+        await link.DisposeAsync();
+        _retryAfter[link.Id] = Environment.TickCount64 + 1500;
+        ControllerPairing.NoteDisconnected(link.Address); // eben getrennt ≠ Kopplungsmodus
+        Log.Info($"{link.Kind.DisplayName()} getrennt");
+        // Geist-Platz: war unser eigener virtueller Controller (ViGEm) – dafür gibt es keine Meldung.
+        bool ghost = link.Id.StartsWith("XINPUT:", StringComparison.Ordinal) &&
+            int.TryParse(link.Id.AsSpan(7), out int ghostSlot) && XInput.IsVirtual(ghostSlot);
+        if (!_disposed && !ghost)
+        {
+            ConnectionNotify?.Invoke($"{link.Kind.DisplayName()} getrennt");
+            if (emptied is not null)
+                CompactPlayers();
+        }
+        Changed?.Invoke();
     }
 
     /// <summary>
@@ -1085,6 +1122,8 @@ internal sealed class ControllerManager : IAsyncDisposable
                 ordered[i].MoveTo(i);
                 moved.Add($"{ordered[i].DisplayName(settings)} ist jetzt Spieler {i + 1}");
             }
+            foreach (var p in ordered)
+                p.PublishDsu();
         }
         foreach (var p in ordered)
             p.ReleasePad();
@@ -1147,6 +1186,8 @@ internal sealed class ControllerManager : IAsyncDisposable
             int from = player.Index;
             other?.MoveTo(from);
             player.MoveTo(target);
+            other?.PublishDsu(); // sein neuer Slot wurde eben mit dem Umzug des anderen frei gemeldet
+            player.PublishDsu();
             ordered = [.. _players.OrderBy(p => p.Index)];
         }
         // Erst alle virtuellen Controller abbauen, dann der Reihe nach anlegen: Windows vergibt die Xbox-Plätze

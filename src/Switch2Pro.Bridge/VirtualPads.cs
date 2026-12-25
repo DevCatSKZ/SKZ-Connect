@@ -18,8 +18,14 @@ internal interface IVirtualPad : IDisposable
     event Action<byte, byte, byte>? Lightbar;
 }
 
+/// <summary>Legt virtuelle Controller an (in Tests ohne ViGEmBus ersetzbar).</summary>
+internal interface IPadFactory
+{
+    IVirtualPad Create(OutputMode mode);
+}
+
 /// <summary>Verwaltet die Verbindung zum ViGEmBus-Treiber.</summary>
-internal sealed class PadFactory : IDisposable
+internal sealed class PadFactory : IPadFactory, IDisposable
 {
     private readonly ViGEmClient _client;
 

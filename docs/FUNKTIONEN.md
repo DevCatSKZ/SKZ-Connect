@@ -212,9 +212,12 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 
 ### 2.6 Trennen und Schlafen
 - **Trennen** (Karte, Infobereich, „Alle Controller trennen“): Switch 1 wird schlafen gelegt (HCI-Befehl, sonst hielte
-  Windows die Verbindung; höchstens 1 s gewartet), die anderen werden getrennt. Bluetooth-Controller verbinden sich
-  danach erst nach Pause und neuem Tastendruck (siehe 2.1), USB-Controller erst nach Ab- und Anstecken des Kabels.
-- **Bei Inaktivität trennen** (0 = nie, sonst Minuten): Prüfung alle 10 s; USB-Controller werden nie getrennt.
+  Windows die Verbindung; höchstens 1 s gewartet); bei Sony und Wii beendet SKZ Connect die Bluetooth-Verbindung, danach
+  schalten sie sich selbst aus; die anderen werden getrennt. Bluetooth-Controller verbinden sich
+  danach erst nach Pause und neuem Tastendruck (siehe 2.1), USB-Controller erst nach Ab- und Anstecken des Kabels,
+  Xbox-Controller nach dem Ausschalten bzw. Abziehen (`ReconnectLocks`).
+- **Bei Inaktivität trennen** (0 = nie, sonst Minuten): Prüfung alle 10 s; USB- und Xbox-Controller (XInput)
+  werden nie getrennt.
   „Aktivität“ = Taste, Stick > 0,3, Trigger > 0,3, Drehung > ~20 °/s oder Mausbewegung.
 
 ---
