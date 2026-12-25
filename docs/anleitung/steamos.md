@@ -1,6 +1,6 @@
 # SKZ Connect unter SteamOS und Linux
 
-**Deutsch** · [English](../guide/steamos.md) · Stand: Version 0.4.11
+**Deutsch** · [English](../guide/steamos.md) · Stand: Version 0.4.12
 
 SKZ Connect verbindet Nintendo-Switch-2-Controller (Pro Controller 2, Joy-Con 2, GameCube-Controller) über Bluetooth
 mit SteamOS und gibt sie als virtuelle Xbox-360-Controller an Steam, Spiele und Emulatoren weiter. Der Dienst läuft

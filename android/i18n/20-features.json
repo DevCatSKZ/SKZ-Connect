@@ -714,18 +714,18 @@
   "zh": "按下“{0}”时，此序列会播放一次。各步骤用逗号分隔；每一步写明按住什么以及多久（毫秒）。按键：A B X Y LB RB LT RT Up Down Left Right LS RS Start Back Guide，同时按多个用 + 连接。等待：Pause。\n示例：“A 80, Pause 60, A 80”（双击）·“Down+B 150”",
   "ko": "'{0}'을(를) 누르면 이 순서가 한 번 재생됩니다. 단계는 쉼표로 구분하고, 단계마다 누르고 있을 버튼과 시간(ms)을 적습니다. 버튼: A B X Y LB RB LT RT Up Down Left Right LS RS Start Back Guide, 동시에 여러 개는 +로 연결. 대기: Pause.\n예: 'A 80, Pause 60, A 80'(두 번 누르기) · 'Down+B 150'"
  },
- "z. B. 04:C8:B0:F5:B2:27": {
-  "en": "e.g. 04:C8:B0:F5:B2:27",
-  "es": "p. ej. 04:C8:B0:F5:B2:27",
-  "fr": "par ex. 04:C8:B0:F5:B2:27",
-  "it": "ad es. 04:C8:B0:F5:B2:27",
-  "pt": "p. ex. 04:C8:B0:F5:B2:27",
-  "nl": "bijv. 04:C8:B0:F5:B2:27",
-  "pl": "np. 04:C8:B0:F5:B2:27",
-  "ru": "например 04:C8:B0:F5:B2:27",
-  "ja": "例：04:C8:B0:F5:B2:27",
-  "zh": "例如 04:C8:B0:F5:B2:27",
-  "ko": "예: 04:C8:B0:F5:B2:27"
+ "z. B. 12:34:56:78:9A:BC": {
+  "en": "e.g. 12:34:56:78:9A:BC",
+  "es": "p. ej. 12:34:56:78:9A:BC",
+  "fr": "par ex. 12:34:56:78:9A:BC",
+  "it": "ad es. 12:34:56:78:9A:BC",
+  "pt": "p. ex. 12:34:56:78:9A:BC",
+  "nl": "bijv. 12:34:56:78:9A:BC",
+  "pl": "np. 12:34:56:78:9A:BC",
+  "ru": "например 12:34:56:78:9A:BC",
+  "ja": "例：12:34:56:78:9A:BC",
+  "zh": "例如 12:34:56:78:9A:BC",
+  "ko": "예: 12:34:56:78:9A:BC"
  },
  "Gyro für Emulatoren (DSU)": {
   "en": "Gyro for emulators (DSU)",

@@ -95,7 +95,7 @@ Touch controls have only been partly tested on a device.
   strength, dead zones for sticks and triggers.
 - *Settings › Motion controls › Gyro aiming*: tilting the controller moves the right stick.
 
-## New in 0.9.1
+## New since 0.9.1
 
 These features are built and covered by unit tests but have not yet run on a device.
 
@@ -129,7 +129,7 @@ These features are built and covered by unit tests but have not yet run on a dev
 - Tested on a Pixel 10a (Android 17) with version 0.9.0 and Shizuku: connecting, playing, virtual Xbox controller,
   setup assistant.
 - Untested: the root path, touch controls in full, other devices (such as Samsung), Android 8 and 9, all new features
-  of 0.9.1, the trigger behavior of the GameCube controller.
+  since 0.9.1, the trigger behavior of the GameCube controller.
 
 Feedback as an [issue](https://github.com/DevCatSKZ/SKZ-Connect/issues), ideally with a log: *Help › Diagnostics ›
 Share*. Technical details (developer documentation, German): [ANDROID.md](../ANDROID.md).

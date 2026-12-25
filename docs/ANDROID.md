@@ -1,7 +1,7 @@
 # SKZ Connect für Android
 
-Stand: 17.10.2026 · Version **0.9.1 (Beta)**, versionCode 10 – erscheint als signierte APK `SKZ-Connect-Android-0.9.1.apk`
-am nächsten GitHub-Release (die Vorgängerin 0.9.0 hängt an v1.0.20) · Projekt `android/SkzConnect.Android`
+Stand: 25.12.2026 · Version **0.9.6 (Beta)**, versionCode 15 – signierte APK `SKZ-Connect-Android-0.9.6.apk`
+am [neuesten GitHub-Release](https://github.com/DevCatSKZ/SKZ-Connect/releases/latest) · Projekt `android/SkzConnect.Android`
 
 SKZ Connect für Android verbindet **Switch-2-Controller** (Pro Controller 2, Joy-Con 2, GameCube-Controller) per
 Bluetooth LE mit Android-Geräten und gibt sie als **virtuellen Xbox-Controller** an Spiele, Emulatoren und
@@ -27,7 +27,7 @@ von Android direkt mit Android, SKZ Connect sieht sie nicht:
 
 | Bereich | Stand |
 |---|---|
-| Build, Installation auf Pixel 10a (Android 17) | ✅ läuft (0.9.0); 0.9.1 nur gebaut, noch nicht auf einem Gerät |
+| Build, Installation auf Pixel 10a (Android 17) | ✅ läuft (0.9.0); für 0.9.1 bis 0.9.6 ist kein Gerätetest dokumentiert |
 | Gemeinsame Protokoll-Bibliothek auf dem Gerät | ✅ unverändert wiederverwendet |
 | Virtueller Xbox-Controller über UHID (Shizuku) | ✅ von Android als Gamepad erkannt (Test im Assistenten), Tasten/Achsen geprüft |
 | Einrichtungs-Assistent, Berechtigungen mit Direktsprüngen | ✅ auf dem Pixel durchgeklickt |
@@ -38,20 +38,20 @@ von Android direkt mit Android, SKZ Connect sieht sie nicht:
 | Root-Weg | ⚙️ gebaut, mangels gerootetem Gerät ungetestet |
 | Touch-Steuerung + Overlay-Editor | ⚙️ gebaut, auf dem Gerät noch nicht vollständig geprüft |
 | Zweites Testgerät Samsung Galaxy A52s (One UI) | ⚙️ verbunden, noch nicht getestet |
-| Profile je Spiel (App-Auswahl, eigene Belegung, Makros) | ⚙️ neu in 0.9.1, Logik per Unit-Test geprüft, Oberfläche ungetestet |
-| DSU-Server für Emulatoren (127.0.0.1:26760) | ⚙️ neu in 0.9.1, mit konkreten Android-Emulatoren ungetestet |
-| Schnelleinstellungen-Kachel, „Mit Android starten“ | ⚙️ neu in 0.9.1, auf dem Gerät ungetestet |
-| Update-Prüfung mit APK-Download | ⚙️ neu in 0.9.1, Auswahl der Release-Liste per Unit-Test geprüft |
-| Kodi-Status (status.json für das Kodi-Add-on) | ⚙️ neu in 0.9.1, Lesbarkeit für Kodi ab Android 11 ungeprüft |
+| Profile je Spiel (App-Auswahl, eigene Belegung, Makros) | ⚙️ seit 0.9.1, Logik per Unit-Test geprüft, Oberfläche ungetestet |
+| DSU-Server für Emulatoren (127.0.0.1:26760) | ⚙️ seit 0.9.1, mit konkreten Android-Emulatoren ungetestet |
+| Schnelleinstellungen-Kachel, „Mit Android starten“ | ⚙️ seit 0.9.1, auf dem Gerät ungetestet |
+| Update-Prüfung mit APK-Download | ⚙️ seit 0.9.1, Auswahl der Release-Liste per Unit-Test geprüft |
+| Kodi-Status (status.json für das Kodi-Add-on) | ⚙️ seit 0.9.1, Lesbarkeit für Kodi ab Android 11 ungeprüft |
 | Kodi: DevCatSKZ Repository einrichten/herunterladen | ✅ Hilfe › Kodi |
 | Übersetzungen | ✅ 12 Sprachen wie Windows (de, en, es, fr, it, pt, nl, pl, ru, ja, zh, ko), generate.py prüft Vollständigkeit |
-| Signiertes Release / Verteilung | ✅ 0.9.0 Beta als APK an v1.0.20; 0.9.1 folgt mit dem nächsten Release |
+| Signiertes Release / Verteilung | ✅ Beta 0.9.6 als signierte APK an v1.0.27 bis v1.0.29 |
 
 ## Aufbau
 
 ```
 android/SkzConnect.Android/
-  SkzConnect.Android.csproj   net10.0-android, minSdk 26, Version 0.9.1 / versionCode 10, verweist auf ../../src/Switch2Pro.Protocol
+  SkzConnect.Android.csproj   net10.0-android, minSdk 26, Version 0.9.6 / versionCode 15, verweist auf ../../src/Switch2Pro.Protocol
   AndroidManifest.xml       Berechtigungen, <queries> (Shizuku, Kodi, startbare Apps, Startbildschirme), Provider
   AppPrefs.cs               App-Einstellungen (SharedPreferences) + Settings (geteilte JSON-Klasse)
   Log.cs                    Logcat + Speicher + Datei files/skzconnect.log
@@ -180,7 +180,7 @@ Schritte laufen über `Op()` nacheinander. Der Wächter (2,5 s ohne Eingaben = v
 Einrichtung.
 
 Eigene BT-Adresse: Normale Apps dürfen sie nicht lesen; mit Shizuku/Root per `settings get secure bluetooth_address`
-(am Pixel: `04:C8:B0:F5:B2:27`), sonst Eingabe in den Einstellungen.
+(Format `12:34:56:78:9A:BC`), sonst Eingabe in den Einstellungen.
 
 Gesucht wird zwei Minuten schnell (LowLatency), danach und sobald ein Controller verbunden ist stromsparend; mit acht
 belegten Plätzen ohne wartenden Joy-Con gar nicht. Fehlversuche warten zunehmend lange (5 s bis 60 s).
@@ -303,7 +303,7 @@ App-Sprache aus den Android-Einstellungen), unbekannte Sprachen fallen auf Engli
 
 ## Release
 
-- Version in `SkzConnect.Android.csproj`: `ApplicationDisplayVersion` (0.9.1) und `ApplicationVersion` (10) – bei jeder
+- Version in `SkzConnect.Android.csproj`: `ApplicationDisplayVersion` (0.9.6) und `ApplicationVersion` (15) – bei jeder
   veröffentlichten APK erhöhen.
 - Signatur: `%USERPROFILE%\.skzconnect\skzconnect-release.jks` + `signing.props` (wird von der csproj importiert, falls
   vorhanden). **Nie ins Repository oder in die CI** – deshalb baut die CI keine APK.
@@ -351,7 +351,7 @@ Android-freien Quelldateien direkt mit (`UpdateCheck.Releases.cs`, `ProfileEdit.
 Dazu `python android/i18n/generate.py --check` (Abbruch bei fehlenden/doppelten Texten oder veralteter `L.Texts.cs`)
 und der Debug-Build mit TreatWarningsAsErrors.
 
-### Teststand 0.9.1
+### Teststand seit 0.9.1
 
 Gebaut (Debug, 0 Warnungen), Unit-Tests grün, **nicht auf einem Gerät geprüft**: App-Auswahl und Belegungs-Editor,
 Profilwechsel im Spiel, Kachel (Start aus dem Hintergrund ab Android 12, Anzeige), Autostart nach Neustart, Update mit
@@ -361,7 +361,7 @@ status.json mit Kodi (insbesondere ab Android 11 und nach Neuinstallation), Andr
 ## Offene Punkte
 
 1. Rückmeldungen zur Beta sammeln (verschiedene Hersteller, v. a. Samsung/One UI); die neuen Funktionen aus
-   „Teststand 0.9.1“ auf dem Pixel 10a und dem Galaxy A52s durchgehen.
+   „Teststand seit 0.9.1“ auf dem Pixel 10a und dem Galaxy A52s durchgehen.
 2. Wiederverbinden ohne SYNC über längere Zeit und nach Handy-Neustart prüfen.
 3. Touch-Steuerung und Editor auf dem Gerät vollständig testen; Root-Weg testen.
 4. Kodi für Android: prüfen, ob Kodi `/sdcard/Documents/SKZ-Connect/status.json` einer anderen App ab Android 11 lesen

@@ -255,9 +255,9 @@ public class HostAddressTests
     [Fact]
     public void Werbung_nach_Kopplung_mit_dem_PC()
     {
-        // Aufgezeichnet nach Tastendruck, Controller mit PC 00:A7:50:30:19:E5 gekoppelt.
-        var adv = Commands.Hex("01 00 03 7E 05 69 20 00 01 00 E5 19 30 50 A7 00 0F 00 00 00 00 00 00 00");
-        Assert.Equal(0x00A7503019E5UL, Advertisement.HostAddress(adv));
+        // Aufgezeichnet nach Tastendruck, Controller mit einem PC gekoppelt; dessen Adresse ist durch 00:11:22:33:44:55 ersetzt.
+        var adv = Commands.Hex("01 00 03 7E 05 69 20 00 01 00 55 44 33 22 11 00 0F 00 00 00 00 00 00 00");
+        Assert.Equal(0x001122334455UL, Advertisement.HostAddress(adv));
         Assert.False(Advertisement.IsSyncMode(adv));
         var sync = Commands.Hex("01 00 03 7E 05 69 20 00 01 00 00 00 00 00 00 00 0F 00 00 00 00 00 00 00");
         Assert.Equal(0UL, Advertisement.HostAddress(sync));

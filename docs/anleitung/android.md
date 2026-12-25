@@ -94,9 +94,9 @@ Die Touch-Steuerung ist auf dem Gerät erst teilweise geprüft.
   Vibration und Stärke, Totzonen für Sticks und Trigger.
 - *Einstellungen › Bewegungssteuerung › Gyro-Zielen*: Neigen des Controllers steuert den rechten Stick.
 
-## Neu in 0.9.1
+## Neu seit 0.9.1
 
-Diese Funktionen sind gebaut und per Unit-Test geprüft, liefen aber noch auf keinem Gerät.
+Diese Funktionen sind in der aktuellen Version enthalten und per Unit-Test geprüft, liefen aber noch auf keinem Gerät.
 
 - **Profile je Spiel:** *Einstellungen › Profile je Spiel verwalten*. Einmal „Zugriff auf Nutzungsdaten“ erlauben
   (SKZ Connect erkennt daran nur, welche App im Vordergrund ist). *Neues Profil* › Spiel wählen; das Profil startet als
@@ -129,7 +129,7 @@ Diese Funktionen sind gebaut und per Unit-Test geprüft, liefen aber noch auf ke
 - Geprüft auf einem Pixel 10a (Android 17) mit Version 0.9.0 und Shizuku: Verbinden, Spielen, virtueller
   Xbox-Controller, Assistent.
 - Ungetestet: Root-Weg, Touch-Steuerung vollständig, weitere Geräte (etwa Samsung), Android 8 und 9, alle Neuerungen
-  von 0.9.1, das Trigger-Verhalten des GameCube-Controllers.
+  seit 0.9.1, das Trigger-Verhalten des GameCube-Controllers.
 
 Rückmeldungen als [Issue](https://github.com/DevCatSKZ/SKZ-Connect/issues), möglichst mit Protokoll: *Hilfe › Diagnose
 › Teilen*. Technik (Entwicklerdoku): [ANDROID.md](../ANDROID.md).
