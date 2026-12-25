@@ -20,9 +20,11 @@ internal sealed partial class InputView
 
     public void ShowJoyCons(IReadOnlyList<JoyConPart> parts, PadInput? input)
     {
+        bool changed = _joyCons is null || !_joyCons.SequenceEqual(parts) || !Equals(_input, input);
         _joyCons = parts;
         _input = input;
-        Invalidate();
+        if (changed || _settling || _paintedColors != ThemeColors)
+            Invalidate();
     }
 
     /// <summary>Lokales Raster eines Joy-Con: 120 Einheiten breit, Höhe nach Seitenverhältnis (Schultertasten darüber).</summary>
@@ -275,6 +277,6 @@ internal sealed partial class InputView
         using var path = Rounded(r, 10);
         using (var fill = new SolidBrush(Accent))
             g.FillPath(fill, path);
-        Caption(g, r, "Maus", 8.5f, Color.Black);
+        Caption(g, r, Tr.T("Maus"), 8.5f, Color.Black);
     }
 }

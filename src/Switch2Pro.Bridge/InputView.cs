@@ -41,17 +41,46 @@ internal sealed partial class InputView : Control
     public void SetColors(int? body, int? buttons, int? grip)
     {
         static Color C(int rgb) => Color.FromArgb(255, (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
+        var before = (_body, _buttons, _grip);
         if (body is { } b) _body = C(b);
         if (buttons is { } k) _buttons = C(k);
         if (grip is { } gr) _grip = C(gr);
+        if (before != (_body, _buttons, _grip))
+            Invalidate();
     }
 
+    /// <summary>Neue Eingaben (~60-mal pro Sekunde); neu gezeichnet wird nur, wenn sich im Bild etwas ändert.</summary>
     public void Show(PadInput? input, GamepadState gamepad)
     {
+        bool changed = _joyCons is not null || !Equals(_input, input) || _gamepad != gamepad;
         _joyCons = null;
         _input = input;
         _gamepad = gamepad;
+        if (changed || _settling || _paintedColors != ThemeColors)
+            Invalidate();
+    }
+
+    /// <summary>Eine Stickkappe gleitet noch zu ihrer Position (<see cref="Smooth"/>) – weiter zeichnen.</summary>
+    private bool _settling;
+
+    /// <summary>Farben des zuletzt gezeichneten Bildes – nach einem Wechsel des Farbschemas neu zeichnen.</summary>
+    private (Theme.Palette?, Color, Color) _paintedColors;
+    private static (Theme.Palette?, Color, Color) ThemeColors => (Theme.Current, Theme.Accent, Back);
+
+    /// <summary>Wert einer Anzeige-Eigenschaft übernehmen und nur bei einer Änderung neu zeichnen.</summary>
+    private void Set<T>(ref T field, T value)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value))
+            return;
+        field = value;
         Invalidate();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            ReleaseScaledArtwork();
+        base.Dispose(disposing);
     }
 
     // Abgeleitete Farben: Tasten auf dem Gehäuse etwas dunkler, Beschriftung je nach Helligkeit.
@@ -69,18 +98,19 @@ internal sealed partial class InputView : Control
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
+        _settling = false;
+        _paintedColors = ThemeColors;
         g.Clear(Back);
         if (ButtonsOnly)
         {
             PaintButtonGrid(g);
             return;
         }
+        bool hasArtwork = DrawArtwork(g);
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-        float s = Math.Min(Width / W, Height / H);
-        g.TranslateTransform((Width - W * s) / 2, (Height - H * s) / 2);
-        g.ScaleTransform(s, s);
-        using var artwork = BeginArtwork(g);
+        ApplyScale(g);
+        using var artwork = hasArtwork ? BeginArtwork(g) : default;
         if (_joyCons is { Count: > 0 } parts)
         {
             PaintJoyCons(g, parts);
@@ -160,6 +190,14 @@ internal sealed partial class InputView : Control
         }
     }
 
+    /// <summary>Festes Raster (580 × 430) mittig auf die Größe des Steuerelements abbilden.</summary>
+    private void ApplyScale(Graphics g)
+    {
+        float s = Math.Min(Width / W, Height / H);
+        g.TranslateTransform((Width - W * s) / 2, (Height - H * s) / 2);
+        g.ScaleTransform(s, s);
+    }
+
     /// <summary>Rücktaste GL/GR als flache Taste auf dem Griff (leuchtet beim Drücken).</summary>
     private void GripButton(Graphics g, RectangleF r, bool on, string text)
     {
@@ -212,11 +250,15 @@ internal sealed partial class InputView : Control
 
     /// <summary>Spielernummer für die LED-Anzeige (0–7), −1 = aus.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public int PlayerIndex { get; set; } = -1;
+    public int PlayerIndex { get => _playerIndex; set => Set(ref _playerIndex, value); }
+
+    private int _playerIndex = -1;
 
     /// <summary>Farbe der Lichtleiste, die das Spiel dem Controller gegeben hat (Sony-Pads), null = Standard.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public Color? LightbarTint { get; set; }
+    public Color? LightbarTint { get => _lightbarTint; set => Set(ref _lightbarTint, value); }
+
+    private Color? _lightbarTint;
 
     // Tastenfarben des Xbox-Controllers (Buchstaben auf schwarzen Tasten).
     private static readonly Color XboxGreen = Color.FromArgb(0x44, 0xB2, 0x3F);
@@ -445,7 +487,7 @@ internal sealed partial class InputView : Control
         if (_artworkVisible && !(true)) return;
         // Die Zeichnung wird auf ~60 % verkleinert – Schrift und Balken darum großzügig, sonst sind sie unlesbar klein.
         var area = new RectangleF(90, 400, 400, 26);
-        using var font = new Font("Segoe UI Semibold", 14f);
+        using var font = RasterFont("Segoe UI Semibold", 14f);
         using var label = new SolidBrush(Theme.Current.TextMuted);
         using var center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
         if (motion is not { } m)
@@ -510,9 +552,16 @@ internal sealed partial class InputView : Control
     private static Font CachedFont(float size)
     {
         if (!Fonts.TryGetValue(size, out var font))
-            Fonts[size] = font = new Font("Segoe UI", size, FontStyle.Bold);
+            Fonts[size] = font = RasterFont("Segoe UI", size, FontStyle.Bold);
         return font;
     }
+
+    /// <summary>
+    /// Schrift für das feste Raster: <paramref name="points"/> gilt bei 96 DPI und wird in Pixeln angelegt. Eine Schrift in
+    /// Punkt wüchse mit der Windows-Skalierung noch einmal, obwohl die Zeichnung schon skaliert ist.
+    /// </summary>
+    private static Font RasterFont(string family, float points, FontStyle style = FontStyle.Regular) =>
+        new(family, points * 96f / 72f, style, GraphicsUnit.Pixel);
 
     /// <summary>
     /// Angezeigte Stick-Positionen, weich zur gemeldeten Position nachgeführt. Die Controller melden sich per
@@ -527,6 +576,10 @@ internal sealed partial class InputView : Control
         var (sx, sy) = _smoothSticks.TryGetValue(key, out var prev) ? prev : (x, y);
         sx += (x - sx) * 0.5f;
         sy += (y - sy) * 0.5f;
+        if (MathF.Abs(x - sx) < 1f && MathF.Abs(y - sy) < 1f)
+            (sx, sy) = (x, y); // angekommen
+        else
+            _settling = true;
         _smoothSticks[key] = (sx, sy);
         return ((short)sx, (short)sy);
     }

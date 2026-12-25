@@ -14,7 +14,9 @@ internal sealed partial class InputView
 {
     /// <summary>Was an der Wii-Fernbedienung steckt (für die richtige Zeichnung).</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public WiiExtension WiiExtension { get; set; }
+    public WiiExtension WiiExtension { get => _wiiExtension; set => Set(ref _wiiExtension, value); }
+
+    private WiiExtension _wiiExtension;
 
     private static bool IsRetro(ControllerKind k) =>
         k.IsClassic() || k is ControllerKind.WiiRemote or ControllerKind.WiiUPro or ControllerKind.GameCube2;
@@ -101,7 +103,7 @@ internal sealed partial class InputView
         using (var brush = new SolidBrush(on ? Accent : color))
             g.FillPath(brush, path);
         g.Restore(state);
-        using var font = new Font("Segoe UI", 6.5f, FontStyle.Bold);
+        using var font = RasterFont("Segoe UI", 6.5f, FontStyle.Bold);
         using var label = new SolidBrush(labelColor ?? Color.FromArgb(170, 175, 185));
         using var format = new StringFormat { Alignment = StringAlignment.Center };
         g.DrawString(text, font, label, new RectangleF(c.X - 40, c.Y + h / 2 + 4, 80, 14), format);
@@ -233,7 +235,7 @@ internal sealed partial class InputView
         }
         if (!nunchuk)
         {
-            using var font = new Font("Segoe UI", 8f);
+            using var font = RasterFont("Segoe UI", 8f);
             using var label = new SolidBrush(Color.FromArgb(150, 155, 166));
             g.DrawString(Tr.T("quer halten: Steuerkreuz links,\n1 und 2 rechts"), font, label, cx + 70, Y(0.66f));
         }
