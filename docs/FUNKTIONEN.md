@@ -455,8 +455,10 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 ## 13. Kopplungsdaten (Switch 1)
 
 - **Von der Switch-SD-Karte** (Bluepick_RCM/hekate: `switchroot/joycon_mac.ini` bzw. `.bin`, `switch.cal`): wird
-  beim Einstecken erkannt (Kartenleser oder hekate „USB Tools“), nur gelesen; Übernahme fragt nach und legt vorher
-  eine Sicherung der Einstellungen an.
+  nur gelesen; Übernahme fragt nach und legt vorher eine Sicherung der Einstellungen an. Die Erkennung beim Einstecken
+  (Kartenleser oder hekate „USB Tools“) ist standardmäßig aus und lässt sich unter „Joy-Con & Wii“ → „Bei
+  Switch-SD-Karte nachfragen“ einschalten (`SwitchCardDetection`); ausgeschaltet prüft SKZ Connect eingesteckte
+  Laufwerke nicht. Das Einlesen von Hand im Fenster „Kopplungsdaten“ geht immer.
 - **PC → PC**: Datei `*.skzpair` (JSON; optional mit Passwort: AES-256-GCM, Schlüssel per PBKDF2-SHA256). Schlüssel
   nur auf ausdrücklichen Wunsch. Übernahme ergänzt, löscht nichts.
 - SKZ Connect ändert dabei **weder** die Bluetooth-Adresse des Adapters **noch** Windows-Kopplungen.

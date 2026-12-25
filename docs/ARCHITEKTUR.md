@@ -29,7 +29,6 @@ installer/SKZ-Connect.iss           Inno Setup 6: installiert ViGEmBus und HidHi
                                   Portable-ZIP; Job „Android kompilieren“; Tag „v*“ → GitHub-Release
 .github/workflows/kodi.yml        Linux-Dienst und Kodi-Add-ons: Tests, ZIPs als Artefakt, bei Tags am Release
 winget/                           Manifeste für den Windows Package Manager
-firmware/nrf52840/                verworfene Funkadapter-Firmware, nur noch als BLE-Referenz
 docs/                             Entwicklerdoku (Übersicht: README.md), docs/archiv/ für verworfene Wege
 ```
 

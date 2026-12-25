@@ -363,8 +363,12 @@ public sealed class Settings
     /// </summary>
     public List<PairingNote> ImportedPairings { get; set; } = [];
 
-    /// <summary>Beim Einstecken einer Switch-SD-Karte anbieten, die Kopplungsdaten zu übernehmen.</summary>
-    public bool SwitchCardHint { get; set; } = true;
+    /// <summary>
+    /// Eingesteckte Switch-SD-Karten erkennen und die Übernahme der Kopplungsdaten anbieten (Standard aus). Das frühere
+    /// Feld „SwitchCardHint“ (Standard an) steht in jeder älteren settings.json und wird bewusst überlesen, damit der
+    /// neue Standard auch für bestehende Installationen gilt.
+    /// </summary>
+    public bool SwitchCardDetection { get; set; }
 
     /// <summary>Eigene Namen je Controller (Adresse → Name), z. B. „Lenas Joy-Con“.</summary>
     public Dictionary<string, string> ControllerNames { get; set; } = new(StringComparer.OrdinalIgnoreCase);
@@ -645,7 +649,7 @@ public sealed class Settings
         AllowedControllers = [.. other.AllowedControllers];
         SingleJoyCons = [.. other.SingleJoyCons];
         ImportedPairings = [.. other.ImportedPairings];
-        SwitchCardHint = other.SwitchCardHint;
+        SwitchCardDetection = other.SwitchCardDetection;
         ControllerNames = new Dictionary<string, string>(other.ControllerNames, StringComparer.OrdinalIgnoreCase);
         ControllerKinds = new Dictionary<string, ControllerKind>(other.ControllerKinds, StringComparer.OrdinalIgnoreCase);
         PlayerSlots = new Dictionary<string, int>(other.PlayerSlots, StringComparer.OrdinalIgnoreCase);

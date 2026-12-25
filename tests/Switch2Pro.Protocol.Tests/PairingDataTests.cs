@@ -71,6 +71,21 @@ public class PairingDataTests
     }
 
     [Fact]
+    public void SdKartenErkennung_IstStandardmaessigAusAuchFuerAlteEinstellungen()
+    {
+        Assert.False(new Settings().SwitchCardDetection);
+        // Ältere Versionen haben ihren Standard „SwitchCardHint: true“ immer mitgespeichert.
+        Assert.False(System.Text.Json.JsonSerializer.Deserialize<Settings>("{\"SwitchCardHint\":true}")!.SwitchCardDetection);
+
+        var loaded = System.Text.Json.JsonSerializer.Deserialize<Settings>(
+            System.Text.Json.JsonSerializer.Serialize(new Settings { SwitchCardDetection = true }))!;
+        Assert.True(loaded.SwitchCardDetection);
+        var running = new Settings();
+        running.CopyFrom(loaded);
+        Assert.True(running.SwitchCardDetection);
+    }
+
+    [Fact]
     public void SdKarte_WirdErkanntUndNurGelesen()
     {
         string root = Path.Combine(Path.GetTempPath(), "skzconnect-sd-" + Guid.NewGuid().ToString("N"));
