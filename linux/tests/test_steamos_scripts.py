@@ -1,5 +1,7 @@
 """install.sh/uninstall.sh mit simulierten Befehlen und Ordnern durchspielen (kein systemd, kein Netz, kein root)."""
+import hashlib
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -56,6 +58,7 @@ class SteamOsScriptTests(unittest.TestCase):
         lines = []
         for number, version in enumerate(versions):
             name = f"SKZ-Connect-Linux-{version}-x86_64.tar.gz"
+            lines.append("")  # Prüfsumme, siehe unten
             lines.append(f'"browser_download_url": "https://github.com/DevCatSKZ/SKZ-Connect/releases/download/v{number}/{name}"')
             package = self.root / "package"
             package.mkdir(exist_ok=True)
@@ -65,6 +68,11 @@ class SteamOsScriptTests(unittest.TestCase):
             with tarfile.open(self.root / name, "w:gz") as tar:
                 for file in package.iterdir():
                     tar.add(file, file.name)
+        # Erst jetzt: Gleichnamige Pakete zweier Releases liegen hier in derselben Datei.
+        for i in range(0, len(lines), 2):
+            name = lines[i + 1].rstrip('"').rsplit("/", 1)[1]
+            digest = hashlib.sha256((self.root / name).read_bytes()).hexdigest()
+            lines[i] = f'"digest": "sha256:{digest}",'
         self.write("releases.json", "\n".join(lines) + "\n")
 
     def run_script(self, name, *args):
@@ -80,6 +88,25 @@ class SteamOsScriptTests(unittest.TestCase):
         self.assertIn("SKZ Connect 0.4.12", result.stdout)
         self.assertTrue((self.data / "uninstall.sh").is_file())
         self.assertTrue((self.root / "etc/systemd/system/skzconnect.service").is_file())
+
+    def test_wrong_checksum_installs_nothing(self):
+        text = (self.root / "releases.json").read_text()
+        self.write("releases.json", re.sub("sha256:[0-9a-f]{64}", "sha256:" + "0" * 64, text, count=1))
+        result = self.run_script("install.sh")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Prüfsumme", result.stderr)
+        self.assertFalse(self.data.exists())
+
+    def test_missing_checksum_is_only_noted(self):
+        # Die Prüfsumme der Datei davor darf nicht versehentlich gelten.
+        text = (self.root / "releases.json").read_text()
+        text = '"digest": "sha256:' + "0" * 64 + '",\n"browser_download_url": "https://example.invalid/x"\n' \
+            + re.sub('"sha256:[0-9a-f]{64}"', "null", text)
+        self.write("releases.json", text)
+        result = self.run_script("install.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("keine Prüfsumme", result.stderr)
+        self.assertEqual(self.installed(), "0.4.12")
 
     def test_version_option_wins_over_adjacent_program(self):
         self.write("skzconnect", self.program("0.4.10"))

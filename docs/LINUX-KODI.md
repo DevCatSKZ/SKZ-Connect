@@ -269,7 +269,8 @@ Kodi aktualisiert nur Installationen aus dem Repository und nur, wenn die Versio
   - Jeder Push auf `linux/**`, `src/Switch2Pro.Protocol/**`, `tests/SkzConnect.Linux.Tests/**`,
     `THIRD-PARTY-NOTICES.md` oder die Workflow-Datei führt die [Tests](#tests) aus, prüft, dass `generate.py` keine
     Sprachdatei ändert, und erzeugt das Artefakt „Kodi-Plugin“ (alle ZIPs).
-  - Ein Tag `v…` hängt zusätzlich die `SKZ-Connect-Kodi-*.zip` ans GitHub-Release.
+  - Ein Tag `v…` hängt zusätzlich die `SKZ-Connect-Kodi-*.zip` und das Linux-Paket ans GitHub-Release (eigener Job
+    `release`, nur er darf schreiben). `install.sh` prüft das Paket gegen die Prüfsumme, die GitHub dazu nennt.
   - Ins kodi-repo schreibt die CI bewusst **nicht** (kein automatischer Zugang; Deploy-Keys sind in der Organisation
     DevCatSKZ ohnehin abgeschaltet).
 - **Release von Hand** (nach dem Tag, aus einer Arbeitskopie von SKZ Connect auf dem Release-Stand):

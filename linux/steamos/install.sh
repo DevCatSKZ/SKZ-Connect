@@ -36,7 +36,8 @@ if [ -n "$VERSION" ] || [ ! -f "$SELF_DIR/skzconnect" ]; then
     command -v curl >/dev/null || { echo "curl fehlt – zum Herunterladen nötig." >&2; exit 1; }
     # Die Download-Adresse des passenden Pakets aus den Release-Dateien lesen (neuestes Release zuerst). „|| true“:
     # Ohne Treffer endete das Skript wegen set -e/pipefail sonst hier, ohne die Meldung darunter.
-    URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases" \
+    RELEASES=$(curl -fsSL "https://api.github.com/repos/$REPO/releases") || true
+    URL=$(printf '%s\n' "$RELEASES" \
         | grep -o "\"https://github.com/$REPO/releases/download/[^\"]*SKZ-Connect-Linux-[0-9.]*-x86_64.tar.gz\"" \
         | tr -d '"' \
         | grep -F -- "SKZ-Connect-Linux-${VERSION:+$VERSION-x86_64.tar.gz}" \
@@ -45,6 +46,17 @@ if [ -n "$VERSION" ] || [ ! -f "$SELF_DIR/skzconnect" ]; then
     TMP=$(mktemp -d)
     echo "Lade $(basename "$URL") …"
     curl -fsSL "$URL" -o "$TMP/pkg.tar.gz"
+    # Prüfsumme, die GitHub zu jeder Release-Datei nennt („digest“ steht vor der Adresse derselben Datei; null = keine).
+    SUM=$(printf '%s\n' "$RELEASES" \
+        | grep -oE '"(digest|browser_download_url)": *("[^"]*"|null)' \
+        | grep -F -B1 -- "\"$URL\"" | sed -n 's/^"digest": *"sha256:\([0-9a-f]\{64\}\)"$/\1/p' | head -n 1) || true
+    if [ -z "$SUM" ]; then
+        echo "Hinweis: GitHub nennt zu diesem Paket keine Prüfsumme – ungeprüft." >&2
+    elif ! echo "$SUM  $TMP/pkg.tar.gz" | sha256sum -c --quiet - >/dev/null 2>&1; then
+        rm -rf "$TMP"
+        echo "Das Paket ist beschädigt (falsche Prüfsumme) – nichts installiert. Bitte erneut versuchen." >&2
+        exit 1
+    fi
     tar -xzf "$TMP/pkg.tar.gz" -C "$TMP"
     SELF_DIR="$TMP"
 fi

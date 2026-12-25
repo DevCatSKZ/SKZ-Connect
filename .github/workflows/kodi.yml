@@ -19,24 +19,25 @@ on:
       - "THIRD-PARTY-NOTICES.md"
       - "Directory.Build.props"
       - ".github/workflows/kodi.yml"
+# Schreibrechte bekommt nur der Job „release“; fremde Actions sind auf einen Commit festgelegt (siehe build.yml).
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: kodi-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   kodi:
     runs-on: windows-latest
-    timeout-minutes: 60 # muss das Warten auf das Release (letzter Schritt) aushalten
+    timeout-minutes: 30
     defaults:
       run:
         shell: pwsh
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -70,17 +71,45 @@ jobs:
       - name: "Add-ons bauen (LibreELEC: x86_64, arm64, arm)"
         run: powershell -NoProfile -ExecutionPolicy Bypass -File linux/build-kodi-addon.ps1
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Kodi-Plugin
           path: out/kodi/*.zip
 
-      - name: An das GitHub-Release hängen
+      - name: Dateien für das Release übergeben
         if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Release-Dateien
+          path: |
+            out/kodi/SKZ-Connect-Kodi-*.zip
+            out/kodi/SKZ-Connect-Linux-*.tar.gz
+          if-no-files-found: error
+
+  # Nur bei einem Tag „v*“ und als einziger Job mit Schreibrechten.
+  release:
+    name: An das GitHub-Release hängen
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: kodi
+    runs-on: ubuntu-latest
+    timeout-minutes: 60 # muss das Warten auf das Release aushalten
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Release-Dateien
+          path: out/kodi
+
+      - name: Auf das Release warten und Dateien anhängen
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          $tag = "${{ github.ref_name }}"
+          $tag = $env:GITHUB_REF_NAME
           # Das Release legt der andere Workflow samt Windows-Setup an; warten, solange er laufen darf (40 Minuten).
           for ($i = 0; $i -lt 123 -and -not (gh release view $tag 2>$null); $i++) { Start-Sleep 20 }
           if (-not (gh release view $tag 2>$null)) {
@@ -89,3 +118,4 @@ jobs:
           }
           gh release upload $tag (Get-ChildItem out/kodi -Filter 'SKZ-Connect-Kodi-*.zip').FullName `
               (Get-ChildItem out/kodi -Filter 'SKZ-Connect-Linux-*.tar.gz').FullName --clobber
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
