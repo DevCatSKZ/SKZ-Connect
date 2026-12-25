@@ -47,6 +47,11 @@ internal sealed class StatusBand : Control, ISelfTranslating, IExtraTexts
 
     public IEnumerable<string> ExtraTexts => _tiles.SelectMany(t => new[] { Tr.T(t.Title), Tr.T(t.Value) });
 
+    protected override AccessibleObject CreateAccessibilityInstance() => new UiAccessible(this, AccessibleRole.StatusBar)
+    {
+        Label = () => string.Join(", ", _tiles.Select(t => $"{Tr.T(t.Title)}: {Tr.T(t.Value)}")),
+    };
+
     /// <summary>Kacheln setzen; zeichnet nur neu, wenn sich etwas geändert hat.</summary>
     public void SetTiles(IReadOnlyList<Tile> tiles)
     {

@@ -384,6 +384,42 @@ internal sealed class MappingEditor : SettingsGroup
 
         public IEnumerable<string> ExtraTexts => _items.Select(c => c.ToString());
 
+        // ---------- Bildschirmleser ----------
+
+        /// <summary>Zeile „Taste“ mit ihren Feldern: gewählte Funktion, Tastatur-Taste zuweisen, Zurücksetzen.</summary>
+        protected override AccessibleObject CreateAccessibilityInstance() =>
+            new UiListAccessible(this, AccessibleRole.Grouping, AccessibleRole.PushButton, AccessItems) { Label = () => Text };
+
+        private IReadOnlyList<UiAccessItem> AccessItems()
+        {
+            var items = new List<UiAccessItem>
+            {
+                new($"{Tr.T(Text)}: {(_items.Count > 0 ? _items[_selected].ToString() : "")}", ComboBounds, _focusPart == Part.Combo, OpenList),
+                new(Tr.T(AssignKeyHint), KeyBounds, _focusPart == Part.Key, CaptureKey),
+            };
+            if (_hasOwn)
+                items.Add(new(Tr.T(ResetHint), ResetBounds, _focusPart == Part.Reset, () => Activate(Part.Reset)));
+            return items;
+        }
+
+        private const string AssignKeyHint = "Tastatur-Taste zuweisen: klicken und die gewünschte Taste oder Kombination drücken.";
+        private const string ResetHint = "Zurück auf die Standardbelegung";
+
+        /// <summary>Tastaturfokus auf ein Feld setzen und ansagen.</summary>
+        private void FocusPart(Part part)
+        {
+            _focusPart = part;
+            Invalidate();
+            NotifyFocusedPart();
+        }
+
+        private void NotifyFocusedPart() => AccessibilityNotifyClients(AccessibleEvents.Focus, _focusPart switch
+        {
+            Part.Key => 1,
+            Part.Reset => 2,
+            _ => 0,
+        });
+
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool Pressed
         {
@@ -424,6 +460,8 @@ internal sealed class MappingEditor : SettingsGroup
             var current = Context.ActionFor(Kind, Button);
             (_items, _selected) = MappingChoices.For(Button, Kind, Context.Shift, Context.Settings.Layout, current);
             _hasOwn = current is not null;
+            if (!_hasOwn && _focusPart == Part.Reset)
+                _focusPart = Part.Key; // der Knopf ist weg – der Fokus soll sichtbar bleiben
             Invalidate();
         }
 
@@ -495,8 +533,8 @@ internal sealed class MappingEditor : SettingsGroup
             Cursor = part == Part.None ? Cursors.Default : Cursors.Hand;
             _editor._tips.SetToolTip(this, part switch
             {
-                Part.Key => Tr.T("Tastatur-Taste zuweisen: klicken und die gewünschte Taste oder Kombination drücken."),
-                Part.Reset => Tr.T("Zurück auf die Standardbelegung"),
+                Part.Key => Tr.T(AssignKeyHint),
+                Part.Reset => Tr.T(ResetHint),
                 _ => null,
             });
             Invalidate();
@@ -536,7 +574,7 @@ internal sealed class MappingEditor : SettingsGroup
                 Activate(part);
         }
 
-        protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
+        protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); NotifyFocusedPart(); }
         protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
 
         protected override bool IsInputKey(Keys keyData) =>
@@ -548,12 +586,10 @@ internal sealed class MappingEditor : SettingsGroup
             switch (e.KeyCode)
             {
                 case Keys.Left:
-                    _focusPart = _focusPart == Part.Reset ? Part.Key : Part.Combo;
-                    Invalidate();
+                    FocusPart(_focusPart == Part.Reset ? Part.Key : Part.Combo);
                     break;
                 case Keys.Right:
-                    _focusPart = _focusPart == Part.Combo ? Part.Key : _hasOwn ? Part.Reset : Part.Key;
-                    Invalidate();
+                    FocusPart(_focusPart == Part.Combo ? Part.Key : _hasOwn ? Part.Reset : Part.Key);
                     break;
                 case Keys.Space or Keys.Enter or Keys.F4:
                     if (_focusPart == Part.Combo) OpenList(); else Activate(_focusPart);

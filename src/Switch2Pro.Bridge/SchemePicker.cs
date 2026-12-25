@@ -44,6 +44,8 @@ internal sealed class SchemePicker : Control, ISelfTranslating
                 return;
             _selected = value;
             Invalidate();
+            if (Focused)
+                AccessibilityNotifyClients(AccessibleEvents.Focus, value);
             SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -56,6 +58,11 @@ internal sealed class SchemePicker : Control, ISelfTranslating
         base.ScaleControl(factor, specified & ~BoundsSpecified.Size);
 
     private Rectangle Tile(int i) => new(S(2) + (i % Cols) * (TileW + Gap), S(2) + (i / Cols) * (TileH + Gap), TileW, TileH);
+
+    protected override AccessibleObject CreateAccessibilityInstance() =>
+        new UiListAccessible(this, AccessibleRole.Grouping, AccessibleRole.RadioButton,
+            () => Theme.Schemes.Select((s, i) => new UiAccessItem(s.Name, Tile(i), i == _selected, () => SelectedIndex = i)).ToList())
+        { Reading = () => Theme.Schemes[_selected].Name };
 
     private int HitTest(Point pt)
     {
@@ -106,7 +113,7 @@ internal sealed class SchemePicker : Control, ISelfTranslating
         if (e.KeyCode == Keys.Down) SelectedIndex = Math.Min(Theme.Schemes.Length - 1, _selected + Cols);
     }
 
-    protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
+    protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); AccessibilityNotifyClients(AccessibleEvents.Focus, _selected); }
     protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
 
     protected override void OnPaint(PaintEventArgs e)

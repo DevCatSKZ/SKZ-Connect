@@ -70,6 +70,25 @@ public sealed class SettingsWindowTests
     });
 
     [Fact]
+    public void OrderBarWorksWithKeyboardAndScreenReader() => Sta(() =>
+    {
+        var moves = new List<(Player, int)>();
+        Player a = FakePlayer(0, 1), b = FakePlayer(1, 2), c = FakePlayer(2, 3);
+        using var bar = new PlayerOrderBar((p, target) => moves.Add((p, target))) { Width = 900, Visible = false };
+        bar.SetPlayers([a, b, c], new Settings());
+        void Key(Keys key) => typeof(PlayerOrderBar).GetMethod("OnKeyDown", Any)!.Invoke(bar, [new KeyEventArgs(key)]);
+        Key(Keys.Enter);                            // › beim ersten
+        Key(Keys.Right);
+        Key(Keys.Space);                            // ‹ beim zweiten
+        Assert.Equal([(a, 1), (b, 0)], moves);
+        var access = bar.AccessibilityObject;
+        Assert.Equal(4, access.GetChildCount());    // zwei Pfeile in der Mitte, je einer außen
+        Assert.EndsWith(": " + Tr.T("Spieler 2"), access.GetChild(3)!.Name);
+        access.GetChild(3)!.DoDefaultAction();
+        Assert.Equal((c, 1), moves[^1]);
+    });
+
+    [Fact]
     public void OrderBarReturnsAfterSingleControllerView() => Sta(() =>
     {
         var settings = new Settings();

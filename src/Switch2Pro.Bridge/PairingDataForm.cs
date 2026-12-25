@@ -143,6 +143,9 @@ internal sealed class PairingDataForm : UiForm
             Invalidate();
         }
 
+        protected override AccessibleObject CreateAccessibilityInstance() =>
+            new UiAccessible(this, AccessibleRole.StaticText) { Label = () => Text };
+
         private IEnumerable<(string Text, Font Font, int Left, bool Bullet, int Height)> Lines(int width)
         {
             foreach (var raw in Text.Split('\n'))

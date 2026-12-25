@@ -1528,6 +1528,21 @@ internal sealed class ControllerOverview : Panel
             Walk(e.Graphics);
         }
 
+        /// <summary>Sammelt die Zeilen als Text, solange ein Bildschirmleser fragt; sonst null.</summary>
+        private List<string>? _speech;
+
+        protected override AccessibleObject CreateAccessibilityInstance() =>
+            new UiAccessible(this, AccessibleRole.StaticText) { Label = Speech };
+
+        private string Speech()
+        {
+            _speech = [];
+            Walk(null);
+            string text = string.Join(", ", _speech);
+            _speech = null;
+            return text;
+        }
+
         /// <summary>Alle Zeilen zeichnen (g = null: nur die Höhe ermitteln).</summary>
         private int Walk(Graphics? g)
         {
@@ -1538,9 +1553,11 @@ internal sealed class ControllerOverview : Panel
                 {
                     if (g is not null)
                         TextRenderer.DrawText(g, Tr.T(link.Kind.DisplayName()), UiFonts.Strong, new Point(0, y), Accent, TextFormatFlags.NoPrefix);
+                    _speech?.Add(Tr.T(link.Kind.DisplayName()));
                     y += RowHeight + UiScale.Px(2);
                 }
                 Row(g, ref y, "Akku", null);
+                _speech?.Add($"{Tr.T("Akku")}: {Tr.T(BatteryText(link.LastState))}");
                 if (g is not null)
                     DrawBattery(g, LabelWidth, y - RowHeight, link.LastState, BatteryShown(link));
                 Row(g, ref y, "Verbindung", Compact ? Transport(link.Transport) : $"{Transport(link.Transport)} · {link.ReportRate:F0} Berichte/s");
@@ -1614,6 +1631,10 @@ internal sealed class ControllerOverview : Panel
                         TextColor, TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
                 }
             }
+            else if (value is not null)
+            {
+                _speech?.Add($"{Tr.T(label)}: {Tr.T(value)}");
+            }
             y += RowHeight;
         }
 
@@ -1634,10 +1655,11 @@ internal sealed class ControllerOverview : Panel
                 using var bar = Theme.RoundedRect(new RectangleF(frame.X + 2.5f * k, frame.Y + 2.5f * k, Math.Max(2 * k, (frame.Width - 5 * k) * shown / 100f), frame.Height - 5 * k), 1.5f * k);
                 g.FillPath(fill, bar);
             }
-            string text = percent < 0 ? "unbekannt"
-                : $"{percent} %{(st!.BatteryMillivolts > 0 ? $"  ({st.BatteryMillivolts / 1000.0:F2} V)" : "")}{(st.Charging ? "  ⚡ lädt" : "")}";
-            TextRenderer.DrawText(g, Tr.T(text), UiFonts.Body, new Point(x + UiScale.Px(52), y), TextColor, TextFormatFlags.NoPrefix);
+            TextRenderer.DrawText(g, Tr.T(BatteryText(st)), UiFonts.Body, new Point(x + UiScale.Px(52), y), TextColor, TextFormatFlags.NoPrefix);
         }
+
+        private static string BatteryText(ControllerState? st) => st is not { BatteryPercent: >= 0 } ? "unbekannt"
+            : $"{Math.Min(st.BatteryPercent, 100)} %{(st.BatteryMillivolts > 0 ? $"  ({st.BatteryMillivolts / 1000.0:F2} V)" : "")}{(st.Charging ? "  ⚡ lädt" : "")}";
 
         private static string Transport(Transport t) => t switch
         {

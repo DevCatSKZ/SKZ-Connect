@@ -127,6 +127,36 @@ public sealed class DrawnControlsTests : IDisposable
         Assert.Equal("Zurück", icon.AccessibilityObject.Name);
     });
 
+    /// <summary>Tastenbelegung: jede Zeile nennt Taste und Funktion, ihre Knöpfe sind einzeln erreichbar.</summary>
+    [Fact]
+    public void MappingRowsAreReadable() => Sta(() =>
+    {
+        var settings = new Settings { Profiles = new() { [ControllerKind.Pro2] = new() { [ProButtons.A] = "Key:Ctrl+C" } } };
+        using var editor = new MappingEditor(new MappingContext(() => settings, () => { }, () => null), ControllerKind.Pro2) { Width = 900 };
+        static IEnumerable<Control> All(Control c) => c.Controls.Cast<Control>().SelectMany(All).Prepend(c);
+        var rows = All(editor).Where(c => c.GetType().Name == "MapRow").Select(c => c.AccessibilityObject).ToList();
+        Assert.NotEmpty(rows);
+        Assert.All(rows, r => Assert.StartsWith(r.Name + ": ", r.GetChild(0)!.Name));
+        var own = Assert.Single(rows, r => r.GetChildCount() == 3); // nur sie lässt sich zurücksetzen
+        Assert.Contains("C", own.GetChild(0)!.Name);
+        own.GetChild(2)!.DoDefaultAction();
+        Assert.False(settings.Profiles.GetValueOrDefault(ControllerKind.Pro2)?.ContainsKey(ProButtons.A) ?? false);
+    });
+
+    [Fact]
+    public void SchemesAndStatusAreReadable() => Sta(() =>
+    {
+        using var schemes = new SchemePicker();
+        Assert.Equal(Theme.Schemes.Length, schemes.AccessibilityObject.GetChildCount());
+        schemes.AccessibilityObject.GetChild(1)!.DoDefaultAction();
+        Assert.Equal(1, schemes.SelectedIndex);
+        Assert.Equal(Theme.Schemes[1].Name, schemes.AccessibilityObject.Value);
+
+        using var status = new StatusBand();
+        status.SetTiles([new(Glyph.Gamepad, "Verbunden", "2 / 8"), new(Glyph.Bluetooth, "Bluetooth", "bereit")]);
+        Assert.Equal("Verbunden: 2 / 8, Bluetooth: bereit", status.AccessibilityObject.Name);
+    });
+
     [Fact]
     public void InputViewRepaintsOnlyWhenThePictureChanges() => Sta(() =>
     {

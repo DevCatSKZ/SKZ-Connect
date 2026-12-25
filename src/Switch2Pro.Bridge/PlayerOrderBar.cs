@@ -25,7 +25,7 @@ internal sealed class PlayerOrderBar : Control, ISelfTranslating, IExtraTexts
 
     private readonly Action<Player, int> _move;
     private List<(Player Player, string Name)> _players = [];
-    private readonly List<(Rectangle Rect, Player Player, int Target)> _hits = [];
+    private int _focus;
     private Rectangle? _hover;
     private string _signature = "";
 
@@ -33,10 +33,10 @@ internal sealed class PlayerOrderBar : Control, ISelfTranslating, IExtraTexts
     {
         _move = move;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint
-                 | ControlStyles.ResizeRedraw, true);
+                 | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
         Dock = DockStyle.Top;
         BackColor = Theme.Backdrop;
-        TabStop = false;
+        TabStop = true; // unsichtbar (weniger als zwei Spieler) wird sie von selbst übersprungen
     }
 
     public IEnumerable<string> ExtraTexts => [Caption];
@@ -121,7 +121,7 @@ internal sealed class PlayerOrderBar : Control, ISelfTranslating, IExtraTexts
         var p = Theme.Current;
         g.Clear(Theme.Backdrop);
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        _hits.Clear();
+        var focused = Focused && ShowFocusCues && Hits() is { Count: > 0 } hits ? hits[Math.Min(_focus, hits.Count - 1)].Rect : (Rectangle?)null;
         var rects = Arrange(Width, out _);
         TextRenderer.DrawText(g, Tr.T(Caption), UiFonts.Small, new Rectangle(Pad, S(12), Width - 2 * Pad, rects.FirstOrDefault().Y - S(12)),
             p.TextMuted, TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
@@ -146,16 +146,72 @@ internal sealed class PlayerOrderBar : Control, ISelfTranslating, IExtraTexts
             TextRenderer.DrawText(g, name, UiFonts.Body, new Rectangle(textX, r.Y, textW, ChipH), p.Text,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
             // ‹ › – mit dem Nachbarn tauschen
-            var left = new Rectangle(r.Right - S(6) - 2 * Arrow, r.Y + (ChipH - Arrow) / 2, Arrow, Arrow);
-            var right = new Rectangle(r.Right - S(6) - Arrow, left.Y, Arrow, Arrow);
-            DrawArrow(g, left, "‹", i > 0);
-            DrawArrow(g, right, "›", i < _players.Count - 1);
+            DrawArrow(g, LeftArrow(r), "‹", i > 0);
+            DrawArrow(g, RightArrow(r), "›", i < _players.Count - 1);
+        }
+        if (focused is { } f)
+            using (var path = Theme.RoundedRect(f, S(5)))
+            using (var pen = new Pen(p.Text, 1.5f))
+                g.DrawPath(pen, path);
+    }
+
+    private static Rectangle LeftArrow(Rectangle chip) => new(chip.Right - S(6) - 2 * Arrow, chip.Y + (ChipH - Arrow) / 2, Arrow, Arrow);
+    private static Rectangle RightArrow(Rectangle chip) => new(chip.Right - S(6) - Arrow, chip.Y + (ChipH - Arrow) / 2, Arrow, Arrow);
+
+    /// <summary>Pfeile, die etwas tun (nicht ‹ beim ersten und › beim letzten Spieler), in Lesereihenfolge.</summary>
+    private List<(Rectangle Rect, Player Player, int Target, string Name)> Hits()
+    {
+        var hits = new List<(Rectangle, Player, int, string)>();
+        var rects = Arrange(Width, out _);
+        for (int i = 0; i < _players.Count; i++)
+        {
+            var (player, name) = _players[i];
             if (i > 0)
-                _hits.Add((left, player, _players[i - 1].Player.Index));
+                hits.Add((LeftArrow(rects[i]), player, _players[i - 1].Player.Index, name));
             if (i < _players.Count - 1)
-                _hits.Add((right, player, _players[i + 1].Player.Index));
+                hits.Add((RightArrow(rects[i]), player, _players[i + 1].Player.Index, name));
+        }
+        return hits;
+    }
+
+    // ---------- Tastatur und Bildschirmleser ----------
+
+    /// <summary>Je Pfeil ein Knopf „Name: Spieler N“ – der Platz, auf den er den Controller setzt.</summary>
+    protected override AccessibleObject CreateAccessibilityInstance() =>
+        new UiListAccessible(this, AccessibleRole.Grouping, AccessibleRole.PushButton,
+            () => Hits().Select((h, i) => new UiAccessItem($"{h.Name}: {Tr.T($"Spieler {h.Target + 1}")}", h.Rect, i == _focus,
+                () => _move(h.Player, h.Target))).ToList()) { Label = () => Caption };
+
+    protected override bool IsInputKey(Keys keyData) => keyData is Keys.Left or Keys.Right || base.IsInputKey(keyData);
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        var hits = Hits();
+        if (hits.Count == 0)
+            return;
+        _focus = Math.Min(_focus, hits.Count - 1);
+        switch (e.KeyCode)
+        {
+            case Keys.Left or Keys.Right:
+                _focus = Math.Clamp(_focus + (e.KeyCode == Keys.Left ? -1 : 1), 0, hits.Count - 1);
+                Invalidate();
+                AccessibilityNotifyClients(AccessibleEvents.Focus, _focus);
+                break;
+            case Keys.Space or Keys.Enter:
+                _move(hits[_focus].Player, hits[_focus].Target);
+                break;
         }
     }
+
+    protected override void OnGotFocus(EventArgs e)
+    {
+        base.OnGotFocus(e);
+        Invalidate();
+        AccessibilityNotifyClients(AccessibleEvents.Focus, _focus);
+    }
+
+    protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
 
     private void DrawArrow(Graphics g, Rectangle r, string glyph, bool enabled)
     {
@@ -171,7 +227,7 @@ internal sealed class PlayerOrderBar : Control, ISelfTranslating, IExtraTexts
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        Rectangle? hit = _hits.FirstOrDefault(h => h.Rect.Contains(e.Location)).Rect is { IsEmpty: false } r ? r : null;
+        Rectangle? hit = Hits().FirstOrDefault(h => h.Rect.Contains(e.Location)).Rect is { IsEmpty: false } r ? r : null;
         if (hit == _hover)
             return;
         _hover = hit;
@@ -189,7 +245,7 @@ internal sealed class PlayerOrderBar : Control, ISelfTranslating, IExtraTexts
     protected override void OnMouseClick(MouseEventArgs e)
     {
         base.OnMouseClick(e);
-        foreach (var (rect, player, target) in _hits)
+        foreach (var (rect, player, target, _) in Hits())
             if (rect.Contains(e.Location))
             {
                 _move(player, target);
