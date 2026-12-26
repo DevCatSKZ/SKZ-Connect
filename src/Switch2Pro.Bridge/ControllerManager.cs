@@ -15,7 +15,7 @@ namespace Switch2Pro.Bridge;
 /// die Windows nach der normalen Bluetooth-Kopplung bereitstellt. Zwei Joy-Con werden automatisch
 /// zu einem Controller zusammengefasst.
 /// </summary>
-internal sealed class ControllerManager : IAsyncDisposable
+internal sealed partial class ControllerManager : IAsyncDisposable
 {
     internal const int MaxPlayers = 8;
 
@@ -313,7 +313,7 @@ internal sealed class ControllerManager : IAsyncDisposable
             // verbinden; ist es eine Konsole, ignorieren – er würde die Verbindung ohnehin ablehnen (gemessen).
             ulong host = Advertisement.HostAddress(data);
             bool sync = host == 0;
-            if (!sync && (host != _hostAddress || !settings.AutoReconnect))
+            if (!sync && (host != _hostAddress || !IsConnectRequested(id) && !(settings.AutoReconnect && settings.ConnectsAutomatically(id))))
                 return;
             // Eben getrennt: weiter werbende Controller nicht gleich wieder verbinden – erst nach einer Pause
             // (Controller schläft) und neuem Tastendruck. SYNC verbindet immer.
@@ -329,7 +329,7 @@ internal sealed class ControllerManager : IAsyncDisposable
             }
             else if (sync)
             {
-                _suppressed.TryRemove(id, out _);
+                RequestConnect(id); // SYNC ist ein ausdrücklicher Wunsch, auch bei „nur auf Wunsch verbinden“
             }
             if (!_connecting.TryAdd(id, 0))
                 return;
@@ -490,6 +490,8 @@ internal sealed class ControllerManager : IAsyncDisposable
             // Von Hand getrennt: Windows meldet das HID-Gerät noch kurz weiter, bis der Controller schläft.
             if (_suppressed.TryGetValue(path, out long since) && Environment.TickCount64 - since < 10_000)
                 continue;
+            if (WaitsForUser(path))
+                continue;
             if (!_connecting.TryAdd(path, 0))
                 continue;
             Track(wiredPad is not null ? ConnectWiredPadAsync(path, wiredPad)
@@ -523,6 +525,7 @@ internal sealed class ControllerManager : IAsyncDisposable
         Changed?.Invoke();
         try
         {
+            await PrepareAsync(path, ControllerKind.Gamepad, path);
             var link = await WiredPadLink.OpenAsync(path, name);
             _unreachable.TryRemove(path, out _);
             if (!Attach(link))
@@ -548,6 +551,7 @@ internal sealed class ControllerManager : IAsyncDisposable
         Log.Info($"{productName ?? kind.DisplayName()} gefunden ({path})");
         try
         {
+            await PrepareAsync(path, kind, path);
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
             timeout.CancelAfter(TimeSpan.FromSeconds(15));
             IControllerLink link = kind == ControllerKind.WiiRemote
@@ -587,6 +591,8 @@ internal sealed class ControllerManager : IAsyncDisposable
             Log.Info($"{name} gefunden ({path})");
         try
         {
+            if (IsGamepadInterface(path))
+                await PrepareAsync(path, model.Kind, path);
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
             timeout.CancelAfter(TimeSpan.FromSeconds(10));
             var link = await PlayStationHidLink.ConnectAsync(path, model, timeout.Token);
@@ -622,11 +628,14 @@ internal sealed class ControllerManager : IAsyncDisposable
         Changed?.Invoke();
         try
         {
+            if (IsGamepadInterface(path))
+                await PrepareAsync(path, ControllerKind.Gamepad, path, "HID:");
             var link = await Task.Run(() => GamepadHidLink.Open(path, model));
             _unreachable.TryRemove(path, out _);
             if (link is null)
             {
                 _notGamepads.TryAdd(path, 0);
+                ReleaseUnused(path); // SKZ Connect kann es nicht lesen – dann soll es wenigstens Spielen bleiben
                 return;
             }
             if (!Attach(link))
@@ -838,6 +847,8 @@ internal sealed class ControllerManager : IAsyncDisposable
                 continue;
             if (_retryAfter.TryGetValue(id, out long until) && Environment.TickCount64 < until)
                 continue;
+            if (_manualDevices.TryGetValue(id, out var address) && !MayConnect(address))
+                continue;
             if (!_connecting.TryAdd(id, 0))
                 continue;
             Track(ConnectUsbAsync(device));
@@ -850,6 +861,7 @@ internal sealed class ControllerManager : IAsyncDisposable
         Log.Info($"{device.Kind.DisplayName()} per USB gefunden ({device.DeviceId})");
         try
         {
+            await PrepareAsync(device.DeviceId, device.Kind, device.HidPath);
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
             timeout.CancelAfter(TimeSpan.FromSeconds(10));
             var link = await Switch2UsbLink.OpenAsync(device, timeout.Token);
@@ -940,6 +952,16 @@ internal sealed class ControllerManager : IAsyncDisposable
     /// <summary>Verbindung einem Spieler zuordnen. false, wenn die App gerade beendet wird.</summary>
     internal bool Attach(IControllerLink link)
     {
+        if (link.Address is { } known)
+            _addressOf[link.Id] = known;
+        if (RejectManual(link))
+        {
+            link.DisposeAsync().AsTask().Forget($"{link.Id}: Trennen");
+            return false;
+        }
+        bool reopened = _reserved.ContainsKey(link.Id);
+        if (StaysOriginal(link))
+            link.StayPassive();
         // Steckt derselbe Controller schon am USB-Kabel, nicht zusätzlich per Bluetooth verwenden
         // (Switch 2 meldet die Seriennummer in beiden Wegen, Sony-Controller die Bluetooth-Adresse).
         if (link.Transport is Transport.BluetoothLE or Transport.Bluetooth && link.Info.SerialNumber is { } serial
@@ -956,6 +978,7 @@ internal sealed class ControllerManager : IAsyncDisposable
             link.DisposeAsync().AsTask().Forget($"{link.Id}: Trennen");
             return false;
         }
+        _releasedUnused.TryRemove(link.HidInstanceId ?? "", out _);
         link.Lost += OnLinkLost;
 
         string message;
@@ -977,7 +1000,7 @@ internal sealed class ControllerManager : IAsyncDisposable
             }
             else
             {
-                int index = FreeIndex(link.Address);
+                int index = FreeIndex(link.Address, link.Id);
                 if (index < 0)
                 {
                     // Je Versuch nur einmal melden – die Wiederholungen nach der Wartezeit bleiben still, ein neuer
@@ -1010,10 +1033,14 @@ internal sealed class ControllerManager : IAsyncDisposable
         }
         if (link.IsLost)
             OnLinkLost(link);
+        _reserved.TryRemove(link.Id, out _);
         Log.Info(message);
-        NotifyConnected(link, message);
+        if (!reopened)
+            NotifyConnected(link, message);
+        SyncPads(); // Paar aus Original und virtuell, vom Kabel übernommener Controller
         ApplyOutputMode(); // Paar mit eigener Ausgabeart des neuen Joy-Con
         QueueHide(link);
+        ApplyGameView(); // die Adresse am Kabel ist erst jetzt bekannt
         Changed?.Invoke();
         return true;
     }
@@ -1065,7 +1092,7 @@ internal sealed class ControllerManager : IAsyncDisposable
         // Ob er schon versteckt ist, entscheidet HideSoonAsync an HidHides eigener Liste – die Einstellungen können
         // veraltet sein (HidHide neu installiert, Haken dort entfernt).
         // Übernommene Xbox-Controller sind schon versteckt (TakeOverXboxAsync).
-        if (!_settings().HideFromGames || link is XInputLink || link.HidInstanceId is not { } id || _disposed || _settings().IsKeptVisible(id))
+        if (!_settings().HideFromGames || link is XInputLink || StaysOriginal(link) || link.HidInstanceId is not { } id || _disposed || _settings().IsKeptVisible(id))
             return;
         // Doppelter Schutz: ein virtuelles Pad (eigenes ViGEm-Pad o. Ä.) nie verstecken – sonst sähen Spiele
         // die eigene Ausgabe von SKZ Connect nicht mehr.
@@ -1099,6 +1126,7 @@ internal sealed class ControllerManager : IAsyncDisposable
     {
         lock (_hidePending)
             _hideDeclined.Clear();
+        _prepared.Clear();
         foreach (var link in _links.Values)
             QueueHide(link);
     }
@@ -1190,7 +1218,7 @@ internal sealed class ControllerManager : IAsyncDisposable
     }
 
     /// <summary>Verstecken, was noch nicht versteckt ist, und es merken. Rückgabe auch: was neu versteckt werden musste. Aufruf unter <see cref="_hideGate"/>.</summary>
-    private async Task<(HidHide.Outcome Result, List<string> Hidden)> HideCoreAsync(IReadOnlyList<string> ids)
+    private async Task<(HidHide.Outcome Result, List<string> Hidden)> HideCoreAsync(IReadOnlyList<string> ids, bool restart = false)
     {
         var before = await HidHide.ReadStateAsync();
         var own = HidHide.StillHidden(_settings().HiddenDevices, before);
@@ -1202,8 +1230,8 @@ internal sealed class ControllerManager : IAsyncDisposable
         var missing = HidHide.NeedsHiding(ids, own, before);
         if (missing.Count == 0)
             return (HidHide.Outcome.Done, missing);
-        var result = await HidHide.HideAsync(missing);
-        if (result == HidHide.Outcome.Done)
+        var result = await HidHide.HideAsync(missing, restart);
+        if (result is HidHide.Outcome.Done or HidHide.Outcome.NotRestarted)
         {
             _settings().HiddenDevices = HidHide.OwnAfterHiding(_settings().HiddenDevices, missing, before);
             RequestSave();
@@ -1230,7 +1258,7 @@ internal sealed class ControllerManager : IAsyncDisposable
     }
 
     /// <summary>Selbst versteckte Geräte einer Art wieder freigeben (ohne sie als „sichtbar lassen“ zu merken).</summary>
-    private async Task ReleaseOwnAsync(Func<string, bool> which)
+    private async Task ReleaseOwnAsync(Func<string, bool> which, bool restart = false)
     {
         if (!_settings().HiddenDevices.Any(which) || !HidHide.IsInstalled)
             return;
@@ -1239,7 +1267,7 @@ internal sealed class ControllerManager : IAsyncDisposable
         {
             var own = HidHide.StillHidden(_settings().HiddenDevices, await HidHide.ReadStateAsync());
             var release = own.Where(id => which(id) && HidHide.IsReleasable(id)).ToList();
-            if (release.Count > 0 && await HidHide.ReleaseAsync(release) != HidHide.Outcome.Done)
+            if (release.Count > 0 && await HidHide.ReleaseAsync(release, restart) is not (HidHide.Outcome.Done or HidHide.Outcome.NotRestarted))
             {
                 Notify?.Invoke("Original-Controller bleiben versteckt (abgebrochen oder Fehler, Details im Protokoll). Zum Freigeben " +
                                "„Original-Controller verstecken“ ein- und wieder ausschalten.");
@@ -1365,7 +1393,8 @@ internal sealed class ControllerManager : IAsyncDisposable
 
     private void OnLinkLost(IControllerLink link) => Track(Task.Run(() => RemoveLinkAsync(link)));
 
-    private async Task RemoveLinkAsync(IControllerLink link)
+    /// <param name="quiet">Nur zum Neuöffnen (<see cref="ReopenAsync"/>): keine Meldung, die anderen Spieler rücken nicht auf.</param>
+    private async Task RemoveLinkAsync(IControllerLink link, bool quiet = false)
     {
         if (!_links.TryRemove(new KeyValuePair<string, IControllerLink>(link.Id, link)))
             return;
@@ -1386,13 +1415,15 @@ internal sealed class ControllerManager : IAsyncDisposable
         }
         emptied?.Dispose();
         await link.DisposeAsync();
-        _retryAfter[link.Id] = Environment.TickCount64 + 1500;
+        _prepared.TryRemove(link.Id, out _);
+        SyncPads(); // vom Paar aus Original und virtuell blieb vielleicht nur ein Original
+        _retryAfter[link.Id] = Environment.TickCount64 + (quiet ? 500 : 1500);
         ControllerPairing.NoteDisconnected(link.Address); // eben getrennt ≠ Kopplungsmodus
         Log.Info($"{link.Kind.DisplayName()} getrennt");
         // Geist-Platz: war unser eigener virtueller Controller (ViGEm) – dafür gibt es keine Meldung.
         bool ghost = link.Id.StartsWith("XINPUT:", StringComparison.Ordinal) &&
             int.TryParse(link.Id.AsSpan(7), out int ghostSlot) && XInput.IsVirtual(ghostSlot);
-        if (!_disposed && !ghost)
+        if (!_disposed && !ghost && !quiet)
         {
             ConnectionNotify?.Invoke($"{link.Kind.DisplayName()} getrennt");
             if (emptied is not null)
@@ -1411,6 +1442,9 @@ internal sealed class ControllerManager : IAsyncDisposable
     {
         List<Player> ordered;
         var moved = new List<string>();
+        long now = Environment.TickCount64;
+        if (_reserved.Values.Any(r => now < r.Until))
+            return; // ein Controller wird gerade neu geöffnet – danach folgt ein weiterer Aufruf
         lock (_playerGate)
         {
             ordered = [.. _players.OrderBy(p => p.Index)];
@@ -1450,7 +1484,7 @@ internal sealed class ControllerManager : IAsyncDisposable
 
     private Player NewPlayer(int index, IControllerLink link)
     {
-        var player = new Player(index, link, _settings, _factory);
+        var player = new Player(index, link, _settings, _factory, StaysOriginal);
         player.Changed += () => Changed?.Invoke();
         player.SplitRequested += (p, l) => Split(p, l);
         player.PairRequested += OnPairRequested;
@@ -1458,9 +1492,13 @@ internal sealed class ControllerManager : IAsyncDisposable
         return player;
     }
 
-    private int FreeIndex(string? address = null)
+    private int FreeIndex(string? address = null, string? id = null)
     {
         var used = _players.Select(p => p.Index).ToHashSet();
+        long now = Environment.TickCount64;
+        if (id is not null && _reserved.TryGetValue(id, out var own) && !used.Contains(own.Index))
+            return own.Index;
+        used.UnionWith(_reserved.Values.Where(r => now < r.Until).Select(r => r.Index));
         // Gemerkter Platz des Controllers, wenn frei und ohne Lücke davor – so landet er nach dem Verbinden wieder
         // dort, aber es entsteht kein „Spieler 3“ ohne Spieler 1 und 2.
         if (_settings().SlotFor(address) is { } slot && !used.Contains(slot) && slot <= _players.Count)
@@ -1545,6 +1583,7 @@ internal sealed class ControllerManager : IAsyncDisposable
             }
             message = $"Joy-Con getrennt – {link.Kind.DisplayName()} ist jetzt Spieler {index + 1}";
         }
+        SyncPads();
         // Beide Hälften bleiben einzeln, auch beim nächsten Verbinden.
         foreach (var l in player.Links.Append(link))
             if (l.Address is { } address)
@@ -1607,6 +1646,7 @@ internal sealed class ControllerManager : IAsyncDisposable
             if (l.Address is { } address)
                 JoyConModeChanged?.Invoke(address, false);
         emptied?.Dispose();
+        SyncPads();
         Log.Info(message);
         Notify?.Invoke(message);
         if (emptied is not null)
@@ -1692,16 +1732,43 @@ internal sealed class ControllerManager : IAsyncDisposable
         Changed?.Invoke();
     }
 
-    /// <summary>Ausgabeart für die Controller eines Spielers festlegen (null = wie allgemein eingestellt).</summary>
-    public void SetPlayerOutput(Player player, OutputMode? mode)
+    /// <summary>Virtuelle Controller an die Entscheidung „Original oder virtuell“ angleichen (<see cref="Player.SyncPad"/>).</summary>
+    private void SyncPads()
+    {
+        if (_disposed)
+            return;
+        foreach (var p in Players)
+        {
+            try
+            {
+                p.SyncPad();
+            }
+            catch (Exception e)
+            {
+                Log.Error($"Spieler {p.Index + 1}: virtuellen Controller anlegen", e);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Ausgabeart für die Controller eines Spielers festlegen (null = wie allgemein eingestellt) oder, mit
+    /// <paramref name="original"/>, Spielen immer das Original lassen.
+    /// </summary>
+    public void SetPlayerOutput(Player player, OutputMode? mode, bool original = false)
     {
         var settings = _settings();
         foreach (var link in player.Links)
-            if (link.Address is { } address)
-                settings.SetOutput(address, mode);
+        {
+            if (link.Address is not { } address)
+                continue;
+            settings.SetOutput(address, mode);
+            settings.SetView(address, original ? GameView.Original : null);
+        }
+        _originalRefused.Clear();
         RequestSave();
-        Log.Info($"Spieler {player.Index + 1}: Ausgabe {(mode?.ToString() ?? "wie allgemein")}");
+        Log.Info($"Spieler {player.Index + 1}: Ausgabe {(original ? "Original" : mode?.ToString() ?? "wie allgemein")}");
         ApplyOutputMode();
+        ApplyGameView();
     }
 
     public async ValueTask DisposeAsync()

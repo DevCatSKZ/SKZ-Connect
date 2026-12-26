@@ -26,6 +26,9 @@ internal sealed class ReconnectLocks
     /// <param name="bluetoothAddress">Nur bei Bluetooth-HID: Adresse, um das Ende der Verbindung zu erkennen.</param>
     public void Add(string id, Source source, string? bluetoothAddress = null) => _locks[id] = (source, bluetoothAddress);
 
+    /// <summary>Sperre aufheben: Der Benutzer möchte ausdrücklich wieder verbinden.</summary>
+    public void Remove(string id) => _locks.TryRemove(id, out _);
+
     public bool Contains(string id) => _locks.ContainsKey(id);
 
     /// <summary>Sperren einer Anschlussart aufheben, deren Gerät nicht mehr da ist.</summary>

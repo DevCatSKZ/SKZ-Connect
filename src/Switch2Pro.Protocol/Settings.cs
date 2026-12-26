@@ -30,6 +30,51 @@ public sealed record ControllerTuning
     }
 }
 
+/// <summary>
+/// Werte, die nur gelten, solange ein Profil aktiv ist; null = wie sonst. Gehen den allgemeinen Werten und denen der
+/// Controller-Art vor.
+/// </summary>
+public sealed record ProfileValues
+{
+    /// <summary>Was Spiele sehen (Original, Xbox 360, DualShock 4).</summary>
+    public ProfileOutput? Output { get; init; }
+    public float? StickDeadzone { get; init; }
+    public float? StickCurve { get; init; }
+    public float? TriggerDeadzone { get; init; }
+    public float? TriggerFullAt { get; init; }
+    /// <summary>Vibrationsstärke 0–1; 0 = aus.</summary>
+    public float? RumbleStrength { get; init; }
+    public GyroStickMode? GyroStick { get; init; }
+    public float? GyroStickFullSpeed { get; init; }
+    public float? GyroMouseSpeed { get; init; }
+
+    [JsonIgnore]
+    public bool IsEmpty => this == new ProfileValues();
+
+    /// <summary>Wirkt einer der Werte nur über den virtuellen Controller?</summary>
+    internal bool NeedsVirtual(bool motion) =>
+        (StickDeadzone ?? StickCurve ?? TriggerDeadzone ?? TriggerFullAt) is not null || motion && GyroStick is not (null or GyroStickMode.Off);
+
+    /// <summary>Nur gültige Werte; null, wenn keiner übrig bleibt.</summary>
+    internal ProfileValues? Sanitized()
+    {
+        static float? Fin(float? v, float min, float max) => v is { } x && float.IsFinite(x) ? Math.Clamp(x, min, max) : null;
+        var clean = new ProfileValues
+        {
+            Output = Output is { } o && Enum.IsDefined(o) ? o : null,
+            StickDeadzone = Fin(StickDeadzone, 0f, 0.5f),
+            StickCurve = Fin(StickCurve, 0.3f, 3f),
+            TriggerDeadzone = Fin(TriggerDeadzone, 0f, 0.5f),
+            TriggerFullAt = Fin(TriggerFullAt, 0.5f, 1f),
+            RumbleStrength = Fin(RumbleStrength, 0f, 1f),
+            GyroStick = GyroStick is { } g && Enum.IsDefined(g) ? g : null,
+            GyroStickFullSpeed = Fin(GyroStickFullSpeed, 20f, 1000f),
+            GyroMouseSpeed = Fin(GyroMouseSpeed, 1f, 100f),
+        };
+        return clean.IsEmpty ? null : clean;
+    }
+}
+
 public enum OutputMode
 {
     /// <summary>Virtueller Xbox-360-Controller (XInput) – funktioniert mit praktisch allen Spielen.</summary>
@@ -95,6 +140,8 @@ public sealed record NamedProfile
     public Dictionary<ControllerKind, Dictionary<ProButtons, string>> Buttons { get; init; } = [];
     /// <summary>Shift-Ebene: gilt, solange eine Taste mit der Aktion „Shift“ gehalten wird.</summary>
     public Dictionary<ControllerKind, Dictionary<ProButtons, string>> ShiftButtons { get; init; } = [];
+    /// <summary>Gyro, Totzonen, Vibration und Ausgabe nur für dieses Profil; null = wie sonst.</summary>
+    public ProfileValues? Values { get; init; }
 
     public bool MatchesProgram(string exe) =>
         Programs.Any(p => string.Equals(p.Trim(), exe, StringComparison.OrdinalIgnoreCase));
@@ -129,6 +176,7 @@ public sealed record NamedProfile
                 Programs = p.Programs?.Where(x => !string.IsNullOrWhiteSpace(x)).ToList() ?? [],
                 Buttons = Clean(p.Buttons),
                 ShiftButtons = Clean(p.ShiftButtons),
+                Values = p.Values?.Sanitized(),
             };
         }
         catch (JsonException)
@@ -178,6 +226,17 @@ public sealed class Settings
     /// <summary>Automatisch erkanntes Profil (vom Programm im Vordergrund); wird nicht gespeichert.</summary>
     [JsonIgnore]
     public string? DetectedProfile { get; set; }
+    /// <summary>
+    /// Automatisch erkanntes Profil, dessen Programm noch läuft (auch im Hintergrund); wird nicht gespeichert. Danach
+    /// richtet sich <see cref="ActiveOutput"/>: Beim kurzen Wechsel auf den Desktop darf der Controller im Spiel nicht verschwinden.
+    /// </summary>
+    [JsonIgnore]
+    public string? RunningProfile { get; set; }
+
+    /// <summary>Was Spiele laut Profil sehen sollen; null = Einstellung des Controllers bzw. allgemein.</summary>
+    [JsonIgnore]
+    public ProfileOutput? ActiveOutput =>
+        (ForcedProfile ?? RunningProfile) is { } name ? NamedProfiles.FirstOrDefault(p => p.Name == name)?.Values?.Output : null;
 
     /// <summary>Stick-Totzone je Controller-Art (fehlt eine Art, gilt <see cref="StickDeadzone"/>).</summary>
     public Dictionary<ControllerKind, float> Deadzones { get; set; } = [];
@@ -360,6 +419,49 @@ public sealed class Settings
     /// </summary>
     public bool HideFromGames { get; set; } = true;
 
+    /// <summary>
+    /// Was Spiele von Controllern sehen, die Windows oder Steam selbst kennen. Neue Installationen beginnen mit
+    /// <see cref="GameView.Automatic"/> (siehe <see cref="Load"/>); fehlt der Wert in einer vorhandenen Datei, bleibt es
+    /// beim bisherigen Verhalten.
+    /// </summary>
+    public GameView GamesSee { get; set; } = GameView.Virtual;
+    /// <summary>Abweichende Wahl je Controller (Adresse → <see cref="GameView"/>).</summary>
+    public Dictionary<string, GameView> ControllerViews { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Hinweis auf „Automatisch“ wurde schon einmal gezeigt.</summary>
+    public bool GameViewHintShown { get; set; }
+
+    public GameView? ViewFor(string? address) =>
+        address is not null && ControllerViews.TryGetValue(address, out var view) ? view : null;
+
+    /// <summary>Wahl je Controller setzen; null = wie allgemein. Neue Kopie (andere Threads lesen).</summary>
+    public void SetView(string address, GameView? view)
+    {
+        var copy = new Dictionary<string, GameView>(ControllerViews, StringComparer.OrdinalIgnoreCase);
+        if (view is { } v)
+            copy[address] = v;
+        else
+            copy.Remove(address);
+        ControllerViews = copy;
+    }
+
+    /// <summary>
+    /// Controller, die sich nicht von selbst verbinden sollen (Adresse → Anzeigename). SKZ Connect übernimmt sie nur auf
+    /// ausdrücklichen Wunsch oder nach SYNC.
+    /// </summary>
+    public Dictionary<string, string> ManualConnect { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public bool ConnectsAutomatically(string? address) => address is null || !ManualConnect.ContainsKey(address);
+
+    public void SetConnectsAutomatically(string address, string name, bool automatic)
+    {
+        var copy = new Dictionary<string, string>(ManualConnect, StringComparer.OrdinalIgnoreCase);
+        if (automatic)
+            copy.Remove(address);
+        else
+            copy[address] = name;
+        ManualConnect = copy;
+    }
+
     /// <summary>Ausgabeart je Controller (Adresse → Xbox 360 / DualShock 4); fehlt der Eintrag, gilt <see cref="OutputMode"/>.</summary>
     public Dictionary<string, OutputMode> ControllerOutputs { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
@@ -512,7 +614,7 @@ public sealed class Settings
         }
         // Datei fehlt, aber die Sicherung ist da (z. B. Austausch beim Speichern unterbrochen): Sicherung nehmen, statt mit
         // Standardwerten anzufangen und sie beim übernächsten Speichern zu überschreiben.
-        var fresh = new Settings();
+        var fresh = new Settings { GamesSee = GameView.Automatic };
         string leftBackup = Path.GetFullPath(BackupPath(path));
         try
         {
@@ -683,6 +785,10 @@ public sealed class Settings
         KeepVisible = [.. other.KeepVisible];
         HideFromGames = other.HideFromGames;
         ControllerOutputs = new Dictionary<string, OutputMode>(other.ControllerOutputs, StringComparer.OrdinalIgnoreCase);
+        GamesSee = other.GamesSee;
+        ControllerViews = new Dictionary<string, GameView>(other.ControllerViews, StringComparer.OrdinalIgnoreCase);
+        GameViewHintShown = other.GameViewHintShown;
+        ManualConnect = new Dictionary<string, string>(other.ManualConnect, StringComparer.OrdinalIgnoreCase);
         JoyConMouse = other.JoyConMouse;
         MouseSpeed = other.MouseSpeed;
         MouseInvertX = other.MouseInvertX;
@@ -772,14 +878,23 @@ public sealed class Settings
         : [.. list.Where(a => !string.Equals(a.Trim(), address, StringComparison.OrdinalIgnoreCase))];
 
     /// <summary>Totzone für eine Controller-Art (eigene oder die allgemeine).</summary>
-    public float DeadzoneFor(ControllerKind kind) => Deadzones.TryGetValue(kind, out float d) ? d : StickDeadzone;
+    public float DeadzoneFor(ControllerKind kind) => ProfileNow?.StickDeadzone ?? OwnDeadzone(kind);
+    private float OwnDeadzone(ControllerKind kind) => Deadzones.TryGetValue(kind, out float d) ? d : StickDeadzone;
+
+    /// <summary>Werte des gerade geltenden Profils (<see cref="CurrentProfile"/>).</summary>
+    private ProfileValues? ProfileNow => CurrentProfile()?.Values;
+    /// <summary>Gyro-Stick, wie er gerade gilt (Profil vor allgemein).</summary>
+    [JsonIgnore]
+    public GyroStickMode GyroStickNow => ProfileNow?.GyroStick ?? GyroStick;
+    [JsonIgnore]
+    public float GyroStickFullSpeedNow => ProfileNow?.GyroStickFullSpeed ?? GyroStickFullSpeed;
 
     private ControllerTuning? TuningFor(ControllerKind kind) => Tuning.GetValueOrDefault(kind);
-    public float StickCurveFor(ControllerKind kind) => TuningFor(kind)?.StickCurve ?? StickCurve;
-    public float TriggerDeadzoneFor(ControllerKind kind) => TuningFor(kind)?.TriggerDeadzone ?? TriggerDeadzone;
-    public float TriggerFullAtFor(ControllerKind kind) => TuningFor(kind)?.TriggerFullAt ?? TriggerFullAt;
-    public float RumbleStrengthFor(ControllerKind kind) => TuningFor(kind)?.RumbleStrength ?? RumbleStrength;
-    public float GyroMouseSpeedFor(ControllerKind kind) => TuningFor(kind)?.GyroMouseSpeed ?? GyroMouseSpeed;
+    public float StickCurveFor(ControllerKind kind) => ProfileNow?.StickCurve ?? TuningFor(kind)?.StickCurve ?? StickCurve;
+    public float TriggerDeadzoneFor(ControllerKind kind) => ProfileNow?.TriggerDeadzone ?? TuningFor(kind)?.TriggerDeadzone ?? TriggerDeadzone;
+    public float TriggerFullAtFor(ControllerKind kind) => ProfileNow?.TriggerFullAt ?? TuningFor(kind)?.TriggerFullAt ?? TriggerFullAt;
+    public float RumbleStrengthFor(ControllerKind kind) => ProfileNow?.RumbleStrength ?? TuningFor(kind)?.RumbleStrength ?? RumbleStrength;
+    public float GyroMouseSpeedFor(ControllerKind kind) => ProfileNow?.GyroMouseSpeed ?? TuningFor(kind)?.GyroMouseSpeed ?? GyroMouseSpeed;
 
     /// <summary>Eigene Werte einer Controller-Art ändern; ohne eigene Werte wird der Eintrag entfernt.</summary>
     public void SetTuning(ControllerKind kind, Func<ControllerTuning, ControllerTuning> change)
@@ -884,6 +999,7 @@ public sealed class Settings
             Programs = p.Programs?.Where(x => !string.IsNullOrWhiteSpace(x)).ToList() ?? [],
             Buttons = Clean(p.Buttons),
             ShiftButtons = Clean(p.ShiftButtons),
+            Values = p.Values?.Sanitized(),
         }).ToList();
         ShiftProfiles = Clean(ShiftProfiles);
         Tuning = Tuning?.Where(t => t.Value is not null && Enum.IsDefined(t.Key))
@@ -903,6 +1019,10 @@ public sealed class Settings
         PlayerSlots = IgnoreCase(PlayerSlots?.Where(s => s.Value is >= 0 and < 8));
         ControllerKinds = IgnoreCase(ControllerKinds?.Where(k => Enum.IsDefined(k.Value) && k.Value != ControllerKind.Unknown));
         ControllerOutputs = IgnoreCase(ControllerOutputs?.Where(o => Enum.IsDefined(o.Value)));
+        ControllerViews = IgnoreCase(ControllerViews?.Where(v => Enum.IsDefined(v.Value)));
+        ManualConnect = IgnoreCase(ManualConnect?.Where(m => m.Value is not null));
+        if (!Enum.IsDefined(GamesSee))
+            GamesSee = GameView.Virtual;
         if (!Enum.IsDefined(OutputMode))
             OutputMode = OutputMode.Xbox360;
         // Nur plausible Kalibrierungen (Mitte und Ausschlag im 12-Bit-Bereich) – sonst lieber die Werkswerte. Bei

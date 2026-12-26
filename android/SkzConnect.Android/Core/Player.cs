@@ -143,8 +143,8 @@ public sealed class Player : IDisposable
         GamepadState gamepad;
         lock (_macros)
             gamepad = _macros.Apply(output.Gamepad, output.Macros, System.Environment.TickCount64);
-        bool gyroStick = settings.GyroStick == GyroStickMode.Always
-                         || settings.GyroStick == GyroStickMode.WhileAiming && gamepad.LeftTrigger > 40
+        bool gyroStick = settings.GyroStickNow == GyroStickMode.Always
+                         || settings.GyroStickNow == GyroStickMode.WhileAiming && gamepad.LeftTrigger > 40
                          || output.Specials.HasFlag(SpecialAction.GyroStick);
         bool gyroPaused = output.Specials.HasFlag(SpecialAction.GyroPause);
         if (gyroStick && !gyroPaused && input.Motion is { } motion)

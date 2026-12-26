@@ -27,6 +27,8 @@ internal sealed class Switch2UsbLink : IControllerLink
     private float _rumbleStrength = 1f;
     private long _lastInputTicks;
     private int _closed, _lostRaised;
+    /// <summary>Befehlskanal freigegeben (<see cref="StayPassive"/>): WinUSB lässt nur ein Programm zu – Steam braucht ihn.</summary>
+    private volatile bool _passive;
 
     public ControllerKind Kind { get; }
     public Transport Transport => Transport.Usb;
@@ -204,13 +206,19 @@ internal sealed class Switch2UsbLink : IControllerLink
         }
     }
 
+    public void StayPassive()
+    {
+        _passive = true;
+        _usb.Dispose();
+    }
+
     public Task SetPlayerAsync(int playerIndex) =>
-        Volatile.Read(ref _closed) == 1
+        _passive || Volatile.Read(ref _closed) == 1
             ? Task.CompletedTask
             : Task.Run(() => _usb.Transact(Commands.SetPlayerLeds(Commands.PlayerLedMask(playerIndex), Commands.TransportUsb)));
 
     public Task PlayConnectFeedbackAsync() =>
-        Volatile.Read(ref _closed) == 1
+        _passive || Volatile.Read(ref _closed) == 1
             ? Task.CompletedTask
             : Task.Run(() => _usb.Transact(Commands.PlayConnectSample(Commands.TransportUsb)));
 

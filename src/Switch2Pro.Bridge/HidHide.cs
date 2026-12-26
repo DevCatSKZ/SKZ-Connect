@@ -53,14 +53,32 @@ internal static partial class HidHide
     /// Ergebnis von <see cref="HideAsync"/> und <see cref="UnhideAsync"/>: erledigt (HidHideCLI ohne Fehler), UAC-Abfrage
     /// abgelehnt oder fehlgeschlagen (Grund im Protokoll).
     /// </summary>
-    public enum Outcome { Done, Declined, Failed }
+    public enum Outcome
+    {
+        Done, Declined, Failed,
+        /// <summary>Erledigt, aber das Gerät ließ sich nicht neu anmelden: Wer es schon offen hatte, sieht es weiter.</summary>
+        NotRestarted,
+    }
+
+    /// <summary>
+    /// Erstes Feld im Argument der Aufgabe, wenn die Geräte danach neu angemeldet werden sollen (siehe
+    /// <see cref="Usb.DeviceRestart"/>): „restart|id1“ bzw. „restart|unhide|id1“.
+    /// </summary>
+    internal const string RestartVerb = "restart";
+
+    /// <summary>Rückgabewert des Helfers für <see cref="Outcome.NotRestarted"/>.</summary>
+    private const int NotRestartedCode = 10;
+
+    /// <summary>Geht Verstecken und Neuanmelden ohne Rückfrage von Windows (Aufgabe des Installers eingerichtet)?</summary>
+    public static bool IsSilent => IsInstalled && FindTask(log: false) is not null;
 
     /// <summary>
     /// Versteckt die Geräte (HID-Instanz-IDs) und gibt diese App frei. Ohne Rückfrage über die geplante Aufgabe des
     /// Installers, sonst per UAC-Abfrage. <see cref="Outcome.Done"/>, wenn HidHideCLI ohne Fehler durchlief;
     /// <see cref="Outcome.Declined"/> nur, wenn der Benutzer die UAC-Abfrage abgelehnt hat.
     /// </summary>
-    public static async Task<Outcome> HideAsync(IEnumerable<string> instanceIds)
+    /// <param name="restart">Danach neu anmelden (nur über die Aufgabe möglich).</param>
+    public static async Task<Outcome> HideAsync(IEnumerable<string> instanceIds, bool restart = false)
     {
         // Virtuelle Geräte (eigene ViGEm-Pads) nie verstecken – Spiele sähen sonst die Ausgabe von SKZ Connect nicht.
         var ids = instanceIds.Where(id =>
@@ -72,7 +90,7 @@ internal static partial class HidHide
         }).ToList();
         if (ids.Count == 0 || Environment.ProcessPath is not { } self)
             return Outcome.Failed;
-        return await RunAsync(string.Join('|', ids), HideArguments(self, ids));
+        return await RunAsync(string.Join('|', restart ? ids.Prepend(RestartVerb) : ids), HideArguments(self, ids));
     }
 
     /// <summary>
@@ -95,7 +113,7 @@ internal static partial class HidHide
     /// Controller ist (<see cref="IsReleasable"/>). Über die Aufgabe in Gruppen zu <see cref="MaxIds"/>, sonst mit einer
     /// einzigen UAC-Abfrage.
     /// </summary>
-    public static async Task<Outcome> ReleaseAsync(IEnumerable<string> instanceIds)
+    public static async Task<Outcome> ReleaseAsync(IEnumerable<string> instanceIds, bool restart = false)
     {
         var rest = instanceIds.Where(IsReleasable).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (rest.Count == 0)
@@ -106,11 +124,12 @@ internal static partial class HidHide
             while (true)
             {
                 var part = rest.Take(MaxIds).ToList();
-                var result = await RunViaTaskAsync(string.Join('|', part.Prepend(UnhideVerb)));
+                var verbs = part.Prepend(UnhideVerb);
+                var result = await RunViaTaskAsync(string.Join('|', restart ? verbs.Prepend(RestartVerb) : verbs));
                 if (result is null)
                     return await RunElevatedAsync(UnhideArguments(rest));
                 rest.RemoveRange(0, part.Count);
-                if (result != Outcome.Done || rest.Count == 0)
+                if (result is not (Outcome.Done or Outcome.NotRestarted) || rest.Count == 0)
                     return result.Value;
                 await Task.Delay(1100); // „Zuletzt gestartet“ der Aufgabe zählt nur ganze Sekunden
             }
@@ -220,17 +239,9 @@ internal static partial class HidHide
         DateTime before;
         try
         {
-            if (Type.GetTypeFromProgID("Schedule.Service") is not { } type || Environment.ProcessPath is not { } self)
+            if (FindTask(log: true) is not { } found)
                 return null;
-            dynamic service = Activator.CreateInstance(type)!;
-            service.Connect();
-            task = service.GetFolder(@"\").GetTask(TaskName);
-            string target = task.Definition.Actions.Item(1).Path;
-            if (!string.Equals(Path.GetFullPath(target.Trim('"')), Path.GetFullPath(self), StringComparison.OrdinalIgnoreCase))
-            {
-                Log.Info($"HidHide: Aufgabe gehört zu {target} – frage per UAC");
-                return null;
-            }
+            task = found;
             before = task.LastRunTime;
             task.Run(argument);
         }
@@ -255,7 +266,7 @@ internal static partial class HidHide
                 {
                     int result = task.LastTaskResult;
                     Log.Info($"HidHide (Aufgabe): {argument} → Ergebnis {result}");
-                    return result == 0 ? Outcome.Done : Outcome.Failed;
+                    return result switch { 0 => Outcome.Done, NotRestartedCode => Outcome.NotRestarted, _ => Outcome.Failed };
                 }
             }
         }
@@ -267,6 +278,32 @@ internal static partial class HidHide
         }
         Log.Warn("HidHide (Aufgabe): keine Rückmeldung binnen 30 s");
         return Outcome.Failed;
+    }
+
+    /// <summary>Die geplante Aufgabe, wenn sie eingerichtet ist und zu dieser EXE gehört, sonst null.</summary>
+    private static object? FindTask(bool log)
+    {
+        try
+        {
+            if (Type.GetTypeFromProgID("Schedule.Service") is not { } type || Environment.ProcessPath is not { } self)
+                return null;
+            dynamic service = Activator.CreateInstance(type)!;
+            service.Connect();
+            dynamic task = service.GetFolder(@"\").GetTask(TaskName);
+            string target = task.Definition.Actions.Item(1).Path;
+            if (string.Equals(Path.GetFullPath(target.Trim('"')), Path.GetFullPath(self), StringComparison.OrdinalIgnoreCase))
+                return task;
+            if (log)
+                Log.Info($"HidHide: Aufgabe gehört zu {target} – frage per UAC");
+            return null;
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            // Fehlende Aufgabe: FileNotFoundException, dazu COMException, UnauthorizedAccessException, RuntimeBinderException …
+            if (log)
+                Log.Info($"HidHide: Aufgabe nicht verfügbar ({Log.Reason(e)}) – frage per UAC");
+            return null;
+        }
     }
 
     /// <summary>Windows-Fehlercode, wenn der Benutzer die UAC-Abfrage ablehnt (ERROR_CANCELLED).</summary>
@@ -347,14 +384,17 @@ internal static partial class HidHide
     private static partial Regex HidInstanceId();
 
     /// <summary>
-    /// Argument der Aufgabe zerlegen: „id1|id2“ = verstecken, „unhide|id1|id2“ = freigeben; höchstens
-    /// <see cref="MaxIds"/> Geräte, Groß-/Kleinschreibung egal.
+    /// Argument der Aufgabe zerlegen: „id1|id2“ = verstecken, „unhide|id1|id2“ = freigeben; mit
+    /// „restart|“ davor danach neu anmelden. Höchstens <see cref="MaxIds"/> Geräte, Groß-/Kleinschreibung egal.
     /// </summary>
-    internal static (bool Unhide, HashSet<string> Ids) ParseHelperRequest(string argument)
+    internal static (bool Restart, bool Unhide, HashSet<string> Ids) ParseHelperRequest(string argument)
     {
         var parts = argument.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        bool restart = parts.Length > 0 && string.Equals(parts[0], RestartVerb, StringComparison.OrdinalIgnoreCase);
+        if (restart)
+            parts = parts[1..];
         bool unhide = parts.Length > 0 && string.Equals(parts[0], UnhideVerb, StringComparison.OrdinalIgnoreCase);
-        return (unhide, parts.Skip(unhide ? 1 : 0).Take(MaxIds).ToHashSet(StringComparer.OrdinalIgnoreCase));
+        return (restart, unhide, parts.Skip(unhide ? 1 : 0).Take(MaxIds).ToHashSet(StringComparer.OrdinalIgnoreCase));
     }
 
     /// <summary>
@@ -365,14 +405,16 @@ internal static partial class HidHide
     /// diese EXE selbst. Aus der Sperrliste genommen werden nur Controller (<see cref="IsReleasable"/>) – auch gerade nicht
     /// angeschlossene, denn Ausschalten der Option gibt alle selbst versteckten frei – und virtuelle Pads. An
     /// HidHideCLI gehen nur IDs aus der Geräteliste von Windows bzw. nach festem Muster. Schreibt keine Dateien.
-    /// Rückgabe: 0 = erledigt, 2 = nichts Gültiges angefragt, 3 = HidHide fehlt, sonst Code von HidHideCLI.
+    /// Mit „restart|“ meldet er die Geräte danach neu an (<see cref="Usb.DeviceRestart"/>).
+    /// Rückgabe: 0 = erledigt, 2 = nichts Gültiges angefragt, 3 = HidHide fehlt, 10 = erledigt, aber nicht neu angemeldet,
+    /// sonst Code von HidHideCLI.
     /// </summary>
     public static int RunHelper(string[] args)
     {
         int at = Array.IndexOf(args, "--hidhide-helper");
         if (at < 0 || at + 1 >= args.Length || CliPath is not { } cli || Environment.ProcessPath is not { } self)
             return CliPath is null ? 3 : 2;
-        var (unhide, requested) = ParseHelperRequest(args[at + 1]);
+        var (restart, unhide, requested) = ParseHelperRequest(args[at + 1]);
         var ids = unhide ? requested.Where(IsReleasable).ToList() : [];
         foreach (var path in Usb.UsbNative.GetInterfacePaths(Usb.UsbNative.HidInterface))
         {
@@ -393,7 +435,13 @@ internal static partial class HidHide
         });
         if (process is null || !process.WaitForExit(20_000))
             return 1;
-        return process.ExitCode;
+        if (process.ExitCode != 0 || !restart)
+            return process.ExitCode;
+        // Neu angemeldet werden nur angeschlossene, echte Controller. Xbox-Controller nicht: Sie verlören ihren XInput-Platz.
+        bool all = true;
+        foreach (var id in ids.Where(id => !XboxDevice.IsXboxInstance(id) && IsReleasable(id) && Usb.DeviceTree.IsPhysicalInstance(id)))
+            all &= Usb.DeviceRestart.Restart(id);
+        return all ? 0 : NotRestartedCode;
     }
 
     // ---------- Deinstallieren ----------

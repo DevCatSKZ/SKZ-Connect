@@ -69,7 +69,7 @@ internal sealed class Player : IDisposable
             Index = index;
         }
         foreach (var link in Links)
-            link.SetPlayerAsync(index).Forget($"{link.Id}: Spieler-LED");
+            ShowNumber(link, index);
         Changed?.Invoke();
     }
 
@@ -108,9 +108,8 @@ internal sealed class Player : IDisposable
     internal void RestorePad()
     {
         bool missing;
-        lock (_gate)
-            if (_links.Count > 0 && _links.All(l => l.Native))
-                return;
+        if (WantsNoPad)
+            return;
         lock (_output)
             missing = _pad is null && !_disposed;
         if (!missing)
@@ -136,11 +135,16 @@ internal sealed class Player : IDisposable
     public OutputMode DesiredOutput(Settings settings)
     {
         var links = Links;
-        return links.Count > 0 && links.All(l => l.Native) ? Output : DesiredOutput(settings, links);
+        return WantsNoPad ? Output : DesiredOutput(settings, links);
     }
 
     private static OutputMode DesiredOutput(Settings settings, IEnumerable<IControllerLink> links) =>
-        links.Select(l => settings.OutputFor(l.Address)).FirstOrDefault(m => m is not null) ?? settings.OutputMode;
+        settings.ActiveOutput switch
+        {
+            ProfileOutput.Xbox360 => OutputMode.Xbox360,
+            ProfileOutput.DualShock4 => OutputMode.DualShock4,
+            _ => links.Select(l => settings.OutputFor(l.Address)).FirstOrDefault(m => m is not null) ?? settings.OutputMode,
+        };
 
     /// <summary>Wird ausgelöst, wenn sich Akku, Ladezustand o. Ä. sichtbar ändert.</summary>
     public event Action? Changed;
@@ -149,13 +153,38 @@ internal sealed class Player : IDisposable
     /// <summary>Ein einzelner Joy-Con möchte sich mit einem anderen verbinden (Schultertaste gedrückt).</summary>
     public event Action<Player>? PairRequested;
 
-    public Player(int index, IControllerLink first, Func<Settings> settings, IPadFactory factory)
+    /// <summary>Lässt der Manager Spielen bei dieser Verbindung das Original? (siehe <see cref="GameVisibility"/>)</summary>
+    private readonly Func<IControllerLink, bool> _staysOriginal;
+
+    /// <summary>Spiele sehen die Originale dieses Spielers – SKZ Connect verwaltet sie nur, ohne virtuellen Controller.</summary>
+    public bool Original
     {
+        get { lock (_gate) return _links.Count > 0 && _links.All(_staysOriginal); }
+    }
+
+    /// <summary>Braucht dieser Spieler keinen virtuellen Controller (Original oder Xbox über XInput)?</summary>
+    private bool WantsNoPad
+    {
+        get { lock (_gate) return _links.Count > 0 && (_links.All(l => l.Native) || _links.All(_staysOriginal)); }
+    }
+
+    /// <summary>Virtuellen Controller anlegen oder abbauen, wenn sich geändert hat, ob einer gebraucht wird (Manager).</summary>
+    internal void SyncPad()
+    {
+        if (WantsNoPad)
+            ReleasePad();
+        else
+            RestorePad();
+    }
+
+    public Player(int index, IControllerLink first, Func<Settings> settings, IPadFactory factory, Func<IControllerLink, bool>? staysOriginal = null)
+    {
+        _staysOriginal = staysOriginal ?? (_ => false);
         Index = index;
         _settings = settings;
         _factory = factory;
         // Xbox über XInput ist in Spielen schon sichtbar – kein virtueller Controller, sonst doppelt.
-        if (!first.Native)
+        if (!first.Native && !_staysOriginal(first))
             CreatePad(DesiredOutput(settings(), [first])); // wirft bei ViGEm-Fehlern – der Manager fängt das ab
         Add(first);
     }
@@ -224,8 +253,15 @@ internal sealed class Player : IDisposable
         // Nativer Xbox-Controller: der XInput-Platz steht fest, kein virtueller Controller meldet ihn.
         if (link.NativeSlot is { } native)
             GameSlot = native;
-        link.SetPlayerAsync(LedIndex).Forget($"{link.Id}: Spieler-LED");
+        ShowNumber(link, LedIndex);
         Changed?.Invoke();
+    }
+
+    /// <summary>Spieler-LEDs setzen – am Original bestimmen das Steam und die Spiele.</summary>
+    private void ShowNumber(IControllerLink link, int index)
+    {
+        if (!_staysOriginal(link))
+            link.SetPlayerAsync(index).Forget($"{link.Id}: Spieler-LED");
     }
 
     public void Remove(IControllerLink link)
@@ -274,7 +310,7 @@ internal sealed class Player : IDisposable
         old.SetRumble(0, 0, 0);
         if (_rumbling)
             link.SetRumble(_lastRumble.Large, _lastRumble.Small, _lastRumble.Strength); // Spiele senden nur Änderungen
-        link.SetPlayerAsync(LedIndex).Forget($"{link.Id}: Spieler-LED");
+        ShowNumber(link, LedIndex);
         Changed?.Invoke();
         return true;
     }
@@ -421,7 +457,7 @@ internal sealed class Player : IDisposable
     private void ScheduleRepeat(PadInput input, ulong mac)
     {
         _repeat = (input, mac);
-        if (!_macros.Active && !_flick.Active && !IsHeld(input))
+        if (!_macros.Active && !_flick.Active && !_turbo.Pending && !IsHeld(input))
             return;
         _repeatTimer ??= new System.Threading.Timer(_ => Repeat());
         _repeatTimer.Change(RepeatMs, Timeout.Infinite);
@@ -490,8 +526,8 @@ internal sealed class Player : IDisposable
                 MovePointer(target);
             MoveTouchpad(mouseTouch, touchClick);
             // Gyro als rechter Stick: immer, beim Zielen (linker Trigger) oder per Taste (halten/ein-aus).
-            bool gyroStick = settings.GyroStick == GyroStickMode.Always
-                             || settings.GyroStick == GyroStickMode.WhileAiming && gamepad.LeftTrigger > 40
+            bool gyroStick = settings.GyroStickNow == GyroStickMode.Always
+                             || settings.GyroStickNow == GyroStickMode.WhileAiming && gamepad.LeftTrigger > 40
                              || output.Specials.HasFlag(SpecialAction.GyroStick) || _gyroStickToggled;
             if (gyroStick != GyroStickActive)
             {
@@ -1010,6 +1046,8 @@ internal sealed class Player : IDisposable
 
     private bool PadMissing()
     {
+        if (WantsNoPad)
+            return false;
         lock (_output)
             return _pad is null && !_disposed;
     }

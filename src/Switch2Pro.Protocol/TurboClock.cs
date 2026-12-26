@@ -10,6 +10,34 @@ public sealed class TurboClock
     private readonly object _gate = new();
     private readonly Dictionary<ProButtons, long> _pressedAt = [];
     private ProButtons _held;
+    private readonly PressTracker _presses = new();
+
+    /// <summary>
+    /// Wartet eine Taste noch auf „lang“ oder „doppelt“ oder läuft eine nachgeholte Aktion? Dann muss
+    /// <see cref="Mapping.Evaluate"/> auch ohne neuen Bericht wieder aufgerufen werden.
+    /// </summary>
+    public bool Pending
+    {
+        get { lock (_gate) return _presses.Active; }
+    }
+
+    /// <summary>
+    /// Kurz, lang, doppelt: Aktion der Taste jetzt. false = Taste hat nur eine Aktion (<paramref name="action"/> unverändert).
+    /// </summary>
+    internal bool Resolve(ProButtons button, bool pressed, ref ButtonAction? action, long nowMs)
+    {
+        lock (_gate)
+        {
+            if (!_presses.Knows(button))
+            {
+                if (!pressed || action?.Presses is not { } presses)
+                    return false;
+                _presses.Begin(button, presses, nowMs);
+            }
+            action = _presses.Update(button, pressed, nowMs);
+            return true;
+        }
+    }
 
     /// <summary>Gerade gehaltene Tasten melden (bei jedem Bericht).</summary>
     internal void Update(ProButtons buttons, long nowMs)

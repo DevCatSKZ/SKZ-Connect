@@ -29,6 +29,8 @@ internal sealed class PlayStationHidLink : IControllerLink
     private volatile bool _ledsReady;
     /// <summary>Virtuelles Gerät (z. B. ViGEm-Pad): nie Vibration/Lichtleiste hineinschreiben.</summary>
     private readonly bool _virtual;
+    /// <summary>Spiele steuern Lichtleiste und LEDs selbst (<see cref="StayPassive"/>); nur „Vibrieren“ von Hand geht noch hinaus.</summary>
+    private volatile bool _passive;
     private readonly object _effectGate = new();
     /// <summary>Weckt die Sende-Schleife; sie schickt jeweils den neuesten Stand (Vibration, Lichtleiste, LEDs).</summary>
     private readonly SemaphoreSlim _effectSignal = new(0, int.MaxValue);
@@ -274,8 +276,15 @@ internal sealed class PlayStationHidLink : IControllerLink
             EnhancedMode = true;
         if (_ledReset?.Update(report, Environment.TickCount64) == true)
         {
-            Volatile.Write(ref _ledResetPending, 1);
-            SendEffect();
+            if (_passive)
+            {
+                _ledsReady = true;
+            }
+            else
+            {
+                Volatile.Write(ref _ledResetPending, 1);
+                SendEffect();
+            }
         }
         Trace?.Add(Kind, Kind == ControllerKind.DualSense
             ? _bluetooth ? ReportTrace.DualSenseBluetooth : ReportTrace.DualSense
@@ -388,10 +397,20 @@ internal sealed class PlayStationHidLink : IControllerLink
         return _hid.SetOutputReport(report);
     }
 
+    public void StayPassive()
+    {
+        // Ein Bericht des DualShock 4 enthält immer eine Farbe: für „Vibrieren“ von Hand die übliche blaue.
+        lock (_effectGate)
+            _lightbar = PlayStationPad.LightbarColor(0);
+        _passive = true;
+    }
+
     public void SetRumble(byte large, byte small, float strength)
     {
         lock (_effectGate)
         {
+            if (_passive && (large | small) == 0 && (_rumbleLarge | _rumbleSmall) == 0)
+                return; // nichts zu stoppen – nicht in die Vibration des Spiels hineinschreiben
             _rumbleLarge = (byte)Math.Round(large * strength);
             _rumbleSmall = (byte)Math.Round(small * strength);
         }
@@ -401,6 +420,8 @@ internal sealed class PlayStationHidLink : IControllerLink
     /// <summary>Spielernummer → Lichtleiste (DualShock 4) bzw. Spieler-LEDs + Lichtleiste (DualSense).</summary>
     public Task SetPlayerAsync(int playerIndex)
     {
+        if (_passive)
+            return Task.CompletedTask;
         lock (_effectGate)
         {
             _playerIndex = playerIndex;
@@ -413,6 +434,8 @@ internal sealed class PlayStationHidLink : IControllerLink
     /// <summary>Lichtleiste, die ein Spiel gesetzt hat (über den virtuellen DualShock 4), an den echten weitergeben.</summary>
     public Task SetLightbarAsync(byte r, byte g, byte b)
     {
+        if (_passive)
+            return Task.CompletedTask;
         lock (_effectGate)
             _lightbar = (r, g, b);
         SendEffect();

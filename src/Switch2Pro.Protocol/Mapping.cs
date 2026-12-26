@@ -336,11 +336,19 @@ public static class Mapping
             analogButtons |= button;
         }
 
+        bool pending = turbo?.Pending == true; // losgelassene Tasten zählen nur, solange „kurz“ oder „doppelt“ offen ist
         foreach (var button in AllButtons)
         {
-            if (!p.Has(button) || (analogButtons & button) != 0)
+            bool pressed = p.Has(button);
+            if ((analogButtons & button) != 0 || !pressed && !pending)
                 continue;
-            var action = ActionFor(button, p.Kind, settings, profile, shift);
+            ButtonAction? current = pressed ? ActionFor(button, p.Kind, settings, profile, shift) : null;
+            if (turbo is not null)
+                turbo.Resolve(button, pressed, ref current, nowMs);
+            else if (current?.Presses is { } presses)
+                current = presses.Short; // ohne Druckzeiten (Vorschau): die kurze Aktion zeigen
+            if (current is not { } action)
+                continue;
             if (action.IsMacro)
             {
                 macros.Add(action.Macro!);
@@ -406,12 +414,13 @@ public static class Mapping
         pitch *= accel;
         if (s.GyroStickInvertY)
             pitch = -pitch;
+        float fullSpeed = s.GyroStickFullSpeedNow;
         float Axis(float rate)
         {
             float mag = MathF.Abs(rate);
             if (mag < RestDegPerSec)
                 return 0f;
-            float v = s.GyroStickAntiDeadzone + (1f - s.GyroStickAntiDeadzone) * Math.Min(1f, mag / s.GyroStickFullSpeed);
+            float v = s.GyroStickAntiDeadzone + (1f - s.GyroStickAntiDeadzone) * Math.Min(1f, mag / fullSpeed);
             return MathF.CopySign(Math.Min(1f, v), rate);
         }
         float x = stickX / 32767f + Axis(yaw), y = stickY / 32767f + Axis(pitch);

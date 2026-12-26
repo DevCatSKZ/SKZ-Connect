@@ -57,6 +57,12 @@ public sealed class HidHideTests
         Assert.Equal([@"HID\A\1"], unhide.Ids); // Groß-/Kleinschreibung egal, das Wort selbst ist keine ID
 
         Assert.True(HidHide.ParseHelperRequest(HidHide.UnhideVerb).Unhide);
+        var restart = HidHide.ParseHelperRequest(@"Restart|HID\A\1");
+        Assert.Equal((true, false, 1), (restart.Restart, restart.Unhide, restart.Ids.Count));
+        restart = HidHide.ParseHelperRequest(@"restart|unhide|HID\A\1");
+        Assert.Equal((true, true, 1), (restart.Restart, restart.Unhide, restart.Ids.Count));
+        Assert.False(hide.Restart);
+        Assert.False(HidHide.ParseHelperRequest(@"unhide|restart|HID\A\1").Restart); // nur an erster Stelle
         Assert.Empty(HidHide.ParseHelperRequest(HidHide.UnhideVerb).Ids);
         Assert.Empty(HidHide.ParseHelperRequest("").Ids);
         // „unhide“ nur als erstes Feld: weiter hinten ist es eine (ungültige) ID, kein Freigeben.

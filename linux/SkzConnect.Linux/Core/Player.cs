@@ -123,8 +123,8 @@ public sealed class Player : IAsyncDisposable
         GamepadState gamepad;
         lock (_macros) // die beiden Joy-Con eines Paars melden sich von eigenen Threads
             gamepad = _macros.Apply(output.Gamepad, output.Macros, Environment.TickCount64);
-        bool gyroStick = settings.GyroStick == GyroStickMode.Always
-                         || settings.GyroStick == GyroStickMode.WhileAiming && gamepad.LeftTrigger > 40
+        bool gyroStick = settings.GyroStickNow == GyroStickMode.Always
+                         || settings.GyroStickNow == GyroStickMode.WhileAiming && gamepad.LeftTrigger > 40
                          || output.Specials.HasFlag(SpecialAction.GyroStick);
         bool gyroPaused = output.Specials.HasFlag(SpecialAction.GyroPause);
         if (gyroStick && !gyroPaused && input.Motion is { } motion)

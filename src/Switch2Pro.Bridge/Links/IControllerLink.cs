@@ -64,6 +64,11 @@ internal interface IControllerLink : IAsyncDisposable
     bool Native => false;
     /// <summary>Bei nativen XInput-Controllern der Platz (0–3), den Windows vergibt; sonst null.</summary>
     int? NativeSlot => null;
+    /// <summary>
+    /// Spiele und Steam benutzen das Original: Ab jetzt nur noch mitlesen – keine LEDs, keine Lichtleiste, keine Kanäle
+    /// belegen, die das Spiel braucht.
+    /// </summary>
+    void StayPassive() { }
 
     event Action<IControllerLink, ControllerState>? StateReceived;
     /// <summary>Wird genau einmal ausgelöst, wenn die Verbindung abbricht.</summary>

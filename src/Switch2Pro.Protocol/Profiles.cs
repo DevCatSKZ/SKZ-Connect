@@ -28,11 +28,12 @@ public enum SpecialAction
 /// Tastenkombination (Hotkey), eine Sonderaktion (Maus, Gyro, Shift), ein Makro (Tastenfolge) oder nichts.
 /// Gamepad- und Tastatur-Aktionen lassen sich mit „Turbo:“ zu Dauerfeuer machen. Gespeichert als Text, z. B.
 /// "A", "LT", "None", "Key:F5", "Key:Ctrl+Shift+S", "MouseLeft", "GyroStick", "Shift", "Turbo:A",
-/// "Turbo:Key:Space", "Macro:A 80, Pause 40, A 80".
+/// "Turbo:Key:Space", "Macro:A 80, Pause 40, A 80", "Multi:Short=A|Long=Key:Esc|Double=Guide" (siehe <see cref="PressActions"/>).
 /// </summary>
 public readonly record struct ButtonAction(ExtraButtonTarget Target, string? Keys, SpecialAction Special = SpecialAction.None,
-    bool Turbo = false, string? Macro = null)
+    bool Turbo = false, string? Macro = null, PressActions? Presses = null)
 {
+    public const string MultiPrefix = "Multi:";
     public const string KeyPrefix = "Key:";
     public const string TurboPrefix = "Turbo:";
     public const string MacroPrefix = "Macro:";
@@ -42,6 +43,8 @@ public readonly record struct ButtonAction(ExtraButtonTarget Target, string? Key
     public static ButtonAction Do(SpecialAction special) => new(ExtraButtonTarget.None, null, special);
     public static ButtonAction Play(string macro) => new(ExtraButtonTarget.None, null, Macro: macro);
     public static ButtonAction Nothing { get; } = new(ExtraButtonTarget.None, null);
+    /// <summary>Kurz, lang und doppelt verschieden belegt.</summary>
+    public static ButtonAction Multi(PressActions actions) => new(ExtraButtonTarget.None, null, Presses: actions);
 
     public bool IsKeyboard => Keys is not null;
     public bool IsSpecial => Special != SpecialAction.None;
@@ -49,6 +52,8 @@ public readonly record struct ButtonAction(ExtraButtonTarget Target, string? Key
 
     public override string ToString()
     {
+        if (Presses is not null)
+            return MultiPrefix + Presses;
         if (IsMacro)
             return MacroPrefix + Macro;
         string inner = IsKeyboard ? KeyPrefix + Keys : IsSpecial ? Special.ToString() : Target.ToString();
@@ -60,6 +65,8 @@ public readonly record struct ButtonAction(ExtraButtonTarget Target, string? Key
         if (string.IsNullOrWhiteSpace(text))
             return Nothing;
         text = text.Trim();
+        if (text.StartsWith(MultiPrefix, StringComparison.OrdinalIgnoreCase))
+            return PressActions.Parse(text[MultiPrefix.Length..].Trim()) is { } presses ? Multi(presses) : Nothing;
         if (text.StartsWith(MacroPrefix, StringComparison.OrdinalIgnoreCase))
         {
             var script = text[MacroPrefix.Length..].Trim();
@@ -69,7 +76,7 @@ public readonly record struct ButtonAction(ExtraButtonTarget Target, string? Key
         {
             // Turbo nur für Gamepad- und Tastatur-Aktionen (Sonderaktionen wie Shift ergeben als Dauerfeuer keinen Sinn).
             var inner = Parse(text[TurboPrefix.Length..]);
-            return inner.IsSpecial || inner.IsMacro || inner.Turbo || inner == Nothing ? Nothing : inner with { Turbo = true };
+            return inner.IsSpecial || inner.IsMacro || inner.Presses is not null || inner.Turbo || inner == Nothing ? Nothing : inner with { Turbo = true };
         }
         if (text.StartsWith(KeyPrefix, StringComparison.OrdinalIgnoreCase))
         {
