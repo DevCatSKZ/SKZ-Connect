@@ -50,7 +50,7 @@ internal sealed class ControllerOverview : Panel
     private readonly Panel _empty = new() { Dock = DockStyle.Fill, BackColor = Background, Visible = false };
     private readonly Label _emptyText = new()
     {
-        AutoSize = false, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
+        AutoSize = true, Anchor = AnchorStyles.None, TextAlign = ContentAlignment.MiddleCenter,
         ForeColor = MutedColor, BackColor = Background, Font = UiFonts.Body,
         Text = "Kein Controller verbunden\n\n" +
                "Switch-2-Controller: kurz die SYNC-Taste drücken – danach reicht ein beliebiger Tastendruck.\n" +
@@ -118,21 +118,27 @@ internal sealed class ControllerOverview : Panel
     private void InitEmpty()
     {
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = Background, ColumnCount = 1 };
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        // Text und Knopf als Block in der Mitte, darüber und darunter gleich viel Luft.
+        layout.RowCount = 4;
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        layout.Resize += (_, _) => _emptyText.MaximumSize = new Size(Math.Max(UiScale.Px(200), layout.Width - UiScale.Px(24)), 0);
         var cell = new Panel { Dock = DockStyle.Fill, BackColor = Background };
         if (_pairButton is not null)
         {
             var button = new GlyphButton("Controller suchen …", Glyph.Bluetooth, accent: true);
             button.Click += (_, _) => _pair!();
             cell.Controls.Add(button);
-            cell.Height = UiScale.Px(44);
+            cell.Height = UiScale.Px(60);
             // Mittig unter dem Text.
             cell.Resize += (_, _) => button.Location = new Point(
                 Math.Max(0, (cell.Width - button.Width) / 2), (cell.Height - button.Height) / 2);
         }
-        layout.Controls.Add(_emptyText, 0, 0);
-        layout.Controls.Add(cell, 0, 1);
+        layout.Controls.Add(_emptyText, 0, 1);
+        layout.Controls.Add(cell, 0, 2);
         _empty.Controls.Add(layout);
     }
 
@@ -372,6 +378,7 @@ internal sealed class ControllerOverview : Panel
         private InfoPanel? _details;
         private string? _title;
         private string? _titleShort;
+        private IReadOnlyList<string> _titlesCompact = [];
         private string? _rawTitle;
 
         private ControllerManager Manager => _owner._manager!;
@@ -555,7 +562,7 @@ internal sealed class ControllerOverview : Panel
             TabJoyCon => JoyConPage(),
             TabExtras => ExtrasPage(),
             TabDetails => DetailsPage(),
-            TabTest => TestPage(),
+            TabTest => TestPage(kind),
             _ => null,
         };
 
@@ -623,9 +630,10 @@ internal sealed class ControllerOverview : Panel
             return row;
         }
 
-        private static SettingRow Row(string title, string? description, Control content, string glyph)
+        private static SettingRow Row(string title, string? description, Control? content, string glyph)
         {
-            content.BackColor = Theme.Current.Surface;
+            if (content is not null)
+                content.BackColor = Theme.Current.Surface;
             return new SettingRow(title, description, content, glyph);
         }
 
@@ -774,7 +782,10 @@ internal sealed class ControllerOverview : Panel
             _pairRow = Row("Paar", "Joy-Con quer halten und SL oder SR drücken löst das Paar, L + R gleichzeitig verbindet es.", _pairButton, Glyph.Swap);
             _orientationRow = Row("Haltung", "Quer wie an der Switch oder hochkant – hochkant gilt die Belegung von „Joy-Con-Paar“.", _orientation, Glyph.Rotate);
             _joyConGroup = Group(_pairRow, _orientationRow);
-            return Column(_joyConGroup, Group(Link("Joy-Con 2 als Maus", "Mausmodus, Geschwindigkeit und Tasten", SettingsForm.PageJoyCon)));
+            // Nur der Joy-Con 2 hat einen Maussensor.
+            return links.Any(l => l.Kind is ControllerKind.JoyCon2Left or ControllerKind.JoyCon2Right)
+                ? Column(_joyConGroup, Group(Link("Joy-Con 2 als Maus", "Mausmodus, Geschwindigkeit und Tasten", SettingsForm.PageJoyCon)))
+                : Column(_joyConGroup);
         }
 
         // Extras: amiibo, Ring-Con, IR-Kamera, USB-Controller vor Spielen verstecken.
@@ -896,9 +907,10 @@ internal sealed class ControllerOverview : Panel
         // Test: Sticks, Trigger, Bewegung und Tasten live ansehen (misst nur, ändert nichts).
         private ControllerTestView? _test;
 
-        private Control TestPage()
+        private Control TestPage(ControllerKind kind)
         {
-            _test = new ControllerTestView { BackColor = Theme.Current.Surface, Margin = new Padding(UiScale.Px(8), UiScale.Px(4), UiScale.Px(8), UiScale.Px(4)) };
+            bool sticks = KindInfo.HasSticks(kind);
+            _test = new ControllerTestView(kind, KindInfo.HasMotion(kind) && _hasMotion) { BackColor = Theme.Current.Surface, Margin = new Padding(UiScale.Px(8), UiScale.Px(4), UiScale.Px(8), UiScale.Px(4)) };
             var vibrate = new GlyphButton("Vibration testen", Glyph.Vibrate);
             vibrate.Click += (_, _) => _player?.IdentifyAsync().Forget("Vibrieren");
             var reset = new GlyphButton("Kreis zurücksetzen", Glyph.Refresh);
@@ -906,7 +918,16 @@ internal sealed class ControllerOverview : Panel
             var buttons = new Panel { Size = new Size(vibrate.Width + UiScale.Px(8) + reset.Width, vibrate.Height) };
             vibrate.Location = new Point(0, 0);
             reset.Location = new Point(vibrate.Width + UiScale.Px(8), 0);
-            if (_canRumble)
+            if (!sticks)
+            {
+                reset.Dispose();
+                buttons.Width = vibrate.Width;
+                if (_canRumble)
+                    buttons.Controls.Add(vibrate);
+                else
+                    vibrate.Dispose();
+            }
+            else if (_canRumble)
             {
                 buttons.Controls.AddRange([vibrate, reset]);
             }
@@ -920,8 +941,9 @@ internal sealed class ControllerOverview : Panel
             var group = new SettingsGroup();
             group.Controls.Add(_test);
             return Column(group,
-                Group(Row("Controller testen", "Sticks einmal langsam ganz im Kreis drehen – die Linie zeigt, wie rund sie laufen. " +
-                    "Gedrückte Tasten erscheinen unten in der Anzeige.", buttons, Glyph.Gamepad)));
+                Group(Row("Controller testen", sticks
+                    ? "Sticks einmal langsam ganz im Kreis drehen – die Linie zeigt, wie rund sie laufen. Gedrückte Tasten erscheinen unten in der Anzeige."
+                    : "Tasten drücken – sie erscheinen oben in der Anzeige.", buttons.Controls.Count > 0 ? buttons : null, Glyph.Gamepad)));
         }
 
         private Control DetailsPage()
@@ -1029,18 +1051,21 @@ internal sealed class ControllerOverview : Panel
             // Titel mit kleinem Pfeil: Klick öffnet Spielerplatz und Umbenennen.
             const TextFormatFlags flags = TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
             static int S(int v) => UiScale.Px(v);
-            int maxWidth = Math.Max(S(100), _identify.Left - S(40));
+            // Bis zum ersten sichtbaren Knopf (ohne Vibration fehlt der ganz linke).
+            int buttonsLeft = new Control[] { _identify, _pairToggle, _disconnect, _settingsButton }.Where(b => b.Visible).Select(b => b.Left).DefaultIfEmpty(Width).Min();
+            int maxWidth = Math.Max(S(100), buttonsLeft - S(40));
             // Passt „Spieler n · Name“ nicht, zeigt die Karte nur den Controllernamen (Spieler steht in der Leiste oben).
             string title = _title ?? "";
             int left = S(20);
             if (_compact && !_expanded && _player is { } numbered)
             {
                 // Kompakt: Spielernummer als Abzeichen (wie in der Reihenfolge-Leiste), daneben nur der Name.
-                title = _titleShort ?? title;
                 var badge = new Rectangle(S(20), S(14) + (S(36) - S(24)) / 2, S(24), S(24));
                 Theme.PaintPlayerBadge(g, badge, numbered.Index, UiFonts.Strong);
                 left = badge.Right + S(10);
                 maxWidth -= left - S(20);
+                title = _titlesCompact.FirstOrDefault(t => TextRenderer.MeasureText(g, t, UiFonts.Subtitle).Width <= maxWidth)
+                    ?? _titlesCompact.LastOrDefault() ?? title;
             }
             else if (_titleShort is { } shortTitle
                 && TextRenderer.MeasureText(g, title, UiFonts.Subtitle).Width > maxWidth)
@@ -1177,7 +1202,8 @@ internal sealed class ControllerOverview : Panel
             {
                 _rawTitle = title;
                 _title = Tr.T(title);
-                _titleShort = Tr.T(player.DisplayName(settings));
+                _titleShort = Tr.T(player.ShortName(settings));
+                _titlesCompact = [.. player.CompactNames(settings).Select(Tr.T)];
                 AccessibleName = _title;
                 Invalidate(new Rectangle(0, 0, Width, UiScale.Px(60)));
             }
@@ -1219,6 +1245,7 @@ internal sealed class ControllerOverview : Panel
                 _view.Show(input, gamepad);
             }
             if (modeChanged || (_view.ButtonsOnly && _view.Height != _view.ButtonGridHeight(_view.Width))) PerformLayout();
+            _view.ShowMotion = player.HasMotion && (!_compact || _expanded); // kompakt unlesbar klein
             // LEDs in der Grafik wie am Controller: mit „Spieler-LED vom Spiel“ der Xbox-Platz von Windows.
             _view.PlayerIndex = settings.GameLeds && player.GameSlot is { } slot ? slot : player.Index;
             // Bei Sony-Pads: Lichtleiste in der Grafik in der Farbe, die das Spiel gesetzt hat.
@@ -1482,8 +1509,6 @@ internal sealed class ControllerOverview : Panel
             {
                 case ProButtons.LeftStick: return Tr.T("L-Stick");
                 case ProButtons.RightStick: return Tr.T("R-Stick");
-                case ProButtons.Minus: return "−";
-                case ProButtons.Plus: return "+";
             }
         }
         // „Kreuz (unten)“ → „Kreuz“, „Nunchuk Z / Classic ZL“ → „Nunchuk Z“: Erklärungen sind in der Kurzliste überflüssig.
@@ -1662,7 +1687,11 @@ internal sealed class ControllerOverview : Panel
                 if (value is not null)
                 {
                     int labelW = Math.Max(LabelWidth, TextRenderer.MeasureText(Tr.T(label), UiFonts.Body).Width + UiScale.Px(16));
-                    TextRenderer.DrawText(g, Tr.T(value), UiFonts.Body, new Rectangle(labelW, y, Math.Max(UiScale.Px(40), Width - labelW), RowHeight),
+                    string text = Tr.T(value);
+                    // Kompakt und zu eng für „Xbox 360 · Platz 1“: nur der Platz.
+                    if (Minimal && text.Split(" · ") is { Length: > 1 } parts && TextRenderer.MeasureText(text, UiFonts.Body).Width > Width - labelW)
+                        text = parts[1];
+                    TextRenderer.DrawText(g, text, UiFonts.Body, new Rectangle(labelW, y, Math.Max(UiScale.Px(40), Width - labelW), RowHeight),
                         TextColor, TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
                 }
             }

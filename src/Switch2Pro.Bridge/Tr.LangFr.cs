@@ -402,9 +402,12 @@ internal static partial class Tr
          "   Per USB-Kabel anschließen oder über Bluetooth koppeln: Rechtsklick auf das Symbol → „Controller koppeln …“."] =
             "PlayStation (DualShock 4, DualSense) et Xbox :\n" +
             "   Branchez la manette en USB ou appairez-la en Bluetooth : clic droit sur l'icône → « Appairer une manette … ».",
-        ["Windows, Steam und Spiele sehen jeden Controller als Xbox-Controller.\n" +
+        ["Der virtuelle Controller ließ sich nicht anlegen. Spiele sehen den Controller noch nicht – SKZ Connect versucht es weiter."] =
+            "La manette virtuelle n'a pas pu être créée. Les jeux ne voient pas encore la manette – SKZ Connect continue d'essayer.",
+        ["Tasten drücken – sie erscheinen oben in der Anzeige."] = "Appuyez sur les boutons – ils apparaissent dans l'affichage au-dessus.",
+        ["Ob Spiele das Original oder einen virtuellen Controller sehen, zeigt und ändert die Seite „Was sehen Spiele?“.\n" +
          "Das Programm läuft unten rechts im Infobereich – ein Klick öffnet die Übersicht."] =
-            "Windows, Steam et les jeux voient chaque manette comme une manette Xbox.\n" +
+            "La page « Que voient les jeux ? » montre et modifie si les jeux voient la manette d'origine ou une manette virtuelle.\n" +
             "Le programme tourne en bas à droite, dans la zone de notification – un clic ouvre la vue d'ensemble.",
         ["Verstanden"] = "Compris",
         ["Einstellungen öffnen"] = "Ouvrir les paramètres",

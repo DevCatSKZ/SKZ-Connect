@@ -57,6 +57,38 @@ internal sealed class Player : IDisposable
         return links.Count == 2 && names.Count == 1 ? $"{names[0]} (Joy-Con-Paar)" : string.Join(" + ", names);
     }
 
+    /// <summary>Kurzer Name für enge Stellen: ohne Hersteller und Zusatz in Klammern; eigene Namen bleiben, wie sie sind.</summary>
+    public string ShortName(Settings settings)
+    {
+        string name = DisplayName(settings);
+        if (Links.Any(l => settings.NameFor(l.Address) is not null))
+            return name;
+        foreach (string prefix in new[] { "Nintendo Switch", "Nintendo GameCube", "Nintendo Joy-Con", "Sony " })
+            if (name.StartsWith(prefix, StringComparison.Ordinal))
+                name = name[(name.IndexOf(' ') + 1)..];
+        foreach (string suffix in new[] { " (Nintendo Switch Online)", " (Switch 2)" })
+            if (name.EndsWith(suffix, StringComparison.Ordinal))
+                name = name[..^suffix.Length];
+        return name;
+    }
+
+    /// <summary>Immer kürzere Namen für die Kompaktansicht, der erste ist <see cref="ShortName"/>.</summary>
+    public IReadOnlyList<string> CompactNames(Settings settings)
+    {
+        string name = ShortName(settings);
+        if (Links.Any(l => settings.NameFor(l.Address) is not null))
+            return [name];
+        var names = new List<string> { name };
+        if (name.EndsWith(" Controller", StringComparison.Ordinal))
+            names.Add(name[..^" Controller".Length]);
+        int joyCon = name.IndexOf("Joy-Con", StringComparison.Ordinal);
+        if (joyCon > 0)
+            names.Add(name[joyCon..]);
+        if (name.EndsWith(" (L+R)", StringComparison.Ordinal))
+            names.Add("Joy-Con");
+        return names;
+    }
+
     /// <summary>Spielernummer ändern (Manager): LEDs der Controller und DSU-Slot folgen.</summary>
     internal void MoveTo(int index)
     {
@@ -185,8 +217,19 @@ internal sealed class Player : IDisposable
         _factory = factory;
         // Xbox über XInput ist in Spielen schon sichtbar – kein virtueller Controller, sonst doppelt.
         if (!first.Native && !_staysOriginal(first))
-            CreatePad(DesiredOutput(settings(), [first])); // wirft bei ViGEm-Fehlern – der Manager fängt das ab
+        {
+            try
+            {
+                CreatePad(DesiredOutput(settings(), [first]));
+            }
+            catch (Exception e)
+            {
+                Log.Error($"Spieler {index + 1}: virtueller Controller nicht anlegbar – wird gleich erneut versucht", e);
+            }
+        }
         Add(first);
+        if (PadMissing())
+            RecoverPadSoon();
     }
 
     public IReadOnlyList<IControllerLink> Links
@@ -1019,6 +1062,7 @@ internal sealed class Player : IDisposable
         {
             try
             {
+                bool warned = false;
                 while (PadMissing())
                 {
                     await Task.Delay(PadRetryMs[Math.Min(_padRetries++, PadRetryMs.Length - 1)]);
@@ -1032,6 +1076,9 @@ internal sealed class Player : IDisposable
                     catch (Exception e)
                     {
                         Log.Warn($"Spieler {Index + 1}: virtueller Controller nicht anlegbar ({Log.Reason(e)}) – wird weiter versucht");
+                        if (!warned)
+                            Warning?.Invoke(PadFailedText);
+                        warned = true;
                     }
                 }
             }
@@ -1043,6 +1090,9 @@ internal sealed class Player : IDisposable
             }
         }).Forget($"Spieler {Index + 1}: virtuellen Controller neu anlegen");
     }
+
+    internal const string PadFailedText =
+        "Der virtuelle Controller ließ sich nicht anlegen. Spiele sehen den Controller noch nicht – SKZ Connect versucht es weiter.";
 
     private bool PadMissing()
     {

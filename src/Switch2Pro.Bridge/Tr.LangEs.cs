@@ -402,9 +402,12 @@ internal static partial class Tr
          "   Per USB-Kabel anschließen oder über Bluetooth koppeln: Rechtsklick auf das Symbol → „Controller koppeln …“."] =
             "PlayStation (DualShock 4, DualSense) y Xbox:\n" +
             "   Conéctalo por cable USB o emparéjalo por Bluetooth: clic derecho en el icono → «Emparejar mando …».",
-        ["Windows, Steam und Spiele sehen jeden Controller als Xbox-Controller.\n" +
+        ["Der virtuelle Controller ließ sich nicht anlegen. Spiele sehen den Controller noch nicht – SKZ Connect versucht es weiter."] =
+            "No se pudo crear el mando virtual. Los juegos aún no ven el mando; SKZ Connect lo sigue intentando.",
+        ["Tasten drücken – sie erscheinen oben in der Anzeige."] = "Pulsa los botones: aparecen arriba en la pantalla.",
+        ["Ob Spiele das Original oder einen virtuellen Controller sehen, zeigt und ändert die Seite „Was sehen Spiele?“.\n" +
          "Das Programm läuft unten rechts im Infobereich – ein Klick öffnet die Übersicht."] =
-            "Windows, Steam y los juegos ven cada mando como un mando de Xbox.\n" +
+            "La página «¿Qué ven los juegos?» muestra y cambia si los juegos ven el mando original o uno virtual.\n" +
             "El programa se ejecuta abajo a la derecha, en el área de notificación: un clic abre la vista general.",
         ["Verstanden"] = "Entendido",
         ["Einstellungen öffnen"] = "Abrir ajustes",

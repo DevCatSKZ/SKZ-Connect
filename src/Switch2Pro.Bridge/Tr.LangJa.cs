@@ -402,9 +402,12 @@ internal static partial class Tr
          "   Per USB-Kabel anschließen oder über Bluetooth koppeln: Rechtsklick auf das Symbol → „Controller koppeln …“."] =
             "PlayStation（DualShock 4、DualSense）と Xbox：\n" +
             "   USB ケーブルで接続するか、Bluetooth でペアリングします：アイコンを右クリック → 「コントローラーをペアリング …」。",
-        ["Windows, Steam und Spiele sehen jeden Controller als Xbox-Controller.\n" +
+        ["Der virtuelle Controller ließ sich nicht anlegen. Spiele sehen den Controller noch nicht – SKZ Connect versucht es weiter."] =
+            "仮想コントローラーを作成できませんでした。ゲームからはまだ認識されません。SKZ Connect は再試行を続けます。",
+        ["Tasten drücken – sie erscheinen oben in der Anzeige."] = "ボタンを押すと、上に表示されます。",
+        ["Ob Spiele das Original oder einen virtuellen Controller sehen, zeigt und ändert die Seite „Was sehen Spiele?“.\n" +
          "Das Programm läuft unten rechts im Infobereich – ein Klick öffnet die Übersicht."] =
-            "Windows、Steam、ゲームからは、どのコントローラーも Xbox コントローラーとして認識されます。\n" +
+            "ゲームから元のコントローラーと仮想コントローラーのどちらが見えるかは、「ゲームからの見え方」ページで確認・変更できます。\n" +
             "プログラムは画面右下の通知領域で動作します – クリックすると概要が開きます。",
         ["Verstanden"] = "了解",
         ["Einstellungen öffnen"] = "設定を開く",

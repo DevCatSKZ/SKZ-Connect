@@ -64,6 +64,50 @@ public sealed class PlayerTests
         public void Dispose() { }
     }
 
+    /// <summary>Scheitert die ersten Male wie ViGEmBus unter Volllast.</summary>
+    private sealed class FailingFactory(int failures, FakePad pad) : IPadFactory
+    {
+        private int _tries;
+        public IVirtualPad Create(OutputMode mode) =>
+            Interlocked.Increment(ref _tries) <= failures ? throw new System.ComponentModel.Win32Exception(0) : pad;
+    }
+
+    /// <summary>Lässt sich der virtuelle Controller nicht anlegen, bleibt die Verbindung, und es wird weiter versucht.</summary>
+    [Fact]
+    public async Task VirtuellerControllerNichtAnlegbar_BleibtVerbundenUndVersuchtEsWeiter()
+    {
+        var settings = new Settings();
+        var pad = new FakePad();
+        await using var manager = new ControllerManager(() => settings, new FailingFactory(3, pad));
+        var notices = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        manager.Notify += notices.Enqueue;
+        var link = new FakeLink(ControllerKind.Pro2);
+        Assert.True(manager.Attach(link));
+        Assert.Single(manager.Players);
+        Assert.False(link.Closed);
+        Assert.True(await Until(() =>
+        {
+            link.Send(ProButtons.A);
+            return pad.Buttons != 0;
+        }, 15_000));
+        Assert.Single(notices, Player.PadFailedText);
+    }
+
+    [Theory]
+    [InlineData(ControllerKind.Pro2, "Switch 2 Pro Controller")]
+    [InlineData(ControllerKind.GameCube2, "GameCube Controller")]
+    [InlineData(ControllerKind.JoyCon1Left, "Switch Joy-Con (L)")]
+    [InlineData(ControllerKind.N64Controller, "Nintendo 64 Controller")]
+    [InlineData(ControllerKind.DualSense, "DualSense")]
+    [InlineData(ControllerKind.WiiUPro, "Wii U Pro Controller")]
+    public async Task KurzerName_LaesstHerstellerWeg(ControllerKind kind, string name)
+    {
+        var settings = new Settings();
+        await using var manager = new ControllerManager(() => settings, new FakeFactory(new FakePad()));
+        Assert.True(manager.Attach(new FakeLink(kind)));
+        Assert.Equal(name, manager.Players[0].ShortName(settings));
+    }
+
     private sealed class FakeFactory(params FakePad[] pads) : IPadFactory
     {
         private int _next;

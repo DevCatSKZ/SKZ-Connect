@@ -170,7 +170,8 @@ internal sealed class TuningEditor : SettingsGroup
         {
             if (_loading)
                 return;
-            entry.Set(_settings(), _kind, slider.Value / scale);
+            // Auf den allgemeinen Wert gestellt = kein eigener Wert mehr.
+            entry.Set(_settings(), _kind, slider.Value == ToSlider(entry, entry.General(_settings())) ? null : slider.Value / scale);
             _save();
             Describe(entry);
         };

@@ -19,6 +19,22 @@ internal sealed partial class InputView : Control
     private PadInput? _input;
     private GamepadState _gamepad;
 
+    /// <summary>Gyro-Zeile zeigen (nur sinnvoll, wenn der Controller Bewegungssensoren hat).</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public bool ShowMotion
+    {
+        get => _showMotion;
+        set
+        {
+            if (_showMotion == value)
+                return;
+            _showMotion = value;
+            Invalidate();
+        }
+    }
+
+    private bool _showMotion = true;
+
     /// <summary>Farben des Pro Controller 2 (so meldet ihn der Controller selbst, Speicher 0x13000).</summary>
     private Color _body = Color.FromArgb(0x23, 0x23, 0x23);
     private Color _buttons = Color.FromArgb(0xA0, 0xA0, 0xA0);
@@ -485,6 +501,8 @@ internal sealed partial class InputView : Control
 
     private void Gyro(Graphics g, Motion? motion)
     {
+        if (!ShowMotion)
+            return;
         using var liveControl = RevealControl(g, true);
         if (_artworkVisible && !(true)) return;
         // Die Zeichnung wird auf ~60 % verkleinert – Schrift und Balken darum großzügig, sonst sind sie unlesbar klein.

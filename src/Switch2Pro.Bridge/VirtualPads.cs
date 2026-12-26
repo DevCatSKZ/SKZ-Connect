@@ -24,7 +24,11 @@ internal interface IPadFactory
     IVirtualPad Create(OutputMode mode);
 }
 
-/// <summary>Verwaltet die Verbindung zum ViGEmBus-Treiber.</summary>
+/// <summary>
+/// Verwaltet die Verbindung zum ViGEmBus-Treiber. Jeder virtuelle Controller bekommt eine eigene Verbindung: Scheitert
+/// das Anlegen auf halbem Weg (Windows meldet ihn unter Last zu spät bereit), entfernt der Treiber ihn erst beim Schließen
+/// der Verbindung – sonst bliebe ein Geist zurück, der einen Xbox-Platz belegt.
+/// </summary>
 internal sealed class PadFactory : IPadFactory, IDisposable
 {
     private readonly ViGEmClient _client;
@@ -65,11 +69,23 @@ internal sealed class PadFactory : IPadFactory, IDisposable
         }
     }
 
-    public IVirtualPad Create(OutputMode mode) => mode switch
+    public IVirtualPad Create(OutputMode mode)
     {
-        OutputMode.DualShock4 => new Ds4Pad(_client.CreateDualShock4Controller()),
-        _ => new Xbox360Pad(_client.CreateXbox360Controller()),
-    };
+        var client = new ViGEmClient();
+        try
+        {
+            return mode switch
+            {
+                OutputMode.DualShock4 => new Ds4Pad(client.CreateDualShock4Controller(), client),
+                _ => new Xbox360Pad(client.CreateXbox360Controller(), client),
+            };
+        }
+        catch
+        {
+            client.Dispose();
+            throw;
+        }
+    }
 
     public void Dispose() => _client.Dispose();
 }
@@ -77,6 +93,7 @@ internal sealed class PadFactory : IPadFactory, IDisposable
 internal sealed class Xbox360Pad : IVirtualPad
 {
     private readonly IXbox360Controller _pad;
+    private readonly ViGEmClient _client;
     private readonly object _gate = new();
     private volatile bool _disposed;
 
@@ -98,9 +115,11 @@ internal sealed class Xbox360Pad : IVirtualPad
         remove => _playerIndexAssigned -= value;
     }
 
-    public Xbox360Pad(IXbox360Controller pad)
+    /// <param name="client">Verbindung nur für diesen Controller; wird mit ihm geschlossen.</param>
+    public Xbox360Pad(IXbox360Controller pad, ViGEmClient client)
     {
         _pad = pad;
+        _client = client;
         _pad.AutoSubmitReport = false;
         _pad.FeedbackReceived += OnFeedback;
         XInput.PadCreated();
@@ -127,7 +146,52 @@ internal sealed class Xbox360Pad : IVirtualPad
                     Log.Warn("Xbox-Pad: Platz nicht lesbar – XInput-Slot nicht als virtuell markiert");
             });
         }
+        SettleAsync().Forget("Xbox-Pad: Ruhestellung");
     }
+
+    /// <summary>Abstände, in denen die Ruhestellung nach dem Anlegen erneut gesendet wird (Windows braucht unterschiedlich lange).</summary>
+    private static readonly int[] SettleMs = [50, 150, 300, 500, 1000, 2000];
+
+    /// <summary>
+    /// ViGEmBus meldet nach dem Anlegen leicht ausgelenkte Sticks und verwirft Berichte, die sich nicht vom vorigen
+    /// unterscheiden – bis zur ersten Eingabe stünden die Sticks für Spiele schief. Darum den aktuellen Stand anfangs
+    /// einige Male mit einer unmerklichen Änderung (1 von 32767) senden.
+    /// </summary>
+    private async Task SettleAsync()
+    {
+        foreach (int delay in SettleMs)
+        {
+            await Task.Delay(delay).ConfigureAwait(false);
+            if (!Submit(nudge: true))
+                return;
+            await Task.Delay(15).ConfigureAwait(false);
+            if (!Submit(nudge: false))
+                return;
+        }
+    }
+
+    /// <summary>Letzten Stand erneut senden; false, wenn der Controller schon entfernt ist oder der Treiber ablehnt.</summary>
+    private bool Submit(bool nudge)
+    {
+        lock (_gate)
+        {
+            if (_disposed)
+                return false;
+            try
+            {
+                _pad.SetAxisValue(Xbox360Axis.LeftThumbX, nudge ? (short)(_leftX ^ 1) : _leftX);
+                _pad.SubmitReport();
+                return true;
+            }
+            catch (Exception e)
+            {
+                Log.Warn($"Xbox-Pad: Ruhestellung: {Log.Reason(e)}");
+                return false;
+            }
+        }
+    }
+
+    private short _leftX;
 
     /// <summary>Den XInput-Platz des virtuellen Pads lesen und als „eigen“ markieren; false, wenn noch unbekannt.</summary>
     private bool TryMarkVirtual()
@@ -189,7 +253,7 @@ internal sealed class Xbox360Pad : IVirtualPad
                 return;
             foreach (var (flag, button) in ButtonMap)
                 _pad.SetButtonState(button, (g.Buttons & flag) != 0);
-            _pad.SetAxisValue(Xbox360Axis.LeftThumbX, g.LeftX);
+            _pad.SetAxisValue(Xbox360Axis.LeftThumbX, _leftX = g.LeftX);
             _pad.SetAxisValue(Xbox360Axis.LeftThumbY, g.LeftY);
             _pad.SetAxisValue(Xbox360Axis.RightThumbX, g.RightX);
             _pad.SetAxisValue(Xbox360Axis.RightThumbY, g.RightY);
@@ -213,6 +277,7 @@ internal sealed class Xbox360Pad : IVirtualPad
             try { _pad.Disconnect(); } catch (Exception e) { Log.Warn($"Xbox-Pad trennen: {Log.Reason(e)}"); }
             // Ohne Dispose bliebe bei jedem Neuverbinden ein natives ViGEm-Ziel übrig.
             try { ((IDisposable)_pad).Dispose(); } catch (Exception e) { Log.Warn($"Xbox-Pad freigeben: {Log.Reason(e)}"); }
+            _client.Dispose();
         }
     }
 }
@@ -220,6 +285,7 @@ internal sealed class Xbox360Pad : IVirtualPad
 internal sealed class Ds4Pad : IVirtualPad
 {
     private readonly IDualShock4Controller _pad;
+    private readonly ViGEmClient _client;
     private readonly object _gate = new();
     private readonly long _start = System.Diagnostics.Stopwatch.GetTimestamp();
     private byte _touchCounter;
@@ -229,9 +295,11 @@ internal sealed class Ds4Pad : IVirtualPad
     public event Action<int>? PlayerIndexAssigned { add { } remove { } }
     public event Action<byte, byte, byte>? Lightbar;
 
-    public Ds4Pad(IDualShock4Controller pad)
+    /// <param name="client">Verbindung nur für diesen Controller; wird mit ihm geschlossen.</param>
+    public Ds4Pad(IDualShock4Controller pad, ViGEmClient client)
     {
         _pad = pad;
+        _client = client;
         _pad.AutoSubmitReport = false;
         _pad.Connect();
         _outputThread = new Thread(ReadOutputReports) { IsBackground = true, Name = "DS4-Ausgabe" };
@@ -294,5 +362,6 @@ internal sealed class Ds4Pad : IVirtualPad
         // Ausgabe-Thread beenden, bevor das native Ziel freigegeben wird.
         _outputThread.Join(TimeSpan.FromSeconds(1));
         try { ((IDisposable)_pad).Dispose(); } catch (Exception e) { Log.Warn($"DS4-Pad freigeben: {Log.Reason(e)}"); }
+        _client.Dispose();
     }
 }

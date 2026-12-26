@@ -402,9 +402,12 @@ internal static partial class Tr
          "   Per USB-Kabel anschließen oder über Bluetooth koppeln: Rechtsklick auf das Symbol → „Controller koppeln …“."] =
             "PlayStation(DualShock 4, DualSense) 및 Xbox:\n" +
             "   USB 케이블로 연결하거나 Bluetooth로 페어링하세요: 아이콘 우클릭 → „컨트롤러 페어링 …“.",
-        ["Windows, Steam und Spiele sehen jeden Controller als Xbox-Controller.\n" +
+        ["Der virtuelle Controller ließ sich nicht anlegen. Spiele sehen den Controller noch nicht – SKZ Connect versucht es weiter."] =
+            "가상 컨트롤러를 만들 수 없습니다. 게임에서 아직 컨트롤러가 보이지 않습니다. SKZ Connect가 계속 시도합니다.",
+        ["Tasten drücken – sie erscheinen oben in der Anzeige."] = "버튼을 누르면 위에 표시됩니다.",
+        ["Ob Spiele das Original oder einen virtuellen Controller sehen, zeigt und ändert die Seite „Was sehen Spiele?“.\n" +
          "Das Programm läuft unten rechts im Infobereich – ein Klick öffnet die Übersicht."] =
-            "Windows, Steam과 게임은 모든 컨트롤러를 Xbox 컨트롤러로 인식합니다.\n" +
+            "게임에 원본 컨트롤러와 가상 컨트롤러 중 무엇이 보이는지는 ‘게임에 보이는 것’ 페이지에서 확인하고 바꿀 수 있습니다.\n" +
             "프로그램은 오른쪽 아래 알림 영역에서 실행됩니다 – 클릭하면 개요가 열립니다.",
         ["Verstanden"] = "확인",
         ["Einstellungen öffnen"] = "설정 열기",

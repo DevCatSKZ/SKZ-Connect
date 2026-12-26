@@ -402,9 +402,12 @@ internal static partial class Tr
          "   Per USB-Kabel anschließen oder über Bluetooth koppeln: Rechtsklick auf das Symbol → „Controller koppeln …“."] =
             "PlayStation (DualShock 4, DualSense) и Xbox:\n" +
             "   Подключите по USB-кабелю или сопрягите по Bluetooth: правый клик по значку → «Сопрячь контроллер …».",
-        ["Windows, Steam und Spiele sehen jeden Controller als Xbox-Controller.\n" +
+        ["Der virtuelle Controller ließ sich nicht anlegen. Spiele sehen den Controller noch nicht – SKZ Connect versucht es weiter."] =
+            "Не удалось создать виртуальный контроллер. Игры пока не видят контроллер – SKZ Connect продолжает попытки.",
+        ["Tasten drücken – sie erscheinen oben in der Anzeige."] = "Нажимайте кнопки – они появятся вверху.",
+        ["Ob Spiele das Original oder einen virtuellen Controller sehen, zeigt und ändert die Seite „Was sehen Spiele?“.\n" +
          "Das Programm läuft unten rechts im Infobereich – ein Klick öffnet die Übersicht."] =
-            "Windows, Steam и игры видят каждый контроллер как контроллер Xbox.\n" +
+            "Страница «Что видят игры?» показывает и меняет, видят ли игры оригинальный или виртуальный контроллер.\n" +
             "Программа работает справа внизу в области уведомлений – щелчок открывает обзор.",
         ["Verstanden"] = "Понятно",
         ["Einstellungen öffnen"] = "Открыть настройки",

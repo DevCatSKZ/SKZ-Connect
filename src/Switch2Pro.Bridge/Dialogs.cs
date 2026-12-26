@@ -358,6 +358,7 @@ internal static class MacroDialog
         box.TextChanged += (_, _) => Check();
         Check();
         form.Controls.AddRange([info, box, status, bar]);
+        Theme.DarkScroll(box);
         form.CancelButton = cancel;
         Theme.Apply(form);
         Tr.Apply(form);

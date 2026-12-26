@@ -305,6 +305,19 @@ public sealed class DrawnControlsTests : IDisposable
         Assert.Empty(ControllerOverview.PressedNames(null, []));
     }
 
+    [Theory]
+    [InlineData(ControllerKind.JoyCon1Left, ProButtons.Plus, "−")]
+    [InlineData(ControllerKind.JoyCon2Right, ProButtons.Plus, "+")]
+    [InlineData(ControllerKind.Pro2, ProButtons.Minus, "−")]
+    [InlineData(ControllerKind.Pro1, ProButtons.Plus, "+")]
+    [InlineData(ControllerKind.GameCube2, ProButtons.Plus, "START/PAUSE")]
+    [InlineData(ControllerKind.NesController, ProButtons.Minus, "SELECT")]
+    [InlineData(ControllerKind.N64Controller, ProButtons.Plus, "START")]
+    [InlineData(ControllerKind.MegaDrive, ProButtons.Minus, "MODE")]
+    [InlineData(ControllerKind.Gamepad, ProButtons.Plus, "START")]
+    public void PlusAndMinusAreNamedLikeOnTheController(ControllerKind kind, ProButtons button, string name) =>
+        Assert.Equal(name, ControllerOverview.ButtonName(button, kind));
+
     [Fact]
     public void SelectedListEntriesAreReadableInEveryScheme()
     {

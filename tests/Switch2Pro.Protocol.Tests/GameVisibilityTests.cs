@@ -247,4 +247,16 @@ public class PressActionsTests
         Assert.Equal(XButtons.LB, output.Gamepad.Buttons);
         Assert.Equal(["F5"], output.Keys);
     }
+
+    /// <summary>Ein eigener Wert, der dem allgemeinen gleicht, ändert im Spiel nichts und erzwingt keinen virtuellen Controller.</summary>
+    [Fact]
+    public void EigenerWertGleichDemAllgemeinen_ZaehltNicht()
+    {
+        var s = new Settings();
+        s.Deadzones = new() { [ControllerKind.Pro1] = s.StickDeadzone };
+        s.SetTuning(ControllerKind.Pro1, t => t with { StickCurve = s.StickCurve, TriggerFullAt = s.TriggerFullAt });
+        Assert.False(GameVisibility.NeedsVirtual(s, ControllerKind.Pro1, null));
+        s.SetTuning(ControllerKind.Pro1, t => t with { StickCurve = s.StickCurve + 0.5f });
+        Assert.True(GameVisibility.NeedsVirtual(s, ControllerKind.Pro1, null));
+    }
 }

@@ -18,11 +18,19 @@ internal sealed class ControllerTestView : Control, ISelfTranslating, IExtraText
     private IReadOnlyList<IControllerLink> _links = [];
     private long _lastPaint;
 
-    public ControllerTestView()
+    private readonly bool _leftStick, _rightStick, _triggers, _motion;
+
+    /// <summary>Zeigt nur, was die Controller-Art hat (NES: weder Sticks noch Trigger noch Bewegung).</summary>
+    public ControllerTestView(ControllerKind kind, bool hasMotion)
     {
+        _leftStick = KindInfo.HasSticks(kind);
+        // Ein quer gehaltener Joy-Con und der N64-Controller haben nur einen Stick.
+        _rightStick = _leftStick && kind != ControllerKind.N64Controller && (!kind.IsJoyCon() || kind == ControllerKind.JoyConPair);
+        _triggers = KindInfo.HasAnalogTriggers(kind);
+        _motion = hasMotion;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint
                  | ControlStyles.ResizeRedraw, true);
-        Height = UiScale.Px(268);
+        Height = UiScale.Px(_leftStick || _triggers || _motion ? 268 : 64);
     }
 
     public IEnumerable<string> ExtraTexts => new[] { "Linker Stick", "Rechter Stick", "Trigger", "Bewegung", "Rundheit", "Gedrückt" }.Select(Tr.T);
@@ -81,24 +89,32 @@ internal sealed class ControllerTestView : Control, ISelfTranslating, IExtraText
         g.SmoothingMode = SmoothingMode.AntiAlias;
         static int S(int v) => UiScale.Px(v);
         int pad = S(16), stick = Math.Min(S(150), (Width - 2 * pad) / 5);
-        int top = S(34);
-        DrawStick(g, new Rectangle(pad, top, stick, stick), "Linker Stick", _input?.LeftX ?? 0, _input?.LeftY ?? 0, _leftMax);
-        int x = pad + stick + S(24);
-        DrawStick(g, new Rectangle(x, top, stick, stick), "Rechter Stick", _input?.RightX ?? 0, _input?.RightY ?? 0, _rightMax);
-        x += stick + S(28);
-
-        // Trigger
-        Label(g, "Trigger", new Point(x, S(8)));
-        float lt = _input?.LeftTrigger ?? (_input?.Buttons.HasFlag(ProButtons.ZL) == true ? 1 : 0);
-        float rt = _input?.RightTrigger ?? (_input?.Buttons.HasFlag(ProButtons.ZR) == true ? 1 : 0);
-        DrawBar(g, new Rectangle(x, top, S(26), stick), lt, "L");
-        DrawBar(g, new Rectangle(x + S(40), top, S(26), stick), rt, "R");
-        x += S(96);
+        int top = S(34), x = pad;
+        if (_leftStick)
+        {
+            DrawStick(g, new Rectangle(x, top, stick, stick), _rightStick ? "Linker Stick" : "Stick", _input?.LeftX ?? 0, _input?.LeftY ?? 0, _leftMax);
+            x += stick + S(_rightStick ? 24 : 28);
+        }
+        if (_rightStick)
+        {
+            DrawStick(g, new Rectangle(x, top, stick, stick), "Rechter Stick", _input?.RightX ?? 0, _input?.RightY ?? 0, _rightMax);
+            x += stick + S(28);
+        }
+        if (_triggers)
+        {
+            Label(g, "Trigger", new Point(x, S(8)));
+            float lt = _input?.LeftTrigger ?? (_input?.Buttons.HasFlag(ProButtons.ZL) == true ? 1 : 0);
+            float rt = _input?.RightTrigger ?? (_input?.Buttons.HasFlag(ProButtons.ZR) == true ? 1 : 0);
+            DrawBar(g, new Rectangle(x, top, S(26), stick), lt, "L");
+            DrawBar(g, new Rectangle(x + S(40), top, S(26), stick), rt, "R");
+            x += S(96);
+        }
 
         // Bewegung: Gyro und Beschleunigung als Balken um die Mitte
-        Label(g, "Bewegung", new Point(x, S(8)));
+        if (_motion)
+            Label(g, "Bewegung", new Point(x, S(8)));
         int barW = Math.Max(S(80), Width - x - pad);
-        if (_input?.Motion is { } m)
+        if (_motion && _input?.Motion is { } m)
         {
             (string Name, short Value, float Range)[] axes =
             [
@@ -109,13 +125,13 @@ internal sealed class ControllerTestView : Control, ISelfTranslating, IExtraText
             for (int i = 0; i < axes.Length; i++)
                 DrawCentered(g, new Rectangle(x, top + i * rowH, barW, rowH), axes[i].Name, axes[i].Value, axes[i].Range);
         }
-        else
+        else if (_motion)
         {
             TextRenderer.DrawText(g, Tr.T("Bewegungssensor: keine Daten"), UiFonts.Small, new Point(x, top), p.TextMuted, TextFormatFlags.NoPrefix);
         }
 
         // Unten: gedrückte Tasten und Berichtsrate
-        int y = top + stick + S(20);
+        int y = _leftStick || _triggers || _motion ? top + stick + S(20) : S(8);
         var pressed = string.Join("  ", ControllerOverview.PressedNames(_input, _links));
         TextRenderer.DrawText(g, $"{Tr.T("Gedrückt")}: {(pressed.Length == 0 ? "–" : pressed)}", UiFonts.Body,
             new Rectangle(pad, y, Width - 2 * pad, S(24)), p.Text, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);

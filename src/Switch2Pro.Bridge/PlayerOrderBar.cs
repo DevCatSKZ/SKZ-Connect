@@ -44,7 +44,7 @@ internal sealed class PlayerOrderBar : Control, ISelfTranslating, IExtraTexts
     /// <summary>Spieler in Reihenfolge setzen; zeichnet nur bei Änderungen neu.</summary>
     public void SetPlayers(IReadOnlyList<Player> players, Settings settings)
     {
-        var list = players.OrderBy(p => p.Index).Select(p => (p, Tr.T(p.DisplayName(settings)))).ToList();
+        var list = players.OrderBy(p => p.Index).Select(p => (p, Tr.T(p.ShortName(settings)))).ToList();
         string signature = string.Join("|", list.Select(x => $"{x.Item1.Index}:{x.Item2}"));
         // Auch die Spieler selbst vergleichen: Zwei gleichnamige Controller ergeben nach dem Tausch dieselbe Signatur.
         if (signature == _signature && list.Select(x => x.p).SequenceEqual(_players.Select(x => x.Player)))

@@ -89,7 +89,9 @@ public static class GameVisibility
             : [kind];
         foreach (var k in kinds)
         {
-            if (s.Deadzones.ContainsKey(k) || s.Tuning.GetValueOrDefault(k) is { } t && (t.StickCurve ?? t.TriggerDeadzone ?? t.TriggerFullAt) is not null)
+            if (Differs(s.Deadzones.TryGetValue(k, out float d) ? d : null, s.StickDeadzone)
+                || s.Tuning.GetValueOrDefault(k) is { } t && (Differs(t.StickCurve, s.StickCurve)
+                    || Differs(t.TriggerDeadzone, s.TriggerDeadzone) || Differs(t.TriggerFullAt, s.TriggerFullAt)))
                 return true;
             if (HasOwnMapping(s, k, s.Profiles) || HasOwnMapping(s, k, s.ShiftProfiles)
                 || s.NamedProfiles.Any(p => HasOwnMapping(s, k, p.Buttons) || HasOwnMapping(s, k, p.ShiftButtons)))
@@ -97,6 +99,9 @@ public static class GameVisibility
         }
         return s.NamedProfiles.Any(p => p.Values is { } v && v.NeedsVirtual(motion));
     }
+
+    /// <summary>Weicht der eigene Wert vom allgemeinen ab? Ein gleicher ändert im Spiel nichts.</summary>
+    private static bool Differs(float? own, float general) => own is { } v && MathF.Abs(v - general) > 0.001f;
 
     private static bool HasOwnMapping(Settings s, ControllerKind kind, Dictionary<ControllerKind, Dictionary<ProButtons, string>> maps) =>
         maps.TryGetValue(kind, out var map)
