@@ -38,6 +38,19 @@ internal static partial class HidHide
 
     public static bool IsInstalled => CliPath is not null;
 
+    /// <summary>Ist HidHide da? Sonst den Download anbieten; false = noch nicht installiert.</summary>
+    public static bool OfferDownload(IWin32Window? owner)
+    {
+        if (IsInstalled)
+            return true;
+        if (Tr.Show(owner,
+                "Dafür wird das kostenlose Programm HidHide gebraucht (von den Machern von ViGEmBus).\n\n" +
+                "Jetzt die Download-Seite öffnen? Nach der Installation hier erneut klicken.",
+                "Doppelte Controller verhindern", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+            Process.Start(new ProcessStartInfo(Download) { UseShellExecute = true });
+        return false;
+    }
+
     /// <summary>Geplante Aufgabe (vom Installer angelegt, läuft als SYSTEM), die ohne UAC-Abfrage versteckt bzw. freigibt.</summary>
     public const string TaskName = "SKZ Connect HidHide";
 

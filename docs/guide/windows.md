@@ -75,6 +75,7 @@ After that, a single button press is enough next time. Up to 8 controllers work 
   **DualShock 4** (with motion data for Steam and emulators). Per controller: card › Settings › Buttons ›
   *Appears as*.
 - *A/B/X/Y layout*: Xbox (by position, the bottom button is A) or Nintendo (by label).
+- Controllers that Steam supports itself can also stay as they are: see [What do games see?](#what-do-games-see).
 - Games normally see Xbox controllers directly. SKZ Connect shows battery and player slot and adds keyboard, mouse and
   macro mappings.
 - **Mapping for Xbox controllers in games** (off by default): games then see a virtual controller instead of the original –
@@ -86,9 +87,13 @@ After that, a single button press is enough next time. Up to 8 controllers work 
 - *Button layout* page: Every button can trigger a controller button, a keyboard shortcut, a mouse button, turbo or a
   macro, including ready-made presets such as screenshot, Xbox Game Bar, volume or microphone mute. The keyboard icon
   next to a button assigns it by pressing a key.
+- **Short, long, double:** A button can have up to three actions: short press, long press (from 0.4 seconds) and double
+  tap. If “Double tap” is assigned, the short action comes a moment later.
 - **Shift layer:** While a button set to “Shift layer” is held, the other buttons have a second mapping.
 - **Per-game profiles:** A profile applies automatically while one of its programs is in the foreground. Profiles can
   be exported and imported as files.
+- **Profile values:** Your own profile can also define what games see (original, Xbox 360 or DualShock 4), gyro as a stick
+  and values for sticks, triggers and vibration. Anything not set stays as usual.
 
 ## Sticks, triggers, vibration
 
@@ -123,6 +128,27 @@ After that, a single button press is enough next time. Up to 8 controllers work 
 - **Pairing data** (*Joy-Con, Wii & PlayStation* page): take over pairings from a Switch via Bluepick_RCM/hekate or export them for
   another PC, optionally with a password.
 
+## What do games see?
+
+The *What do games see?* page lists the controllers a game currently finds and marks duplicates. *Fix* hides the surplus
+originals.
+
+- **Original or virtual:**
+  - *Automatic* (default for new installations): Controllers that Steam supports itself (for example Switch 1 controllers,
+    DualShock 4 and DualSense) stay as they are. SKZ Connect does not hide them or create a virtual controller, but still
+    shows battery, connection and player slot. Switch 2 and Wii controllers get the virtual controller, as do all
+    controllers with a custom mapping or custom values, and all controllers if Steam is not installed.
+  - *Virtual controller*: always the virtual controller (default after updating from an older version).
+  - *Original*: always the original, where Windows provides it as a gamepad. Custom mappings then have no effect in games.
+  - Per controller: card › Settings › Buttons › *Appears as*.
+- Games without Steam often do not see originals. For those, choose *Virtual controller* or create a profile with its own
+  output.
+- **Connect automatically:** choose for each controller whether it connects by itself when Windows and SKZ Connect start and
+  on a button press. Controllers that are turned off wait for *Connect now*; Switch 2 controllers also connect with the
+  SYNC button. Xbox controllers are connected by Windows itself.
+- **Similar programs:** If DS4Windows, BetterJoy, reWASD or a similar program runs alongside SKZ Connect, a message appears
+  (can be turned off).
+
 ## Avoiding duplicate controllers
 
 Steam and many games support Switch 1, NSO and USB controllers, PlayStation controllers and wired pads themselves and
@@ -130,7 +156,9 @@ would otherwise see them twice.
 
 - *General › Output › Hide original controllers* (on by default) hides them with HidHide. With the setup version this
   works without a prompt via the scheduled task; in the portable version Windows asks once for administrator rights.
-  If Steam is already running, restart Steam once.
+- With the setup version, SKZ Connect hides the original before the virtual controller is created and re-announces it so
+  that a running Steam releases it too. Restart Steam once only if a message asks you to.
+- Controllers that stay original are not hidden.
 - Turning it off makes the controllers hidden by SKZ Connect visible again. They stay hidden when you exit the program.
 - To release a single controller: *card › Settings › Extras › Make visible again*.
 - To do this later for one controller: card › Settings › Extras › *Shown twice?*.

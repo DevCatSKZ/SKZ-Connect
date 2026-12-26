@@ -101,6 +101,33 @@ internal sealed class TuningEditor : SettingsGroup
         Reload();
     }
 
+    /// <summary>Werte eines Profils (<see cref="ProfileValues"/>) statt einer Controller-Art. Im Profil „Standard“ gesperrt.</summary>
+    public TuningEditor(MappingContext context)
+    {
+        _settings = () => context.Settings;
+        _save = context.Save;
+        _profile = context;
+        static string Percent(int v) => $"{v} %";
+        Add("Stick-Totzone", Glyph.Stick, 0, 30, 1, 100f, Percent, v => v.StickDeadzone, s => s.StickDeadzone, (p, v) => p with { StickDeadzone = v });
+        Add("Stick-Kennlinie", Glyph.Sliders, 50, 250, 5, 100f, v => v == 100 ? "linear" : $"{v / 100f:0.00}",
+            v => v.StickCurve, s => s.StickCurve, (p, v) => p with { StickCurve = v });
+        Add("Trigger-Totzone", Glyph.Gauge, 0, 50, 1, 100f, Percent, v => v.TriggerDeadzone, s => s.TriggerDeadzone, (p, v) => p with { TriggerDeadzone = v });
+        Add("Trigger voll gedrückt ab", Glyph.Gauge, 50, 100, 1, 100f, Percent, v => v.TriggerFullAt, s => s.TriggerFullAt, (p, v) => p with { TriggerFullAt = v });
+        Add("Vibrationsstärke", Glyph.Vibrate, 0, 100, 5, 100f, Percent, v => v.RumbleStrength, s => s.RumbleStrength, (p, v) => p with { RumbleStrength = v });
+        Add("Gyro-Stick-Empfindlichkeit", Glyph.Rotate, 40, 600, 10, 1f, v => $"{v} °/s",
+            v => v.GyroStickFullSpeed, s => s.GyroStickFullSpeed, (p, v) => p with { GyroStickFullSpeed = v });
+        Add("Gyro-Maus-Geschwindigkeit", Glyph.Mouse, 2, 80, 1, 1f, v => $"{v}", v => v.GyroMouseSpeed, s => s.GyroMouseSpeed, (p, v) => p with { GyroMouseSpeed = v });
+        Reload();
+
+        void Add(string title, string glyph, int min, int max, int step, float scale, Func<int, string> format,
+            Func<ProfileValues, float?> own, Func<Settings, float> general, Func<ProfileValues, float?, ProfileValues> set) =>
+            this.Add(title, glyph, TuningParts.All, min, max, step, scale, format,
+                (_, _) => context.Profile?.Values is { } values ? own(values) : null, general, (_, _, v) => context.SetValues(p => set(p, v)));
+    }
+
+    /// <summary>Gesetzt = Werte des hier bearbeiteten Profils.</summary>
+    private readonly MappingContext? _profile;
+
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public ControllerKind Kind
     {
@@ -165,6 +192,7 @@ internal sealed class TuningEditor : SettingsGroup
         string general = e.Format(ToSlider(e, e.General(s)));
         e.Row.Description = own ? $"Eigener Wert · allgemein: {general}" : $"Allgemeiner Wert ({general}) – Regler verschieben für einen eigenen";
         e.Reset.Enabled = own;
+        e.Slider.Enabled = _profile is null || _profile.Profile is not null;
     }
 
     /// <summary>Werte neu einlesen (anderer Controller, Einstellungen neu geladen).</summary>

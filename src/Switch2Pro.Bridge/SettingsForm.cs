@@ -24,7 +24,7 @@ internal sealed class SettingsForm : UiForm
     private bool _loading;
 
     // ---------- Seiten und Navigation ----------
-    public const int PageControllers = 0, PageMapping = 1, PageSticks = 2, PageGyro = 3, PageJoyCon = 4, PageGeneral = 5;
+    public const int PageControllers = 0, PageMapping = 1, PageSticks = 2, PageGyro = 3, PageJoyCon = 4, PageGeneral = 5, PageGames = 6;
     private readonly List<(NavItem Nav, Control Page, List<NavSubItem> Subs)> _pages = [];
     private readonly Panel _host = new() { Dock = DockStyle.Fill };
     private int _page = -1;
@@ -108,6 +108,10 @@ internal sealed class SettingsForm : UiForm
     private readonly ComboBox _mapKind = Combo(300);
     private readonly Segmented _layer = new("Normal", "Shift-Ebene");
     private readonly MappingEditor _mapEditor;
+    private readonly ComboBox _profileOutput = Combo(300, "Wie sonst", "Original", "Xbox 360", "DualShock 4");
+    private readonly ComboBox _profileGyro = Combo(300, "Wie sonst", "Aus (nur per Taste „Gyro-Stick“)", "Immer", "Beim Zielen (solange ZL / LT gedrückt)");
+    private readonly TuningEditor _profileValues;
+    private readonly GameViewPage _games;
     private readonly List<ControllerKind> _mapKinds = [], _tuneKinds = [];
 
     public SettingsForm(Settings settings, Action<bool> changed, ControllerManager? manager, Action? wiiPairing = null, Action? pairingData = null)
@@ -121,6 +125,8 @@ internal sealed class SettingsForm : UiForm
         _overview = new ControllerOverview(manager, () => _settings, _mapping, OverviewSaved, page => SelectPage(page), wiiPairing);
         _mapEditor = new MappingEditor(_mapping, ControllerKind.Pro2);
         _tuning = new TuningEditor(() => _settings, () => _changed(false), ControllerKind.Pro2);
+        _profileValues = new TuningEditor(_mapping);
+        _games = new GameViewPage(manager, () => _settings, () => _changed(false));
 
         Text = "SKZ Connect";
         StartPosition = FormStartPosition.CenterScreen;
@@ -138,6 +144,7 @@ internal sealed class SettingsForm : UiForm
         AddPage("Gyro & Maus", Glyph.Rotate, BuildGyroPage());
         AddPage("Joy-Con, Wii & PlayStation", Glyph.Swap, BuildJoyConPage());
         AddPage("Allgemein", Glyph.Settings, BuildGeneralPage());
+        AddPage("Was sehen Spiele?", Glyph.Eye, _games);
 
         WireEvents();
         RefreshControllerSubs();
@@ -348,6 +355,12 @@ internal sealed class SettingsForm : UiForm
             Row("Ebene", "Die Shift-Ebene gilt, solange eine Taste mit „Shift-Ebene“ gehalten wird.", _layer, Glyph.Layers));
         page.Content.Controls.Add(new Heading("Tasten"));
         page.Content.Controls.Add(_mapEditor);
+        page.AddGroup("Werte des Profils",
+            Row("Spiele sehen", "Nur in eigenen Profilen einstellbar. Gilt, solange eines der Programme läuft, auch wenn du kurz auf den Desktop wechselst.",
+                _profileOutput, Glyph.Eye),
+            Row("Gyro als rechter Stick", "Zum Beispiel nur im Shooter „Beim Zielen“.", _profileGyro, Glyph.Rotate));
+        page.Content.Controls.Add(new Panel { Height = UiScale.Px(8), BackColor = Theme.Backdrop });
+        page.Content.Controls.Add(_profileValues);
         return page;
     }
 
@@ -767,6 +780,8 @@ internal sealed class SettingsForm : UiForm
         RefreshControllerSubs();
         if (_page == PageControllers)
             _overview.UpdateView();
+        else if (_page == PageGames)
+            _games.UpdateView();
         else if (_page == PageMapping)
         {
             var player = _manager?.Players.FirstOrDefault(p => p.Kind == _mapEditor.Kind);
@@ -867,6 +882,14 @@ internal sealed class SettingsForm : UiForm
         };
         _profileNew.Click += (_, _) => NewProfile();
         _programs.Validated += (_, _) => SavePrograms();
+        _profileOutput.SelectedIndexChanged += (_, _) => Apply(() => _mapping.SetValues(v => v with
+        {
+            Output = _profileOutput.SelectedIndex switch { 1 => ProfileOutput.Original, 2 => ProfileOutput.Xbox360, 3 => ProfileOutput.DualShock4, _ => null },
+        }), output: true);
+        _profileGyro.SelectedIndexChanged += (_, _) => Apply(() => _mapping.SetValues(v => v with
+        {
+            GyroStick = _profileGyro.SelectedIndex > 0 ? (GyroStickMode)(_profileGyro.SelectedIndex - 1) : null,
+        }));
         _programAdd.Click += (_, _) => AddProgram();
         _layer.SelectedIndexChanged += (_, _) => { if (!_loading) _mapping.SetShift(_layer.SelectedIndex == 1); };
         _mapKind.SelectedIndexChanged += (_, _) =>
@@ -984,12 +1007,15 @@ internal sealed class SettingsForm : UiForm
         FillProfiles();
         _loading = false;
         _tuning.Reload();
+        _games.Reload();
     }
 
     private void RefreshTuning()
     {
-        if (!_loading)
-            _tuning.Reload();
+        if (_loading)
+            return;
+        _tuning.Reload();
+        _profileValues.Reload();
     }
 
     /// <summary>Controller-Auswahl: verbundene Controller zuerst (mit Hinweis), dann alle übrigen.</summary>
@@ -1065,6 +1091,11 @@ internal sealed class SettingsForm : UiForm
         _programs.Text = profile is null ? "" : string.Join(", ", profile.Programs);
         _programs.Enabled = _programAdd.Enabled = profile is not null;
         _profileMenu.Items[0].Enabled = _profileMenu.Items[1].Enabled = profile is not null;
+        _profileOutput.Enabled = _profileGyro.Enabled = profile is not null;
+        _profileOutput.SelectedIndex = profile?.Values?.Output switch
+            { ProfileOutput.Original => 1, ProfileOutput.Xbox360 => 2, ProfileOutput.DualShock4 => 3, _ => 0 };
+        _profileGyro.SelectedIndex = profile?.Values?.GyroStick is { } gyro ? (int)gyro + 1 : 0;
+        _profileValues.Reload();
         _programs.PlaceholderText = Tr.T(profile is null ? "Standard gilt für alle Programme" : "z. B. Cemu.exe, Ryujinx.exe");
         _loading = was;
     }
@@ -1093,6 +1124,7 @@ internal sealed class SettingsForm : UiForm
             Name = name,
             Buttons = Copy(current?.Buttons ?? _settings.Profiles),
             ShiftButtons = Copy(current?.ShiftButtons ?? _settings.ShiftProfiles),
+            Values = current?.Values,
         };
         Apply(() => _settings.NamedProfiles = [.. _settings.NamedProfiles, profile]);
         SelectProfile(name);
@@ -1285,12 +1317,12 @@ internal sealed class SettingsForm : UiForm
     private void EnableWidgetRows() =>
         _widgetOnTop.Enabled = _widgetCompact.Enabled = _widgetOpacity.Enabled = _widget.Checked;
 
-    private void Apply(Action change)
+    private void Apply(Action change, bool output = false)
     {
         if (_loading)
             return;
         change();
-        _changed(false);
+        _changed(output);
     }
 
     /// <summary>
@@ -1420,6 +1452,8 @@ internal sealed class SettingsForm : UiForm
         HiddenDevices = current.HiddenDevices,
         KeepVisible = current.KeepVisible,
         HidHideVersion = current.HidHideVersion,
+        GamesSee = GameView.Automatic, // wie nach einer neuen Installation
+        GameViewHintShown = current.GameViewHintShown,
         ConsoleHintShown = current.ConsoleHintShown,
         AutostartConfigured = current.AutostartConfigured,
         Theme = current.Theme,

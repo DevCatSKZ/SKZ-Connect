@@ -123,6 +123,7 @@ internal sealed class ControllerWidget : Form
         };
         string output = links.Any(l => l.Native)
             ? Tr.T("nativ")
+            : player.Original ? Tr.T("Original")
             : player.Output == OutputMode.DualShock4 ? "DualShock 4" : "Xbox 360";
         return new Row(player.Index + 1, Tr.T(player.DisplayName(settings)), via.Length > 0 ? $"{via}  ·  {output}" : output, battery, charging);
     }

@@ -672,6 +672,118 @@ internal static partial class Tr
             "Gli altri programmi vedono solo il controller virtuale. Una volta reso visibile, il controller originale lo resta anche alla connessione successiva.",
         ["Der Original-Controller bleibt versteckt (abgebrochen oder Fehler, Details im Protokoll)."] =
             "Il controller originale resta nascosto (annullato o errore, dettagli nel registro).",
+        ["Original"] =
+            "Originale",
+        ["lang"] =
+            "lungo",
+        ["doppelt"] =
+            "doppio",
+        ["👆  Kurz, lang, doppelt …"] =
+            "👆  Breve, lungo, doppio…",
+        ["Kurz, lang, doppelt"] =
+            "Breve, lungo, doppio",
+        ["Eine Taste, bis zu drei Aktionen. Ist „Doppelt tippen“ belegt, kommt die kurze Aktion einen Moment später, weil auf das zweite Tippen gewartet wird."] =
+            "Un tasto, fino a tre azioni. Se è assegnato « Doppio tocco », l'azione breve arriva un attimo dopo, perché si attende il secondo tocco.",
+        ["Kurz drücken"] =
+            "Pressione breve",
+        ["Lang drücken (ab 0,4 Sekunden)"] =
+            "Pressione lunga (da 0,4 secondi)",
+        ["Doppelt tippen"] =
+            "Doppio tocco",
+        ["Wie sonst"] =
+            "Come di solito",
+        ["Was sehen Spiele?"] =
+            "Cosa vedono i giochi?",
+        ["Werte des Profils"] =
+            "Valori del profilo",
+        ["Spiele sehen"] =
+            "I giochi vedono",
+        ["Nur in eigenen Profilen einstellbar. Gilt, solange eines der Programme läuft, auch wenn du kurz auf den Desktop wechselst."] =
+            "Regolabile solo nei profili propri. Vale finché uno dei programmi è in esecuzione, anche se passi un attimo al desktop.",
+        ["Zum Beispiel nur im Shooter „Beim Zielen“."] =
+            "Per esempio « Durante la mira » solo in uno sparatutto.",
+        ["Gyro-Stick-Empfindlichkeit"] =
+            "Sensibilità dello stick giroscopico",
+        ["Unterstützte Controller im Original lassen"] =
+            "Lasciare originali i controller supportati",
+        ["Neu: Controller, die Steam selbst kennt, können im Original bleiben. Klicken öffnet die Seite „Was sehen Spiele?“."] =
+            "Novità: i controller che Steam conosce già possono restare originali. Fai clic per aprire la pagina « Cosa vedono i giochi? ».",
+        ["Dieses Programm erzeugt ebenfalls virtuelle Controller. Neben SKZ Connect erscheinen Controller dann doppelt. Am besten nur eines von beiden laufen lassen."] =
+            "Anche questo programma crea controller virtuali. Insieme a SKZ Connect i controller appaiono due volte. È meglio usarne solo uno.",
+        ["Automatisch: Was Steam selbst kennt (Switch-1-Controller, DualShock 4, DualSense und viele andere), bleibt im Original. Switch-2- und Wii-Controller, eigene Belegungen und Werte bekommen den virtuellen Controller. Spiele ohne Steam sehen Originale oft nicht: Dafür „Virtueller Controller“ wählen oder ein Profil mit eigener Ausgabe anlegen."] =
+            "Automatico: ciò che Steam conosce già (controller Switch 1, DualShock 4, DualSense e molti altri) resta originale. I controller Switch 2 e Wii e le assegnazioni e i valori propri usano il controller virtuale. I giochi senza Steam spesso non vedono gli originali: in tal caso scegli « Controller virtuale » o crea un profilo con uscita propria.",
+        ["Automatisch"] =
+            "Automatico",
+        ["Virtueller Controller"] =
+            "Controller virtuale",
+        ["Beheben"] =
+            "Correggi",
+        ["Welche Controller Spiele und Steam gerade finden und welche sich von selbst verbinden."] =
+            "Quali controller trovano ora i giochi e Steam e quali si connettono da soli.",
+        ["Original oder virtuell"] =
+            "Originale o virtuale",
+        ["Kein Controller sichtbar"] =
+            "Nessun controller visibile",
+        ["Das sehen Spiele gerade"] =
+            "Cosa vedono ora i giochi",
+        ["Automatisch verbinden"] =
+            "Connessione automatica",
+        ["Welche Controller sich von selbst verbinden"] =
+            "Quali controller si connettono da soli",
+        ["Gilt beim Start von Windows und SKZ Connect und bei jedem Tastendruck. Ausgeschaltete Controller warten auf „Jetzt verbinden“. Switch-2-Controller verbinden sich auch mit der SYNC-Taste."] =
+            "Vale all'avvio di Windows e SKZ Connect e a ogni pressione di un tasto. I controller disattivati qui attendono « Connetti ora ». I controller Switch 2 si connettono anche con il tasto SYNC.",
+        ["Jetzt verbinden"] =
+            "Connetti ora",
+        ["Kein ähnliches Programm läuft"] =
+            "Nessun programma simile in esecuzione",
+        ["DS4Windows, BetterJoy, reWASD und andere machen aus demselben Controller ebenfalls einen virtuellen. Dann erscheint er doppelt."] =
+            "DS4Windows, BetterJoy, reWASD e altri trasformano anch'essi lo stesso controller in uno virtuale. Allora appare due volte.",
+        ["Ähnliche Programme"] =
+            "Programmi simili",
+        ["Vor ähnlichen Programmen warnen"] =
+            "Avvisa dei programmi simili",
+        ["Meldung, sobald eines davon neben SKZ Connect läuft."] =
+            "Notifica appena uno di essi è in esecuzione insieme a SKZ Connect.",
+        ["Virtueller DualShock 4 von SKZ Connect."] =
+            "DualShock 4 virtuale di SKZ Connect.",
+        ["Virtueller Xbox-360-Controller von SKZ Connect."] =
+            "Controller Xbox 360 virtuale di SKZ Connect.",
+        ["Windows und Steam kennen diesen Controller nicht."] =
+            "Windows e Steam non conoscono questo controller.",
+        ["Am Kabel kennt ihn nur Steam, und das nicht überall."] =
+            "Via cavo lo conosce solo Steam, e non ovunque.",
+        ["Steam ist nicht installiert, viele Spiele sähen das Original nicht."] =
+            "Steam non è installato, molti giochi non vedrebbero l'originale.",
+        ["Eigene Belegung und Werte wirken nur so."] =
+            "Assegnazioni e valori propri funzionano solo così.",
+        ["Original-Controller. SKZ Connect verwaltet ihn nur."] =
+            "Controller originale. SKZ Connect lo gestisce soltanto.",
+        ["Doppelt: das Original zusätzlich zum virtuellen Controller."] =
+            "Doppio: l'originale oltre al controller virtuale.",
+        ["Virtueller Controller eines anderen Programms."] =
+            "Controller virtuale di un altro programma.",
+        ["Wird von SKZ Connect nicht verwaltet."] =
+            "Non gestito da SKZ Connect.",
+        ["Ein Controller erscheint doppelt"] =
+            "Un controller appare due volte",
+        ["Mehrere Controller erscheinen doppelt"] =
+            "Più controller appaiono due volte",
+        ["Kein Controller erscheint doppelt"] =
+            "Nessun controller appare due volte",
+        ["Jetzt am Controller eine Taste drücken (eine Minute lang)"] =
+            "Premi ora un tasto sul controller (entro un minuto)",
+        ["Verbindet sich von selbst"] =
+            "Si connette da solo",
+        ["Wartet auf „Jetzt verbinden“"] =
+            "Attende « Connetti ora »",
+        ["Spiele sehen jetzt den Original-Controller."] =
+            "I giochi ora vedono il controller originale.",
+        ["Spiele sehen jetzt den virtuellen Controller."] =
+            "I giochi ora vedono il controller virtuale.",
+        ["Spiele sehen jetzt den virtuellen Controller, damit eigene Belegung und Werte wirken."] =
+            "I giochi ora vedono il controller virtuale, così assegnazioni e valori propri hanno effetto.",
+        ["Original-Controller nicht versteckt (Fehler, Details im Protokoll). Nachholen: Seite „Was sehen Spiele?“ → „Beheben“."] =
+            "Controller originale non nascosto (errore, dettagli nel registro). Per dopo: pagina « Cosa vedono i giochi? » → « Correggi ».",
         ["Doppelt angezeigt?"] = "Visualizzato due volte?",
         ["Versteckt den Original-Controller vor Steam und Spielen (HidHide) – sie sehen dann nur den virtuellen Controller."] =
             "Nasconde il controller originale a Steam e ai giochi (HidHide) – vedono solo il controller virtuale.",

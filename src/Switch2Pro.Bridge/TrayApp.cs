@@ -167,7 +167,14 @@ internal sealed class TrayApp : ApplicationContext
         UpdateTooltip();
         BuildMenu();
         SyncWidget();
-        _profileTimer.Tick += (_, _) => DetectProfile();
+        _profileTimer.Tick += (_, _) =>
+        {
+            DetectProfile();
+            if (++_ticks == HintAfterTicks)
+                ShowGameViewHint(firstRun);
+            else if (_ticks % SimilarProgramsTicks == SimilarProgramsStart)
+                CheckSimilarProgramsAsync().Forget("Ähnliche Programme suchen");
+        };
         _profileTimer.Start();
         _icon.BalloonTipClicked += (_, _) =>
         {
@@ -424,6 +431,7 @@ internal sealed class TrayApp : ApplicationContext
         _icon.ContextMenuStrip.ForeColor = Theme.Current.Text;
         _manager?.ApplyOutputMode(); // allgemein oder je Controller geändert – nur Abweichende werden neu angelegt
         _manager?.ApplyAccessOptions(before);
+        _manager?.ApplyGameView(retry: true);
         ApplyConnectNotify();
         if (_settingsForm is { IsDisposed: false } form)
             form.ReloadValues(); // sonst arbeitet das Fenster mit veralteten Profilen weiter
@@ -503,6 +511,7 @@ internal sealed class TrayApp : ApplicationContext
             if (_settingsWatcher is not null)
                 _settingsWatcher.EnableRaisingEvents = true;
         }
+        _manager?.ApplyGameView(); // eigene Belegung, Werte oder Ausgabe geändert: Passt noch, was Spiele sehen?
     }
 
     /// <summary>
@@ -530,9 +539,9 @@ internal sealed class TrayApp : ApplicationContext
         RefreshSettingsForm();
     }
 
-    private void SetPlayerOutput(Player player, OutputMode? mode)
+    private void SetPlayerOutput(Player player, OutputMode? mode, bool original = false)
     {
-        _manager?.SetPlayerOutput(player, mode);
+        _manager?.SetPlayerOutput(player, mode, original);
         RefreshSettingsForm();
     }
 
@@ -919,9 +928,12 @@ internal sealed class TrayApp : ApplicationContext
                 item.DropDownItems.Add(slots);
                 var own = player.Links.Select(l => _settings.OutputFor(l.Address)).FirstOrDefault(m => m is not null);
                 var appears = new ToolStripMenuItem("Erscheint als");
-                appears.DropDownItems.Add(Radio("Wie allgemein", own is null, () => SetPlayerOutput(player, null)));
+                bool original = ControllerManager.CanStayOriginal(player) && player.Links.Any(l => _settings.ViewFor(l.Address) == GameView.Original);
+                appears.DropDownItems.Add(Radio("Wie allgemein", own is null && !original, () => SetPlayerOutput(player, null)));
                 appears.DropDownItems.Add(Radio("Xbox 360", own == OutputMode.Xbox360, () => SetPlayerOutput(player, OutputMode.Xbox360)));
                 appears.DropDownItems.Add(Radio("DualShock 4", own == OutputMode.DualShock4, () => SetPlayerOutput(player, OutputMode.DualShock4)));
+                if (ControllerManager.CanStayOriginal(player))
+                    appears.DropDownItems.Add(Radio("Original", original, () => SetPlayerOutput(player, null, original: true)));
                 item.DropDownItems.Add(appears);
                 item.DropDownItems.Add("Trennen", null, (_, _) => _manager.Disconnect(player));
                 menu.Items.Add(item);
@@ -993,6 +1005,7 @@ internal sealed class TrayApp : ApplicationContext
     {
         _settings.ForcedProfile = name;
         SaveSettings();
+        _manager?.ApplyOutputMode(); // das Profil kann eine eigene Ausgabe haben
         Log.Info($"Profil: {(name is null ? "automatisch" : name == "" ? "Standard (fest)" : $"{name} (fest)")}");
     }
 
@@ -1002,8 +1015,13 @@ internal sealed class TrayApp : ApplicationContext
         if (_settings.NamedProfiles.Count == 0)
         {
             _settings.DetectedProfile = null;
+            SetRunningProfile(null);
             return;
         }
+        // Das Spiel läuft hinter einem anderen Fenster weiter: seine Ausgabe erst zurücknehmen, wenn es beendet ist.
+        if (_settings.RunningProfile is { } running && running != _settings.DetectedProfile && _ticks % 3 == 0
+            && !IsRunning(_settings.NamedProfiles.FirstOrDefault(p => p.Name == running)))
+            SetRunningProfile(null);
         string? exe = ForegroundProgram();
         if (exe is null || exe.Equals(Path.GetFileName(Environment.ProcessPath), StringComparison.OrdinalIgnoreCase))
             return; // eigenes Fenster (z. B. beim Bearbeiten der Profile): Profil beibehalten
@@ -1012,11 +1030,88 @@ internal sealed class TrayApp : ApplicationContext
             return;
         _settings.DetectedProfile = detected;
         Log.Info($"Programm im Vordergrund: {exe} → Profil {detected ?? "Standard"}");
+        if (detected is not null)
+            SetRunningProfile(detected);
         if (_settings.ForcedProfile is null)
         {
             _balloonUrl = null;
             Balloon(1500, "SKZ Connect", $"Profil „{detected ?? "Standard"}“ aktiv", ToolTipIcon.None);
         }
+    }
+
+    /// <summary>Profil, dessen Programm läuft: bestimmt die Ausgabe, wenn das Profil eine eigene hat.</summary>
+    private void SetRunningProfile(string? name)
+    {
+        if (_settings.RunningProfile == name)
+            return;
+        var before = _settings.ActiveOutput;
+        _settings.RunningProfile = name;
+        if (_settings.ActiveOutput == before)
+            return;
+        Log.Info($"Ausgabe laut Profil: {_settings.ActiveOutput?.ToString() ?? "wie eingestellt"}");
+        _manager?.ApplyOutputMode();
+        _manager?.ApplyGameView();
+    }
+
+    private static bool IsRunning(NamedProfile? profile)
+    {
+        foreach (string program in profile?.Programs ?? [])
+        {
+            var found = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(program));
+            foreach (var process in found)
+                process.Dispose();
+            if (found.Length > 0)
+                return true;
+        }
+        return false;
+    }
+
+    // ---------- Doppelte Controller ----------
+
+    /// <summary>Sekunden seit dem Start (Takt von <see cref="_profileTimer"/>).</summary>
+    private int _ticks;
+    private const int HintAfterTicks = 10, SimilarProgramsTicks = 30, SimilarProgramsStart = 5;
+
+    /// <summary>
+    /// Einmal nach dem Update von einer Version ohne diese Wahl: Vorhandene Einstellungen bleiben beim virtuellen Controller,
+    /// angeboten wird „Automatisch“.
+    /// </summary>
+    private void ShowGameViewHint(bool firstRun)
+    {
+        if (_settings.GameViewHintShown || _settings.LoadError is not null)
+            return;
+        bool useful = !firstRun && _settings.GamesSee == GameView.Virtual && Steam.IsInstalled;
+        _settings.GameViewHintShown = true;
+        SaveSettings();
+        if (!useful)
+            return;
+        _balloonUrl = null;
+        Balloon(8000, "Unterstützte Controller im Original lassen",
+            "Neu: Controller, die Steam selbst kennt, können im Original bleiben. Klicken öffnet die Seite „Was sehen Spiele?“.",
+            ToolTipIcon.Info, ShowGameView);
+    }
+
+    private void ShowGameView()
+    {
+        ShowSettings();
+        _settingsForm?.ShowPage(SettingsForm.PageGames);
+    }
+
+    /// <summary>Schon gemeldete Programme – je Programm eine Meldung, bis SKZ Connect neu startet.</summary>
+    private readonly HashSet<string> _warnedPrograms = [];
+
+    private async Task CheckSimilarProgramsAsync()
+    {
+        if (!_settings.WarnSimilarPrograms)
+            return;
+        var found = (await Task.Run(SimilarPrograms.Running)).Where(_warnedPrograms.Add).ToList(); // danach wieder auf dem UI-Thread
+        if (found.Count == 0)
+            return;
+        Log.Warn($"Ähnliches Programm läuft mit: {string.Join(", ", found)}");
+        _balloonUrl = null;
+        Balloon(8000, string.Join(", ", found),
+            "Dieses Programm erzeugt ebenfalls virtuelle Controller. Neben SKZ Connect erscheinen Controller dann doppelt. Am besten nur eines " +
+            "von beiden laufen lassen.", ToolTipIcon.Warning, ShowGameView);
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]

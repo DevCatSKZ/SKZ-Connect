@@ -672,6 +672,118 @@ internal static partial class Tr
             "ほかのプログラムには仮想コントローラーだけが見えます。再び表示すると、次回の接続後も元のコントローラーは表示されたままになります。",
         ["Der Original-Controller bleibt versteckt (abgebrochen oder Fehler, Details im Protokoll)."] =
             "元のコントローラーは非表示のままです（キャンセルまたはエラー、詳細はログを参照）。",
+        ["Original"] =
+            "元のコントローラー",
+        ["lang"] =
+            "長押し",
+        ["doppelt"] =
+            "ダブル",
+        ["👆  Kurz, lang, doppelt …"] =
+            "👆  短押し・長押し・ダブル…",
+        ["Kurz, lang, doppelt"] =
+            "短押し・長押し・ダブル",
+        ["Eine Taste, bis zu drei Aktionen. Ist „Doppelt tippen“ belegt, kommt die kurze Aktion einen Moment später, weil auf das zweite Tippen gewartet wird."] =
+            "1 つのボタンに最大 3 つの操作。「ダブルタップ」を割り当てると、2 回目のタップを待つため短押しの操作が少し遅れます。",
+        ["Kurz drücken"] =
+            "短押し",
+        ["Lang drücken (ab 0,4 Sekunden)"] =
+            "長押し（0.4 秒以上）",
+        ["Doppelt tippen"] =
+            "ダブルタップ",
+        ["Wie sonst"] =
+            "通常どおり",
+        ["Was sehen Spiele?"] =
+            "ゲームからの見え方",
+        ["Werte des Profils"] =
+            "プロファイルの値",
+        ["Spiele sehen"] =
+            "ゲームに見せるもの",
+        ["Nur in eigenen Profilen einstellbar. Gilt, solange eines der Programme läuft, auch wenn du kurz auf den Desktop wechselst."] =
+            "自分で作成したプロファイルでのみ設定できます。いずれかのプログラムの実行中は、一時的にデスクトップへ切り替えても有効です。",
+        ["Zum Beispiel nur im Shooter „Beim Zielen“."] =
+            "例：シューティングゲームのときだけ「照準時」。",
+        ["Gyro-Stick-Empfindlichkeit"] =
+            "ジャイロスティックの感度",
+        ["Unterstützte Controller im Original lassen"] =
+            "対応コントローラーをそのまま使う",
+        ["Neu: Controller, die Steam selbst kennt, können im Original bleiben. Klicken öffnet die Seite „Was sehen Spiele?“."] =
+            "新機能：Steam が対応しているコントローラーは元のまま使えます。クリックすると「ゲームからの見え方」ページが開きます。",
+        ["Dieses Programm erzeugt ebenfalls virtuelle Controller. Neben SKZ Connect erscheinen Controller dann doppelt. Am besten nur eines von beiden laufen lassen."] =
+            "このプログラムも仮想コントローラーを作成します。SKZ Connect と同時に使うとコントローラーが二重に表示されます。どちらか一方だけの使用をおすすめします。",
+        ["Automatisch: Was Steam selbst kennt (Switch-1-Controller, DualShock 4, DualSense und viele andere), bleibt im Original. Switch-2- und Wii-Controller, eigene Belegungen und Werte bekommen den virtuellen Controller. Spiele ohne Steam sehen Originale oft nicht: Dafür „Virtueller Controller“ wählen oder ein Profil mit eigener Ausgabe anlegen."] =
+            "自動：Steam が対応しているもの（Switch 1 のコントローラー、DualShock 4、DualSense など）は元のまま使います。Switch 2 と Wii のコントローラー、独自の割り当てや値には仮想コントローラーを使います。Steam を使わないゲームでは元のコントローラーが見えないことがあります。その場合は「仮想コントローラー」を選ぶか、出力を指定したプロファイルを作成してください。",
+        ["Automatisch"] =
+            "自動",
+        ["Virtueller Controller"] =
+            "仮想コントローラー",
+        ["Beheben"] =
+            "修正",
+        ["Welche Controller Spiele und Steam gerade finden und welche sich von selbst verbinden."] =
+            "ゲームと Steam が現在認識しているコントローラーと、自動で接続するコントローラー。",
+        ["Original oder virtuell"] =
+            "元のコントローラーか仮想か",
+        ["Kein Controller sichtbar"] =
+            "見えるコントローラーはありません",
+        ["Das sehen Spiele gerade"] =
+            "現在ゲームに見えているもの",
+        ["Automatisch verbinden"] =
+            "自動接続",
+        ["Welche Controller sich von selbst verbinden"] =
+            "自動で接続するコントローラー",
+        ["Gilt beim Start von Windows und SKZ Connect und bei jedem Tastendruck. Ausgeschaltete Controller warten auf „Jetzt verbinden“. Switch-2-Controller verbinden sich auch mit der SYNC-Taste."] =
+            "Windows と SKZ Connect の起動時、およびボタンを押したときに適用されます。ここでオフにしたコントローラーは「今すぐ接続」を待ちます。Switch 2 のコントローラーは SYNC ボタンでも接続できます。",
+        ["Jetzt verbinden"] =
+            "今すぐ接続",
+        ["Kein ähnliches Programm läuft"] =
+            "類似プログラムは動作していません",
+        ["DS4Windows, BetterJoy, reWASD und andere machen aus demselben Controller ebenfalls einen virtuellen. Dann erscheint er doppelt."] =
+            "DS4Windows、BetterJoy、reWASD なども同じコントローラーから仮想コントローラーを作成します。その場合は二重に表示されます。",
+        ["Ähnliche Programme"] =
+            "類似プログラム",
+        ["Vor ähnlichen Programmen warnen"] =
+            "類似プログラムを警告する",
+        ["Meldung, sobald eines davon neben SKZ Connect läuft."] =
+            "いずれかが SKZ Connect と同時に動作すると通知します。",
+        ["Virtueller DualShock 4 von SKZ Connect."] =
+            "SKZ Connect の仮想 DualShock 4。",
+        ["Virtueller Xbox-360-Controller von SKZ Connect."] =
+            "SKZ Connect の仮想 Xbox 360 コントローラー。",
+        ["Windows und Steam kennen diesen Controller nicht."] =
+            "Windows と Steam はこのコントローラーに対応していません。",
+        ["Am Kabel kennt ihn nur Steam, und das nicht überall."] =
+            "ケーブル接続では Steam のみが対応し、すべての環境ではありません。",
+        ["Steam ist nicht installiert, viele Spiele sähen das Original nicht."] =
+            "Steam がインストールされていないため、多くのゲームで元のコントローラーが見えません。",
+        ["Eigene Belegung und Werte wirken nur so."] =
+            "独自の割り当てと値はこの方法でのみ有効です。",
+        ["Original-Controller. SKZ Connect verwaltet ihn nur."] =
+            "元のコントローラー。SKZ Connect は管理のみ行います。",
+        ["Doppelt: das Original zusätzlich zum virtuellen Controller."] =
+            "二重：仮想コントローラーに加えて元のコントローラーも見えています。",
+        ["Virtueller Controller eines anderen Programms."] =
+            "別のプログラムの仮想コントローラー。",
+        ["Wird von SKZ Connect nicht verwaltet."] =
+            "SKZ Connect では管理されていません。",
+        ["Ein Controller erscheint doppelt"] =
+            "1 台のコントローラーが二重に見えています",
+        ["Mehrere Controller erscheinen doppelt"] =
+            "複数のコントローラーが二重に見えています",
+        ["Kein Controller erscheint doppelt"] =
+            "二重に見えるコントローラーはありません",
+        ["Jetzt am Controller eine Taste drücken (eine Minute lang)"] =
+            "コントローラーのボタンを押してください（1 分以内）",
+        ["Verbindet sich von selbst"] =
+            "自動で接続します",
+        ["Wartet auf „Jetzt verbinden“"] =
+            "「今すぐ接続」を待っています",
+        ["Spiele sehen jetzt den Original-Controller."] =
+            "ゲームには元のコントローラーが見えるようになりました。",
+        ["Spiele sehen jetzt den virtuellen Controller."] =
+            "ゲームには仮想コントローラーが見えるようになりました。",
+        ["Spiele sehen jetzt den virtuellen Controller, damit eigene Belegung und Werte wirken."] =
+            "独自の割り当てと値を有効にするため、ゲームには仮想コントローラーが見えるようになりました。",
+        ["Original-Controller nicht versteckt (Fehler, Details im Protokoll). Nachholen: Seite „Was sehen Spiele?“ → „Beheben“."] =
+            "元のコントローラーは隠されていません（エラー、詳細はログを参照）。後で行う場合：「ゲームからの見え方」ページ →「修正」。",
         ["Doppelt angezeigt?"] = "二重表示？",
         ["Versteckt den Original-Controller vor Steam und Spielen (HidHide) – sie sehen dann nur den virtuellen Controller."] =
             "元のコントローラーを Steam とゲームから隠します（HidHide）– 仮想コントローラーのみが見えます。",

@@ -162,6 +162,24 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   nur, was noch auf HidHides Liste steht – die Neuinstallation verliert sie meist; die Controller werden beim Verbinden neu versteckt
   (mit der Aufgabe ohne Abfrage).
 
+### 2.4b Original oder virtueller Controller (`GameVisibility`)
+- Grundsatz: Was Windows oder Steam selbst richtig unterstützen, bildet SKZ Connect nicht nach. `Settings.GamesSee`:
+  `Automatic` (Standard bei neuen Installationen), `Virtual` (bleibt nach einem Update), `Original`. Je Controller
+  `ControllerViews` bzw. eine eigene Ausgabeart (= virtuell), im Profil `ProfileValues.Output` (hat Vorrang).
+- `Automatic` lässt das Original stehen, wenn Steam installiert ist, der Controller klassisch über Bluetooth oder USB
+  verbunden ist und nichts den virtuellen Controller braucht (`NeedsVirtual`: Belegung, Werte, Kalibrierung, Gyro-Stick,
+  Flick-Stick, auch in Profilen). Immer virtuell: alles über Bluetooth LE, Wii und Switch 2 am Kabel.
+- Im Original gibt es kein ViGEm-Pad und kein Verstecken; Akku, Spielerplatz und Tastatur-/Maus-Aktionen auf
+  Zusatztasten bleiben. Ein Joy-Con-Paar wird gemeinsam entschieden.
+- **Reihenfolge** (`ControllerManager.PrepareAsync`): Vor dem Öffnen wird das Original versteckt oder freigegeben und
+  danach neu angemeldet (`DeviceRestart`), weil HidHide nur beim Öffnen filtert. Das geht nur mit der Aufgabe des
+  Installers; sonst folgt das Verstecken nach dem Verbinden. Lässt sich das Gerät nicht neu anmelden, bittet eine Meldung
+  um einen Neustart von Steam.
+- Ändern sich Einstellung, Profil oder Belegung, werden betroffene Controller still neu geöffnet und behalten ihren Platz.
+- **Seite „Was sehen Spiele?“** (`GameViewPage`, `GameControllers`): sichtbare Controller mit Grund, doppelte markiert,
+  „Beheben“. Dazu „Automatisch verbinden“ je Controller (`Settings.ManualConnect`) und die Warnung vor ähnlichen
+  Programmen (`SimilarPrograms`, Prüfung alle 30 s, `WarnSimilarPrograms`).
+
 ### 2.4 Kabel-Pads und Nachbauten
 - Kabel-Pads (HORI, PowerA, PDP, Turtle Beach, ZUIKI) werden an Hersteller-/Produktkennung erkannt (`WiredSwitchPad.Known`) und laufen als
   „Switch Pro Controller“ (gleiche Tasten, Grafik, Belegung) unter eigenem Namen – ohne Gyro/Vibration/LEDs.
@@ -326,6 +344,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 | `Shift` | Shift-Ebene, solange gehalten: andere Tasten bekommen ihre zweite Belegung |
 | `Turbo:A`, `Turbo:Key:Space` | Dauerfeuer im Takt `TurboRate` (Standard 12 Wechsel/s, beginnt mit „an“) |
 | `Macro:A 80, Pause 40, A 80` | Makro: bei jedem neuen Drücken einmal abgespielt |
+| `Multi:Short=A\|Long=B\|Double=Key:F5` | kurz, lang (ab 400 ms) und doppelt (zweites Tippen binnen 250 ms) mit eigener Aktion |
 
 - **Makro-Format**: Schritte durch Komma; je Schritt Tasten (mit `+` gleichzeitig) oder `Key:…` oder `Pause`/`Warten`,
   dann Dauer in ms (Standard 60, max. 5000), max. 64 Schritte. Abgespielt von `MacroPlayer` (Protocol) unter Windows,
@@ -339,6 +358,8 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
 ### 5.3 Profile
 - Benannte Profile mit Programmliste (EXE-Namen): automatisch aktiv, solange eines dieser Programme im Vordergrund ist
   (Prüfung jede Sekunde). Fest wählbar im Infobereich („Automatisch“, „Standard“, Profilname).
+- **Werte des Profils** (`ProfileValues`): Ausgabe (Original, Xbox 360, DualShock 4), Gyro-Stick und Werte für Sticks,
+  Trigger und Vibration. Die Ausgabe gilt, solange eines der Programme läuft, auch im Hintergrund.
 - Export/Import als `*.ncprofile.json` (ungültige Einträge werden beim Import verworfen).
 
 ---

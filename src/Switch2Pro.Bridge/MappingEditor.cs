@@ -100,6 +100,15 @@ internal sealed class MappingContext
         Changed?.Invoke();
     }
 
+    /// <summary>Werte des bearbeiteten Profils ändern (nichts bei „Standard“). Der Aufrufer speichert.</summary>
+    public void SetValues(Func<ProfileValues, ProfileValues> change)
+    {
+        if (Profile is not { } profile)
+            return;
+        var values = change(profile.Values ?? new ProfileValues());
+        ReplaceProfile(profile, profile with { Values = values.IsEmpty ? null : values });
+    }
+
     public void ReplaceProfile(NamedProfile old, NamedProfile? replacement)
     {
         // Per Name suchen: nach einem Neuladen sind die Objekte andere, der Name bleibt.
@@ -147,6 +156,7 @@ internal static class MappingChoices
     public const string CaptureKeys = "\u0001capture";
     public const string ChooseTurbo = "\u0001turbo";
     public const string ChooseMacro = "\u0001macro";
+    public const string ChoosePresses = "\u0001presses";
     public static readonly Choice KeyboardChoice = new("⌨  Andere Taste / Tastenkombination aufnehmen …", CaptureKeys);
 
     /// <summary>Sonderaktionen und fertige Windows-Tastenkürzel.</summary>
@@ -164,6 +174,7 @@ internal static class MappingChoices
         yield return new Choice("✋  Gyro anhalten (solange gehalten, „Ratchet“)", nameof(SpecialAction.GyroPause));
         yield return new Choice("🔁  Turbo / Dauerfeuer …", ChooseTurbo);
         yield return new Choice("⏯  Makro (Tastenfolge) …", ChooseMacro);
+        yield return new Choice("👆  Kurz, lang, doppelt …", ChoosePresses);
         yield return new Choice("📷  Bildschirmfoto speichern (Win+Druck)", "Key:Win+Print");
         yield return new Choice("📷  Bildschirmausschnitt (Win+Umschalt+S)", "Key:Win+Shift+S");
         yield return new Choice("⏺  Letzte 30 Sekunden aufnehmen (Win+Alt+G)", "Key:Win+Alt+G");
@@ -216,11 +227,23 @@ internal static class MappingChoices
         var action = ButtonAction.Parse(text);
         return action switch
         {
+            { Presses: { } p } => $"👆  {Label(p.Short)}" + (p.Long == ButtonAction.Nothing ? "" : $"  ·  {Tr.T("lang")}: {Label(p.Long)}")
+                + (p.Double == ButtonAction.Nothing ? "" : $"  ·  {Tr.T("doppelt")}: {Label(p.Double)}"),
             { IsMacro: true } => $"⏯  Makro: {action.Macro}",
             { Turbo: true } => $"🔁  Turbo: {(action.IsKeyboard ? $"Taste {action.Keys}" : TargetNames.GetValueOrDefault(action.Target, action.Target.ToString()))}",
             { IsKeyboard: true } => $"⌨  Taste: {action.Keys}",
             _ => action.ToString(),
         };
+    }
+
+    /// <summary>Name einer einzelnen Aktion in der Sprache der Oberfläche.</summary>
+    public static string Label(ButtonAction action)
+    {
+        string text = action.ToString();
+        if (Presets(shiftLayer: false).FirstOrDefault(c => c.Action == text) is { } preset)
+            return preset.ToString();
+        return Tr.T(action is { IsKeyboard: false, IsMacro: false, Turbo: false, Special: SpecialAction.None } && TargetNames.TryGetValue(action.Target, out var name)
+            ? name : Describe(text));
     }
 }
 
@@ -662,12 +685,16 @@ internal sealed class MappingEditor : SettingsGroup
                 CaptureKey();
                 return;
             }
-            if (action is MappingChoices.ChooseTurbo or MappingChoices.ChooseMacro)
+            if (action is MappingChoices.ChooseTurbo or MappingChoices.ChooseMacro or MappingChoices.ChoosePresses)
             {
                 string? current = Context.ActionFor(Kind, Button);
-                string? result = action == MappingChoices.ChooseTurbo
-                    ? TurboDialog.Ask(Context.Owner()!, label, current)
-                    : MacroDialog.Ask(Context.Owner()!, label, current);
+                string? result = action switch
+                {
+                    MappingChoices.ChooseTurbo => TurboDialog.Ask(Context.Owner()!, label, current),
+                    MappingChoices.ChooseMacro => MacroDialog.Ask(Context.Owner()!, label, current),
+                    _ => PressDialog.Ask(Context.Owner()!, label,
+                        current is null ? ButtonAction.Gamepad(Mapping.DefaultTarget(Button, Context.Settings.Layout, Kind)) : ButtonAction.Parse(current)),
+                };
                 if (result is null)
                     return;
                 action = result;

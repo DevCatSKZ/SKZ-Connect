@@ -430,6 +430,9 @@ public sealed class Settings
     /// <summary>Hinweis auf „Automatisch“ wurde schon einmal gezeigt.</summary>
     public bool GameViewHintShown { get; set; }
 
+    /// <summary>Melden, wenn ein ähnliches Programm (DS4Windows, BetterJoy …) mitläuft?</summary>
+    public bool WarnSimilarPrograms { get; set; } = true;
+
     public GameView? ViewFor(string? address) =>
         address is not null && ControllerViews.TryGetValue(address, out var view) ? view : null;
 
@@ -788,6 +791,7 @@ public sealed class Settings
         GamesSee = other.GamesSee;
         ControllerViews = new Dictionary<string, GameView>(other.ControllerViews, StringComparer.OrdinalIgnoreCase);
         GameViewHintShown = other.GameViewHintShown;
+        WarnSimilarPrograms = other.WarnSimilarPrograms;
         ManualConnect = new Dictionary<string, string>(other.ManualConnect, StringComparer.OrdinalIgnoreCase);
         JoyConMouse = other.JoyConMouse;
         MouseSpeed = other.MouseSpeed;

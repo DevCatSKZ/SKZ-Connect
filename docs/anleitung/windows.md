@@ -73,6 +73,7 @@ Danach genügt beim nächsten Mal ein Tastendruck. Bis zu 8 Controller laufen gl
   oder **DualShock 4** (mit Bewegungsdaten für Steam und Emulatoren). Je Controller: Karte › Einstellungen › Tasten ›
   *Erscheint als*.
 - *Tastenanordnung A/B/X/Y*: Xbox (nach Position, die untere Taste ist A) oder Nintendo (nach Beschriftung).
+- Controller, die Steam selbst unterstützt, können auch im Original bleiben: siehe [Was sehen Spiele?](#was-sehen-spiele).
 - Xbox-Controller sehen Spiele normalerweise direkt. SKZ Connect zeigt Akku und Spielerplatz und ergänzt Tastatur-, Maus-
   und Makro-Belegungen.
 - **Belegung bei Xbox-Controllern im Spiel** (Standard aus): Spiele sehen dann statt des Originals einen virtuellen
@@ -84,9 +85,13 @@ Danach genügt beim nächsten Mal ein Tastendruck. Bis zu 8 Controller laufen gl
 - Seite *Tastenbelegung*: Jede Taste kann eine Controller-Taste, ein Tastatur-Kürzel, eine Maustaste, Turbo oder ein
   Makro auslösen, auch fertige Vorlagen wie Bildschirmfoto, Xbox Game Bar, Lautstärke oder Mikrofon stumm. Das
   Tastatur-Symbol neben einer Taste belegt sie per Tastendruck.
+- **Kurz, lang, doppelt:** Eine Taste kann bis zu drei Aktionen haben: kurz drücken, lang drücken (ab 0,4 Sekunden) und
+  doppelt tippen. Ist „Doppelt tippen“ belegt, kommt die kurze Aktion einen Moment später.
 - **Shift-Ebene:** Solange eine Taste mit „Shift-Ebene“ gehalten wird, haben die anderen Tasten eine zweite Belegung.
 - **Profile je Spiel:** Ein Profil gilt automatisch, solange eines seiner Programme im Vordergrund ist. Profile lassen
   sich als Datei exportieren und importieren.
+- **Werte des Profils:** Ein eigenes Profil kann zusätzlich festlegen, was Spiele sehen (Original, Xbox 360 oder
+  DualShock 4), dazu Gyro als Stick und Werte für Sticks, Trigger und Vibration. Was nicht gesetzt ist, gilt wie sonst.
 
 ## Sticks, Trigger, Vibration
 
@@ -121,14 +126,37 @@ Danach genügt beim nächsten Mal ein Tastendruck. Bis zu 8 Controller laufen gl
 - **Kopplungsdaten** (Seite *Joy-Con, Wii & PlayStation*): Kopplungen von einer Switch mit Bluepick_RCM/hekate übernehmen oder für
   einen anderen PC exportieren, wahlweise mit Passwort.
 
+## Was sehen Spiele?
+
+Die Seite *Was sehen Spiele?* listet die Controller auf, die ein Spiel gerade findet, und markiert doppelte. *Beheben*
+versteckt die überzähligen Originale.
+
+- **Original oder virtuell:**
+  - *Automatisch* (Standard bei neuen Installationen): Controller, die Steam selbst unterstützt (zum Beispiel
+    Switch-1-Controller, DualShock 4 und DualSense), bleiben im Original. SKZ Connect versteckt sie nicht und erzeugt keinen
+    virtuellen Controller, zeigt aber weiter Akku, Verbindung und Spielerplatz. Switch-2- und Wii-Controller bekommen den
+    virtuellen Controller, ebenso alle mit eigener Belegung oder eigenen Werten und alle, wenn Steam nicht installiert ist.
+  - *Virtueller Controller*: immer der virtuelle Controller (Standard nach einem Update von einer älteren Version).
+  - *Original*: immer das Original, wo Windows es als Gamepad bereitstellt. Eigene Belegungen wirken dann nicht im Spiel.
+  - Je Controller: Karte › Einstellungen › Tasten › *Erscheint als*.
+- Spiele ohne Steam sehen Originale oft nicht. Dafür *Virtueller Controller* wählen oder ein Profil mit eigener Ausgabe
+  anlegen.
+- **Automatisch verbinden:** je Controller einstellbar, ob er sich beim Start von Windows und SKZ Connect und bei einem
+  Tastendruck von selbst verbindet. Ausgeschaltete warten auf *Jetzt verbinden*; Switch-2-Controller verbinden sich auch
+  mit der SYNC-Taste. Xbox-Controller verbindet Windows selbst.
+- **Ähnliche Programme:** Läuft DS4Windows, BetterJoy, reWASD oder ein ähnliches Programm neben SKZ Connect, erscheint
+  eine Meldung (abschaltbar).
+
 ## Doppelte Controller vermeiden
 
 Steam und viele Spiele kennen Switch-1-, NSO- und USB-Controller, PlayStation-Controller und Kabel-Pads selbst und
 sähen sie sonst doppelt.
 
 - *Allgemein › Ausgabe › Original-Controller verstecken* (Standard an) versteckt sie mit HidHide. Mit dem Setup läuft
-  das ohne Rückfrage über die geplante Aufgabe, in der Portable-Version fragt Windows einmal nach Adminrechten. Läuft
-  Steam schon, Steam einmal neu starten.
+  das ohne Rückfrage über die geplante Aufgabe, in der Portable-Version fragt Windows einmal nach Adminrechten.
+- Mit dem Setup versteckt SKZ Connect das Original, bevor der virtuelle Controller entsteht, und meldet es neu an, damit
+  auch ein laufendes Steam es loslässt. Nur wenn eine Meldung dazu auffordert, Steam einmal neu starten.
+- Controller, die im Original bleiben, werden nicht versteckt.
 - Ausschalten macht die von SKZ Connect versteckten Controller wieder sichtbar. Beim Beenden bleiben sie versteckt.
 - Nur einen Controller freigeben: *Karte › Einstellungen › Extras › Wieder sichtbar machen*.
 - Nachholen für einen Controller: Karte › Einstellungen › Extras › *Doppelt angezeigt?*.

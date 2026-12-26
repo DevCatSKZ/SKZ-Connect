@@ -672,6 +672,118 @@ internal static partial class Tr
             "Os outros programas só veem o comando virtual. Depois de voltar a ficar visível, o comando original continua visível também na próxima ligação.",
         ["Der Original-Controller bleibt versteckt (abgebrochen oder Fehler, Details im Protokoll)."] =
             "O comando original continua oculto (cancelado ou erro, detalhes no registo).",
+        ["Original"] =
+            "Original",
+        ["lang"] =
+            "longo",
+        ["doppelt"] =
+            "duplo",
+        ["👆  Kurz, lang, doppelt …"] =
+            "👆  Curto, longo, duplo…",
+        ["Kurz, lang, doppelt"] =
+            "Curto, longo, duplo",
+        ["Eine Taste, bis zu drei Aktionen. Ist „Doppelt tippen“ belegt, kommt die kurze Aktion einen Moment später, weil auf das zweite Tippen gewartet wird."] =
+            "Um botão, até três ações. Se «Toque duplo» estiver atribuído, a ação curta chega um instante depois, porque se espera pelo segundo toque.",
+        ["Kurz drücken"] =
+            "Toque curto",
+        ["Lang drücken (ab 0,4 Sekunden)"] =
+            "Toque longo (a partir de 0,4 segundos)",
+        ["Doppelt tippen"] =
+            "Toque duplo",
+        ["Wie sonst"] =
+            "Como habitual",
+        ["Was sehen Spiele?"] =
+            "O que veem os jogos?",
+        ["Werte des Profils"] =
+            "Valores do perfil",
+        ["Spiele sehen"] =
+            "Os jogos veem",
+        ["Nur in eigenen Profilen einstellbar. Gilt, solange eines der Programme läuft, auch wenn du kurz auf den Desktop wechselst."] =
+            "Só disponível em perfis próprios. Aplica-se enquanto um dos programas estiver em execução, mesmo que mudes por instantes para o ambiente de trabalho.",
+        ["Zum Beispiel nur im Shooter „Beim Zielen“."] =
+            "Por exemplo, «Ao apontar» só num jogo de tiro.",
+        ["Gyro-Stick-Empfindlichkeit"] =
+            "Sensibilidade do stick giroscópico",
+        ["Unterstützte Controller im Original lassen"] =
+            "Manter originais os comandos suportados",
+        ["Neu: Controller, die Steam selbst kennt, können im Original bleiben. Klicken öffnet die Seite „Was sehen Spiele?“."] =
+            "Novo: os comandos que o Steam já reconhece podem continuar originais. Clica para abrir a página «O que veem os jogos?».",
+        ["Dieses Programm erzeugt ebenfalls virtuelle Controller. Neben SKZ Connect erscheinen Controller dann doppelt. Am besten nur eines von beiden laufen lassen."] =
+            "Este programa também cria comandos virtuais. Em conjunto com o SKZ Connect, os comandos aparecem em duplicado. O melhor é usar apenas um dos dois.",
+        ["Automatisch: Was Steam selbst kennt (Switch-1-Controller, DualShock 4, DualSense und viele andere), bleibt im Original. Switch-2- und Wii-Controller, eigene Belegungen und Werte bekommen den virtuellen Controller. Spiele ohne Steam sehen Originale oft nicht: Dafür „Virtueller Controller“ wählen oder ein Profil mit eigener Ausgabe anlegen."] =
+            "Automático: o que o Steam já reconhece (comandos da Switch 1, DualShock 4, DualSense e muitos outros) continua original. Os comandos da Switch 2 e da Wii e as atribuições e valores próprios usam o comando virtual. Os jogos sem Steam muitas vezes não veem os originais: escolhe então «Comando virtual» ou cria um perfil com saída própria.",
+        ["Automatisch"] =
+            "Automático",
+        ["Virtueller Controller"] =
+            "Comando virtual",
+        ["Beheben"] =
+            "Corrigir",
+        ["Welche Controller Spiele und Steam gerade finden und welche sich von selbst verbinden."] =
+            "Que comandos os jogos e o Steam encontram agora e quais se ligam sozinhos.",
+        ["Original oder virtuell"] =
+            "Original ou virtual",
+        ["Kein Controller sichtbar"] =
+            "Nenhum comando visível",
+        ["Das sehen Spiele gerade"] =
+            "O que os jogos veem agora",
+        ["Automatisch verbinden"] =
+            "Ligar automaticamente",
+        ["Welche Controller sich von selbst verbinden"] =
+            "Que comandos se ligam sozinhos",
+        ["Gilt beim Start von Windows und SKZ Connect und bei jedem Tastendruck. Ausgeschaltete Controller warten auf „Jetzt verbinden“. Switch-2-Controller verbinden sich auch mit der SYNC-Taste."] =
+            "Aplica-se ao iniciar o Windows e o SKZ Connect e a cada toque num botão. Os comandos desativados aqui esperam por «Ligar agora». Os comandos da Switch 2 também se ligam com o botão SYNC.",
+        ["Jetzt verbinden"] =
+            "Ligar agora",
+        ["Kein ähnliches Programm läuft"] =
+            "Nenhum programa semelhante em execução",
+        ["DS4Windows, BetterJoy, reWASD und andere machen aus demselben Controller ebenfalls einen virtuellen. Dann erscheint er doppelt."] =
+            "O DS4Windows, o BetterJoy, o reWASD e outros também transformam o mesmo comando num virtual. Nesse caso aparece em duplicado.",
+        ["Ähnliche Programme"] =
+            "Programas semelhantes",
+        ["Vor ähnlichen Programmen warnen"] =
+            "Avisar sobre programas semelhantes",
+        ["Meldung, sobald eines davon neben SKZ Connect läuft."] =
+            "Aviso assim que um deles estiver em execução com o SKZ Connect.",
+        ["Virtueller DualShock 4 von SKZ Connect."] =
+            "DualShock 4 virtual do SKZ Connect.",
+        ["Virtueller Xbox-360-Controller von SKZ Connect."] =
+            "Comando virtual da Xbox 360 do SKZ Connect.",
+        ["Windows und Steam kennen diesen Controller nicht."] =
+            "O Windows e o Steam não reconhecem este comando.",
+        ["Am Kabel kennt ihn nur Steam, und das nicht überall."] =
+            "Por cabo só o Steam o reconhece, e não em todo o lado.",
+        ["Steam ist nicht installiert, viele Spiele sähen das Original nicht."] =
+            "O Steam não está instalado e muitos jogos não veriam o original.",
+        ["Eigene Belegung und Werte wirken nur so."] =
+            "As atribuições e valores próprios só funcionam assim.",
+        ["Original-Controller. SKZ Connect verwaltet ihn nur."] =
+            "Comando original. O SKZ Connect apenas o gere.",
+        ["Doppelt: das Original zusätzlich zum virtuellen Controller."] =
+            "Duplicado: o original além do comando virtual.",
+        ["Virtueller Controller eines anderen Programms."] =
+            "Comando virtual de outro programa.",
+        ["Wird von SKZ Connect nicht verwaltet."] =
+            "Não é gerido pelo SKZ Connect.",
+        ["Ein Controller erscheint doppelt"] =
+            "Um comando aparece em duplicado",
+        ["Mehrere Controller erscheinen doppelt"] =
+            "Vários comandos aparecem em duplicado",
+        ["Kein Controller erscheint doppelt"] =
+            "Nenhum comando aparece em duplicado",
+        ["Jetzt am Controller eine Taste drücken (eine Minute lang)"] =
+            "Prime agora um botão no comando (durante um minuto)",
+        ["Verbindet sich von selbst"] =
+            "Liga-se sozinho",
+        ["Wartet auf „Jetzt verbinden“"] =
+            "Espera por «Ligar agora»",
+        ["Spiele sehen jetzt den Original-Controller."] =
+            "Os jogos veem agora o comando original.",
+        ["Spiele sehen jetzt den virtuellen Controller."] =
+            "Os jogos veem agora o comando virtual.",
+        ["Spiele sehen jetzt den virtuellen Controller, damit eigene Belegung und Werte wirken."] =
+            "Os jogos veem agora o comando virtual, para que as tuas atribuições e valores tenham efeito.",
+        ["Original-Controller nicht versteckt (Fehler, Details im Protokoll). Nachholen: Seite „Was sehen Spiele?“ → „Beheben“."] =
+            "Comando original não ocultado (erro, detalhes no registo). Para fazer depois: página «O que veem os jogos?» → «Corrigir».",
         ["Doppelt angezeigt?"] = "Aparece em duplicado?",
         ["Versteckt den Original-Controller vor Steam und Spielen (HidHide) – sie sehen dann nur den virtuellen Controller."] =
             "Oculta o comando original do Steam e dos jogos (HidHide) – passam a ver apenas o comando virtual.",

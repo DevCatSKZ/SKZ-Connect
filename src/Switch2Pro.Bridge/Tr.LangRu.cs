@@ -672,6 +672,118 @@ internal static partial class Tr
             "Другие программы видят только виртуальный контроллер. Если снова сделать исходный контроллер видимым, он останется видимым и при следующем подключении.",
         ["Der Original-Controller bleibt versteckt (abgebrochen oder Fehler, Details im Protokoll)."] =
             "Исходный контроллер остаётся скрытым (отменено или ошибка, подробности в журнале).",
+        ["Original"] =
+            "Оригинал",
+        ["lang"] =
+            "долго",
+        ["doppelt"] =
+            "дважды",
+        ["👆  Kurz, lang, doppelt …"] =
+            "👆  Коротко, долго, дважды…",
+        ["Kurz, lang, doppelt"] =
+            "Коротко, долго, дважды",
+        ["Eine Taste, bis zu drei Aktionen. Ist „Doppelt tippen“ belegt, kommt die kurze Aktion einen Moment später, weil auf das zweite Tippen gewartet wird."] =
+            "Одна кнопка, до трёх действий. Если назначено «Двойное нажатие», короткое действие срабатывает чуть позже, так как программа ждёт второго нажатия.",
+        ["Kurz drücken"] =
+            "Короткое нажатие",
+        ["Lang drücken (ab 0,4 Sekunden)"] =
+            "Долгое нажатие (от 0,4 секунды)",
+        ["Doppelt tippen"] =
+            "Двойное нажатие",
+        ["Wie sonst"] =
+            "Как обычно",
+        ["Was sehen Spiele?"] =
+            "Что видят игры?",
+        ["Werte des Profils"] =
+            "Значения профиля",
+        ["Spiele sehen"] =
+            "Игры видят",
+        ["Nur in eigenen Profilen einstellbar. Gilt, solange eines der Programme läuft, auch wenn du kurz auf den Desktop wechselst."] =
+            "Настраивается только в собственных профилях. Действует, пока запущена одна из программ, даже если ненадолго перейти на рабочий стол.",
+        ["Zum Beispiel nur im Shooter „Beim Zielen“."] =
+            "Например, «При прицеливании» только в шутере.",
+        ["Gyro-Stick-Empfindlichkeit"] =
+            "Чувствительность гиро-стика",
+        ["Unterstützte Controller im Original lassen"] =
+            "Оставлять поддерживаемые контроллеры как есть",
+        ["Neu: Controller, die Steam selbst kennt, können im Original bleiben. Klicken öffnet die Seite „Was sehen Spiele?“."] =
+            "Новое: контроллеры, которые Steam поддерживает сам, могут оставаться оригинальными. Нажмите, чтобы открыть страницу «Что видят игры?».",
+        ["Dieses Programm erzeugt ebenfalls virtuelle Controller. Neben SKZ Connect erscheinen Controller dann doppelt. Am besten nur eines von beiden laufen lassen."] =
+            "Эта программа тоже создаёт виртуальные контроллеры. Вместе с SKZ Connect контроллеры отображаются дважды. Лучше запускать только одну из них.",
+        ["Automatisch: Was Steam selbst kennt (Switch-1-Controller, DualShock 4, DualSense und viele andere), bleibt im Original. Switch-2- und Wii-Controller, eigene Belegungen und Werte bekommen den virtuellen Controller. Spiele ohne Steam sehen Originale oft nicht: Dafür „Virtueller Controller“ wählen oder ein Profil mit eigener Ausgabe anlegen."] =
+            "Автоматически: всё, что Steam поддерживает сам (контроллеры Switch 1, DualShock 4, DualSense и многие другие), остаётся оригинальным. Контроллеры Switch 2 и Wii, а также свои назначения и значения используют виртуальный контроллер. Игры без Steam часто не видят оригиналы: выберите для них «Виртуальный контроллер» или создайте профиль со своим выводом.",
+        ["Automatisch"] =
+            "Автоматически",
+        ["Virtueller Controller"] =
+            "Виртуальный контроллер",
+        ["Beheben"] =
+            "Исправить",
+        ["Welche Controller Spiele und Steam gerade finden und welche sich von selbst verbinden."] =
+            "Какие контроллеры сейчас видят игры и Steam и какие подключаются сами.",
+        ["Original oder virtuell"] =
+            "Оригинал или виртуальный",
+        ["Kein Controller sichtbar"] =
+            "Нет видимых контроллеров",
+        ["Das sehen Spiele gerade"] =
+            "Что игры видят сейчас",
+        ["Automatisch verbinden"] =
+            "Автоматическое подключение",
+        ["Welche Controller sich von selbst verbinden"] =
+            "Какие контроллеры подключаются сами",
+        ["Gilt beim Start von Windows und SKZ Connect und bei jedem Tastendruck. Ausgeschaltete Controller warten auf „Jetzt verbinden“. Switch-2-Controller verbinden sich auch mit der SYNC-Taste."] =
+            "Действует при запуске Windows и SKZ Connect и при каждом нажатии кнопки. Отключённые здесь контроллеры ждут команды «Подключить сейчас». Контроллеры Switch 2 подключаются и кнопкой SYNC.",
+        ["Jetzt verbinden"] =
+            "Подключить сейчас",
+        ["Kein ähnliches Programm läuft"] =
+            "Похожие программы не запущены",
+        ["DS4Windows, BetterJoy, reWASD und andere machen aus demselben Controller ebenfalls einen virtuellen. Dann erscheint er doppelt."] =
+            "DS4Windows, BetterJoy, reWASD и другие тоже создают из того же контроллера виртуальный. Тогда он отображается дважды.",
+        ["Ähnliche Programme"] =
+            "Похожие программы",
+        ["Vor ähnlichen Programmen warnen"] =
+            "Предупреждать о похожих программах",
+        ["Meldung, sobald eines davon neben SKZ Connect läuft."] =
+            "Уведомление, как только одна из них запущена вместе с SKZ Connect.",
+        ["Virtueller DualShock 4 von SKZ Connect."] =
+            "Виртуальный DualShock 4 от SKZ Connect.",
+        ["Virtueller Xbox-360-Controller von SKZ Connect."] =
+            "Виртуальный контроллер Xbox 360 от SKZ Connect.",
+        ["Windows und Steam kennen diesen Controller nicht."] =
+            "Windows и Steam не знают этот контроллер.",
+        ["Am Kabel kennt ihn nur Steam, und das nicht überall."] =
+            "По кабелю его знает только Steam, и не везде.",
+        ["Steam ist nicht installiert, viele Spiele sähen das Original nicht."] =
+            "Steam не установлен, многие игры не увидели бы оригинал.",
+        ["Eigene Belegung und Werte wirken nur so."] =
+            "Свои назначения и значения работают только так.",
+        ["Original-Controller. SKZ Connect verwaltet ihn nur."] =
+            "Оригинальный контроллер. SKZ Connect только управляет им.",
+        ["Doppelt: das Original zusätzlich zum virtuellen Controller."] =
+            "Дважды: оригинал вместе с виртуальным контроллером.",
+        ["Virtueller Controller eines anderen Programms."] =
+            "Виртуальный контроллер другой программы.",
+        ["Wird von SKZ Connect nicht verwaltet."] =
+            "Не управляется SKZ Connect.",
+        ["Ein Controller erscheint doppelt"] =
+            "Один контроллер отображается дважды",
+        ["Mehrere Controller erscheinen doppelt"] =
+            "Несколько контроллеров отображаются дважды",
+        ["Kein Controller erscheint doppelt"] =
+            "Ни один контроллер не отображается дважды",
+        ["Jetzt am Controller eine Taste drücken (eine Minute lang)"] =
+            "Нажмите кнопку на контроллере (в течение минуты)",
+        ["Verbindet sich von selbst"] =
+            "Подключается сам",
+        ["Wartet auf „Jetzt verbinden“"] =
+            "Ждёт «Подключить сейчас»",
+        ["Spiele sehen jetzt den Original-Controller."] =
+            "Игры теперь видят оригинальный контроллер.",
+        ["Spiele sehen jetzt den virtuellen Controller."] =
+            "Игры теперь видят виртуальный контроллер.",
+        ["Spiele sehen jetzt den virtuellen Controller, damit eigene Belegung und Werte wirken."] =
+            "Игры теперь видят виртуальный контроллер, чтобы работали ваши назначения и значения.",
+        ["Original-Controller nicht versteckt (Fehler, Details im Protokoll). Nachholen: Seite „Was sehen Spiele?“ → „Beheben“."] =
+            "Оригинальный контроллер не скрыт (ошибка, подробности в журнале). Позже: страница «Что видят игры?» → «Исправить».",
         ["Doppelt angezeigt?"] = "Отображается дважды?",
         ["Versteckt den Original-Controller vor Steam und Spielen (HidHide) – sie sehen dann nur den virtuellen Controller."] =
             "Скрывает оригинальный контроллер от Steam и игр (HidHide) – они видят только виртуальный контроллер.",

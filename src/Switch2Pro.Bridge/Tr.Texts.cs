@@ -672,6 +672,118 @@ internal static partial class Tr
             "Other programs only see the virtual controller. Once made visible again, the original controller also stays visible the next time it connects.",
         ["Der Original-Controller bleibt versteckt (abgebrochen oder Fehler, Details im Protokoll)."] =
             "The original controller stays hidden (cancelled or error, details in the log).",
+        ["Original"] =
+            "Original",
+        ["lang"] =
+            "long",
+        ["doppelt"] =
+            "double",
+        ["👆  Kurz, lang, doppelt …"] =
+            "👆  Short, long, double …",
+        ["Kurz, lang, doppelt"] =
+            "Short, long, double",
+        ["Eine Taste, bis zu drei Aktionen. Ist „Doppelt tippen“ belegt, kommt die kurze Aktion einen Moment später, weil auf das zweite Tippen gewartet wird."] =
+            "One button, up to three actions. If “Double tap” is assigned, the short action comes a moment later because the app waits for the second tap.",
+        ["Kurz drücken"] =
+            "Short press",
+        ["Lang drücken (ab 0,4 Sekunden)"] =
+            "Long press (from 0.4 seconds)",
+        ["Doppelt tippen"] =
+            "Double tap",
+        ["Wie sonst"] =
+            "As usual",
+        ["Was sehen Spiele?"] =
+            "What do games see?",
+        ["Werte des Profils"] =
+            "Profile values",
+        ["Spiele sehen"] =
+            "Games see",
+        ["Nur in eigenen Profilen einstellbar. Gilt, solange eines der Programme läuft, auch wenn du kurz auf den Desktop wechselst."] =
+            "Only available in your own profiles. Applies while one of the programs is running, even if you briefly switch to the desktop.",
+        ["Zum Beispiel nur im Shooter „Beim Zielen“."] =
+            "For example “When aiming” only in a shooter.",
+        ["Gyro-Stick-Empfindlichkeit"] =
+            "Gyro stick sensitivity",
+        ["Unterstützte Controller im Original lassen"] =
+            "Leave supported controllers as they are",
+        ["Neu: Controller, die Steam selbst kennt, können im Original bleiben. Klicken öffnet die Seite „Was sehen Spiele?“."] =
+            "New: controllers that Steam supports itself can stay as they are. Click to open the page “What do games see?”.",
+        ["Dieses Programm erzeugt ebenfalls virtuelle Controller. Neben SKZ Connect erscheinen Controller dann doppelt. Am besten nur eines von beiden laufen lassen."] =
+            "This program also creates virtual controllers. Alongside SKZ Connect, controllers then appear twice. It is best to run only one of the two.",
+        ["Automatisch: Was Steam selbst kennt (Switch-1-Controller, DualShock 4, DualSense und viele andere), bleibt im Original. Switch-2- und Wii-Controller, eigene Belegungen und Werte bekommen den virtuellen Controller. Spiele ohne Steam sehen Originale oft nicht: Dafür „Virtueller Controller“ wählen oder ein Profil mit eigener Ausgabe anlegen."] =
+            "Automatic: whatever Steam supports itself (Switch 1 controllers, DualShock 4, DualSense and many others) stays original. Switch 2 and Wii controllers, custom mappings and values get the virtual controller. Games without Steam often do not see originals: choose “Virtual controller” for them or create a profile with its own output.",
+        ["Automatisch"] =
+            "Automatic",
+        ["Virtueller Controller"] =
+            "Virtual controller",
+        ["Beheben"] =
+            "Fix",
+        ["Welche Controller Spiele und Steam gerade finden und welche sich von selbst verbinden."] =
+            "Which controllers games and Steam currently find and which ones connect by themselves.",
+        ["Original oder virtuell"] =
+            "Original or virtual",
+        ["Kein Controller sichtbar"] =
+            "No controller visible",
+        ["Das sehen Spiele gerade"] =
+            "What games see right now",
+        ["Automatisch verbinden"] =
+            "Connect automatically",
+        ["Welche Controller sich von selbst verbinden"] =
+            "Which controllers connect by themselves",
+        ["Gilt beim Start von Windows und SKZ Connect und bei jedem Tastendruck. Ausgeschaltete Controller warten auf „Jetzt verbinden“. Switch-2-Controller verbinden sich auch mit der SYNC-Taste."] =
+            "Applies when Windows and SKZ Connect start and on every button press. Controllers that are switched off here wait for “Connect now”. Switch 2 controllers also connect with the SYNC button.",
+        ["Jetzt verbinden"] =
+            "Connect now",
+        ["Kein ähnliches Programm läuft"] =
+            "No similar program is running",
+        ["DS4Windows, BetterJoy, reWASD und andere machen aus demselben Controller ebenfalls einen virtuellen. Dann erscheint er doppelt."] =
+            "DS4Windows, BetterJoy, reWASD and others also turn the same controller into a virtual one. It then appears twice.",
+        ["Ähnliche Programme"] =
+            "Similar programs",
+        ["Vor ähnlichen Programmen warnen"] =
+            "Warn about similar programs",
+        ["Meldung, sobald eines davon neben SKZ Connect läuft."] =
+            "Notification as soon as one of them runs alongside SKZ Connect.",
+        ["Virtueller DualShock 4 von SKZ Connect."] =
+            "Virtual DualShock 4 from SKZ Connect.",
+        ["Virtueller Xbox-360-Controller von SKZ Connect."] =
+            "Virtual Xbox 360 controller from SKZ Connect.",
+        ["Windows und Steam kennen diesen Controller nicht."] =
+            "Windows and Steam do not know this controller.",
+        ["Am Kabel kennt ihn nur Steam, und das nicht überall."] =
+            "By cable only Steam knows it, and not everywhere.",
+        ["Steam ist nicht installiert, viele Spiele sähen das Original nicht."] =
+            "Steam is not installed, so many games would not see the original.",
+        ["Eigene Belegung und Werte wirken nur so."] =
+            "Custom mapping and values only work this way.",
+        ["Original-Controller. SKZ Connect verwaltet ihn nur."] =
+            "Original controller. SKZ Connect only manages it.",
+        ["Doppelt: das Original zusätzlich zum virtuellen Controller."] =
+            "Twice: the original in addition to the virtual controller.",
+        ["Virtueller Controller eines anderen Programms."] =
+            "Virtual controller from another program.",
+        ["Wird von SKZ Connect nicht verwaltet."] =
+            "Not managed by SKZ Connect.",
+        ["Ein Controller erscheint doppelt"] =
+            "One controller appears twice",
+        ["Mehrere Controller erscheinen doppelt"] =
+            "Several controllers appear twice",
+        ["Kein Controller erscheint doppelt"] =
+            "No controller appears twice",
+        ["Jetzt am Controller eine Taste drücken (eine Minute lang)"] =
+            "Now press a button on the controller (within one minute)",
+        ["Verbindet sich von selbst"] =
+            "Connects by itself",
+        ["Wartet auf „Jetzt verbinden“"] =
+            "Waits for “Connect now”",
+        ["Spiele sehen jetzt den Original-Controller."] =
+            "Games now see the original controller.",
+        ["Spiele sehen jetzt den virtuellen Controller."] =
+            "Games now see the virtual controller.",
+        ["Spiele sehen jetzt den virtuellen Controller, damit eigene Belegung und Werte wirken."] =
+            "Games now see the virtual controller so that your own mapping and values take effect.",
+        ["Original-Controller nicht versteckt (Fehler, Details im Protokoll). Nachholen: Seite „Was sehen Spiele?“ → „Beheben“."] =
+            "Original controller not hidden (error, details in the log). To do it later: page “What do games see?” → “Fix”.",
         ["Doppelt angezeigt?"] = "Shown twice?",
         ["Versteckt den Original-Controller vor Steam und Spielen (HidHide) – sie sehen dann nur den virtuellen Controller."] =
             "Hides the original controller from Steam and games (HidHide) – they then only see the virtual controller.",

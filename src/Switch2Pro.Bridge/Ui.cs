@@ -1628,7 +1628,7 @@ internal sealed class TextField : Panel
 }
 
 /// <summary>Seite mit senkrechtem Bildlauf; Inhalt (StackPanel) in voller Breite bis zu einer Höchstbreite.</summary>
-internal sealed class ScrollPage : Panel
+internal class ScrollPage : Panel
 {
     public StackPanel Content { get; } = new() { Spacing = 0, Padding = new Padding(0, 0, 0, UiScale.Px(24)) };
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]

@@ -81,7 +81,42 @@ public sealed class Player : IAsyncDisposable
         }
     }
 
+    /// <summary>Verarbeitung der Reihe nach: Berichte kommen von mehreren Threads, dazu die Wiederholung.</summary>
+    private readonly object _process = new();
+    private Timer? _repeat;
+    private volatile bool _closed;
+    private const int RepeatMs = 10;
+
     public void OnState(IPadDevice source, ControllerState state)
+    {
+        lock (_process)
+            Process(source, state);
+    }
+
+    /// <summary>
+    /// Makros und „kurz, lang, doppelt“ laufen nach der Uhr weiter. Controller über den Kernel melden aber nur Änderungen –
+    /// solange etwas läuft, den letzten Stand erneut verarbeiten.
+    /// </summary>
+    private void ScheduleRepeat(IPadDevice source)
+    {
+        bool macros;
+        lock (_macros)
+            macros = _macros.Active;
+        _repeat?.Dispose();
+        _repeat = _closed || !macros && !_turbo.Pending ? null : new Timer(_ =>
+        {
+            lock (_process)
+            {
+                ControllerState? last;
+                lock (_lock)
+                    last = Devices.Contains(source) ? _states.GetValueOrDefault(source) : null;
+                if (last is not null && !_closed)
+                    Process(source, last);
+            }
+        }, null, RepeatMs, Timeout.Infinite);
+    }
+
+    private void Process(IPadDevice source, ControllerState state)
     {
         var settings = _settings();
         PadInput input;
@@ -144,6 +179,7 @@ public sealed class Player : IAsyncDisposable
         {
             Log.Error($"Spieler {Index + 1}: Ausgabe", e);
         }
+        ScheduleRepeat(source);
         lock (_lock)
             if (Devices.Contains(source)) // sonst stünde der Platz nach dem Leeren in DisposeAsync wieder als verbunden da
                 DsuServer.Instance?.Publish(Index, Mac, gamepad, input);
@@ -171,6 +207,7 @@ public sealed class Player : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        _closed = true;
         AttachOutput(null);
         List<IPadDevice> devices;
         lock (_lock)

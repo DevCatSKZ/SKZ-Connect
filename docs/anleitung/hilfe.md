@@ -23,9 +23,15 @@ Controller nach einem Fehlversuch 90 Sekunden in Ruhe; das Fenster versucht es t
 
 ### Steam oder ein Spiel zeigt einen Controller doppelt
 
-*Allgemein › Ausgabe › Original-Controller verstecken* einschalten, eine Windows-Abfrage bestätigen und Steam einmal
-neu starten. Für einen einzelnen Controller: Karte › Einstellungen › Extras › *Doppelt angezeigt?*. Fehlt HidHide,
-bietet *Allgemein* den Knopf *HidHide installieren …* an.
+Auf der Seite *Was sehen Spiele?* den Knopf *Beheben* anklicken und eine Windows-Abfrage bestätigen. Hilft das nicht,
+prüfen, ob *Allgemein › Ausgabe › Original-Controller verstecken* eingeschaltet ist, und Steam einmal neu starten. Läuft
+daneben DS4Windows, BetterJoy oder reWASD, nur eines der Programme verwenden. Fehlt HidHide, bietet *Allgemein* den Knopf
+*HidHide installieren …* an.
+
+### Ein Spiel sieht den Controller nicht
+
+Bleibt der Controller im Original, sehen ihn manche Spiele nur über Steam. Auf der Seite *Was sehen Spiele?* den
+*Virtuellen Controller* wählen oder für das Spiel ein Profil mit der Ausgabe *Xbox 360* anlegen.
 
 ### Ein Joy-Con ist plötzlich ein eigener Spieler
 

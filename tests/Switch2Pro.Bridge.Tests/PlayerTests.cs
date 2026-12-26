@@ -184,6 +184,39 @@ public sealed class PlayerTests
         Assert.Equal(1, pad.Updates);
     }
 
+    /// <summary>Bleibt der Controller im Original, entsteht kein virtueller – erst nach der Umstellung.</summary>
+    [Fact]
+    public void Original_BekommtKeinVirtuellesPad()
+    {
+        var link = new FakeLink(ControllerKind.DualSense);
+        var pad = new FakePad();
+        var factory = new FakeFactory(pad);
+        bool original = true;
+        using var player = new Player(0, link, () => new Settings(), factory, _ => original);
+        link.Send(ProButtons.A);
+        Assert.True(player.Original);
+        Assert.Equal(0, factory.Created);
+        original = false;
+        player.SyncPad();
+        link.Send(ProButtons.B);
+        Assert.Equal(1, factory.Created);
+        Assert.True(pad.Updates > 0);
+    }
+
+    /// <summary>„Kurz“ mit belegtem „Doppelt“ kommt erst nach der Wartezeit – auch ohne weitere Berichte, und lässt wieder los.</summary>
+    [Fact]
+    public async Task KurzeAktion_KommtOhneNeueBerichte()
+    {
+        var link = new FakeLink(ControllerKind.WiiUPro);
+        var pad = new FakePad();
+        var settings = With(ControllerKind.WiiUPro, "Multi:Short=X|Long=B|Double=Y");
+        using var player = new Player(0, link, () => settings, new FakeFactory(pad));
+        link.Send(ProButtons.A);
+        link.Send(ProButtons.None);
+        Assert.True(await Until(() => Pressed(pad).HasFlag(XButtons.X)), "kurze Aktion kam nicht");
+        Assert.True(await Until(() => Pressed(pad) == XButtons.None), "Taste hängt");
+    }
+
     [Fact]
     public void BekannterXboxPlatz_BleibtErhalten()
     {

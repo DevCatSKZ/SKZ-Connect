@@ -164,6 +164,44 @@ public sealed class SettingsWindowTests
     });
 
     [Fact]
+    public void ProfileValuesAreEditedOnlyInOwnProfiles() => Sta(() =>
+    {
+        var settings = new Settings { NamedProfiles = [new NamedProfile { Name = "Spiel" }] };
+        using var form = new SettingsForm(settings, _ => { }, null);
+        var output = Get<ComboBox>(form, "_profileOutput");
+        var gyro = Get<ComboBox>(form, "_profileGyro");
+        Assert.False(output.Enabled);
+        Get<MappingContext>(form, "_mapping").SelectProfile("Spiel");
+        Assert.True(output.Enabled);
+        output.SelectedIndex = 1;
+        gyro.SelectedIndex = 3;
+        Assert.Equal(new ProfileValues { Output = ProfileOutput.Original, GyroStick = GyroStickMode.WhileAiming }, settings.NamedProfiles[0].Values);
+        Get<MappingContext>(form, "_mapping").SelectProfile(null);
+        Assert.Equal((0, 0), (output.SelectedIndex, gyro.SelectedIndex));
+        Get<MappingContext>(form, "_mapping").SelectProfile("Spiel");
+        Assert.Equal((1, 3), (output.SelectedIndex, gyro.SelectedIndex));
+        output.SelectedIndex = gyro.SelectedIndex = 0;
+        Assert.Null(settings.NamedProfiles[0].Values);
+    });
+
+    [Fact]
+    public void GamesPageMarksDuplicates() => Sta(() =>
+    {
+        var settings = new Settings();
+        using var form = new SettingsForm(settings, _ => { }, null);
+        form.ShowPage(SettingsForm.PageGames);
+        var page = (GameViewPage)form.Pages[SettingsForm.PageGames].Page;
+        var fix = Get<GlyphButton>(page, "_fix");
+        page.ShowSeen([new("Lena", SeenAs.Virtual, 0, OutputMode.Xbox360), new("Lena", SeenAs.Duplicate, 0)], new Dictionary<int, GameViewReason>());
+        Assert.True(fix.Enabled);
+        Assert.Equal(3, Get<SettingsGroup>(page, "_seen").Controls.Count);
+        page.ShowSeen([new("Lena", SeenAs.Virtual, 0, OutputMode.Xbox360)], new Dictionary<int, GameViewReason>());
+        Assert.False(fix.Enabled);
+        Get<Segmented>(page, "_view").SelectedIndex = 0;
+        Assert.Equal(GameView.Automatic, settings.GamesSee);
+    });
+
+    [Fact]
     public void LinkToMappingPageShowsTheWholePage() => Sta(() =>
     {
         using var form = new SettingsForm(new Settings(), _ => { }, null);

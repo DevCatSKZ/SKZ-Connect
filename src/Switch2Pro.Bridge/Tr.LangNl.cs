@@ -672,6 +672,118 @@ internal static partial class Tr
             "Andere programma’s zien alleen de virtuele controller. Eenmaal weer zichtbaar blijft de originele controller dat ook bij de volgende verbinding.",
         ["Der Original-Controller bleibt versteckt (abgebrochen oder Fehler, Details im Protokoll)."] =
             "De originele controller blijft verborgen (geannuleerd of fout, details in het logboek).",
+        ["Original"] =
+            "Origineel",
+        ["lang"] =
+            "lang",
+        ["doppelt"] =
+            "dubbel",
+        ["👆  Kurz, lang, doppelt …"] =
+            "👆  Kort, lang, dubbel…",
+        ["Kurz, lang, doppelt"] =
+            "Kort, lang, dubbel",
+        ["Eine Taste, bis zu drei Aktionen. Ist „Doppelt tippen“ belegt, kommt die kurze Aktion einen Moment später, weil auf das zweite Tippen gewartet wird."] =
+            "Eén knop, tot drie acties. Als „Dubbel tikken“ is toegewezen, komt de korte actie iets later omdat op de tweede tik wordt gewacht.",
+        ["Kurz drücken"] =
+            "Kort drukken",
+        ["Lang drücken (ab 0,4 Sekunden)"] =
+            "Lang drukken (vanaf 0,4 seconde)",
+        ["Doppelt tippen"] =
+            "Dubbel tikken",
+        ["Wie sonst"] =
+            "Zoals anders",
+        ["Was sehen Spiele?"] =
+            "Wat zien games?",
+        ["Werte des Profils"] =
+            "Waarden van het profiel",
+        ["Spiele sehen"] =
+            "Games zien",
+        ["Nur in eigenen Profilen einstellbar. Gilt, solange eines der Programme läuft, auch wenn du kurz auf den Desktop wechselst."] =
+            "Alleen instelbaar in eigen profielen. Geldt zolang een van de programma's draait, ook als je even naar het bureaublad gaat.",
+        ["Zum Beispiel nur im Shooter „Beim Zielen“."] =
+            "Bijvoorbeeld „Bij het richten“ alleen in een shooter.",
+        ["Gyro-Stick-Empfindlichkeit"] =
+            "Gevoeligheid van gyrostick",
+        ["Unterstützte Controller im Original lassen"] =
+            "Ondersteunde controllers origineel laten",
+        ["Neu: Controller, die Steam selbst kennt, können im Original bleiben. Klicken öffnet die Seite „Was sehen Spiele?“."] =
+            "Nieuw: controllers die Steam zelf kent, kunnen origineel blijven. Klik om de pagina „Wat zien games?“ te openen.",
+        ["Dieses Programm erzeugt ebenfalls virtuelle Controller. Neben SKZ Connect erscheinen Controller dann doppelt. Am besten nur eines von beiden laufen lassen."] =
+            "Dit programma maakt ook virtuele controllers. Naast SKZ Connect verschijnen controllers dan dubbel. Gebruik bij voorkeur maar één van beide.",
+        ["Automatisch: Was Steam selbst kennt (Switch-1-Controller, DualShock 4, DualSense und viele andere), bleibt im Original. Switch-2- und Wii-Controller, eigene Belegungen und Werte bekommen den virtuellen Controller. Spiele ohne Steam sehen Originale oft nicht: Dafür „Virtueller Controller“ wählen oder ein Profil mit eigener Ausgabe anlegen."] =
+            "Automatisch: wat Steam zelf kent (Switch 1-controllers, DualShock 4, DualSense en vele andere) blijft origineel. Switch 2- en Wii-controllers en eigen toewijzingen en waarden krijgen de virtuele controller. Games zonder Steam zien originelen vaak niet: kies daarvoor „Virtuele controller“ of maak een profiel met een eigen uitvoer.",
+        ["Automatisch"] =
+            "Automatisch",
+        ["Virtueller Controller"] =
+            "Virtuele controller",
+        ["Beheben"] =
+            "Oplossen",
+        ["Welche Controller Spiele und Steam gerade finden und welche sich von selbst verbinden."] =
+            "Welke controllers games en Steam nu vinden en welke vanzelf verbinden.",
+        ["Original oder virtuell"] =
+            "Origineel of virtueel",
+        ["Kein Controller sichtbar"] =
+            "Geen controller zichtbaar",
+        ["Das sehen Spiele gerade"] =
+            "Dit zien games nu",
+        ["Automatisch verbinden"] =
+            "Automatisch verbinden",
+        ["Welche Controller sich von selbst verbinden"] =
+            "Welke controllers vanzelf verbinden",
+        ["Gilt beim Start von Windows und SKZ Connect und bei jedem Tastendruck. Ausgeschaltete Controller warten auf „Jetzt verbinden“. Switch-2-Controller verbinden sich auch mit der SYNC-Taste."] =
+            "Geldt bij het starten van Windows en SKZ Connect en bij elke druk op een knop. Hier uitgeschakelde controllers wachten op „Nu verbinden“. Switch 2-controllers verbinden ook met de SYNC-knop.",
+        ["Jetzt verbinden"] =
+            "Nu verbinden",
+        ["Kein ähnliches Programm läuft"] =
+            "Er draait geen vergelijkbaar programma",
+        ["DS4Windows, BetterJoy, reWASD und andere machen aus demselben Controller ebenfalls einen virtuellen. Dann erscheint er doppelt."] =
+            "DS4Windows, BetterJoy, reWASD en andere maken van dezelfde controller ook een virtuele. Dan verschijnt hij dubbel.",
+        ["Ähnliche Programme"] =
+            "Vergelijkbare programma's",
+        ["Vor ähnlichen Programmen warnen"] =
+            "Waarschuwen voor vergelijkbare programma's",
+        ["Meldung, sobald eines davon neben SKZ Connect läuft."] =
+            "Melding zodra een ervan naast SKZ Connect draait.",
+        ["Virtueller DualShock 4 von SKZ Connect."] =
+            "Virtuele DualShock 4 van SKZ Connect.",
+        ["Virtueller Xbox-360-Controller von SKZ Connect."] =
+            "Virtuele Xbox 360-controller van SKZ Connect.",
+        ["Windows und Steam kennen diesen Controller nicht."] =
+            "Windows en Steam kennen deze controller niet.",
+        ["Am Kabel kennt ihn nur Steam, und das nicht überall."] =
+            "Via kabel kent alleen Steam hem, en niet overal.",
+        ["Steam ist nicht installiert, viele Spiele sähen das Original nicht."] =
+            "Steam is niet geïnstalleerd, veel games zouden het origineel niet zien.",
+        ["Eigene Belegung und Werte wirken nur so."] =
+            "Eigen toewijzing en waarden werken alleen zo.",
+        ["Original-Controller. SKZ Connect verwaltet ihn nur."] =
+            "Originele controller. SKZ Connect beheert hem alleen.",
+        ["Doppelt: das Original zusätzlich zum virtuellen Controller."] =
+            "Dubbel: het origineel naast de virtuele controller.",
+        ["Virtueller Controller eines anderen Programms."] =
+            "Virtuele controller van een ander programma.",
+        ["Wird von SKZ Connect nicht verwaltet."] =
+            "Wordt niet door SKZ Connect beheerd.",
+        ["Ein Controller erscheint doppelt"] =
+            "Eén controller verschijnt dubbel",
+        ["Mehrere Controller erscheinen doppelt"] =
+            "Meerdere controllers verschijnen dubbel",
+        ["Kein Controller erscheint doppelt"] =
+            "Geen controller verschijnt dubbel",
+        ["Jetzt am Controller eine Taste drücken (eine Minute lang)"] =
+            "Druk nu op een knop van de controller (binnen een minuut)",
+        ["Verbindet sich von selbst"] =
+            "Verbindt vanzelf",
+        ["Wartet auf „Jetzt verbinden“"] =
+            "Wacht op „Nu verbinden“",
+        ["Spiele sehen jetzt den Original-Controller."] =
+            "Games zien nu de originele controller.",
+        ["Spiele sehen jetzt den virtuellen Controller."] =
+            "Games zien nu de virtuele controller.",
+        ["Spiele sehen jetzt den virtuellen Controller, damit eigene Belegung und Werte wirken."] =
+            "Games zien nu de virtuele controller, zodat je eigen toewijzing en waarden werken.",
+        ["Original-Controller nicht versteckt (Fehler, Details im Protokoll). Nachholen: Seite „Was sehen Spiele?“ → „Beheben“."] =
+            "Originele controller niet verborgen (fout, details in het logboek). Inhalen: pagina „Wat zien games?“ → „Oplossen“.",
         ["Doppelt angezeigt?"] = "Dubbel weergegeven?",
         ["Versteckt den Original-Controller vor Steam und Spielen (HidHide) – sie sehen dann nur den virtuellen Controller."] =
             "Verbergt de originele controller voor Steam en games (HidHide) – ze zien dan alleen de virtuele controller.",

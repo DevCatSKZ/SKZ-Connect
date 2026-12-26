@@ -24,9 +24,14 @@ controller alone for 90 seconds after a failed attempt; the window tries anyway.
 
 ### Steam or a game shows a controller twice
 
-Turn on *General › Output › Hide original controllers*, confirm the Windows prompt and restart Steam once. For a
-single controller: card › Settings › Extras › *Shown twice?*. If HidHide is missing, *General* offers the
-*Install HidHide …* button.
+On the *What do games see?* page, click *Fix* and confirm the Windows prompt. If that does not help, check that
+*General › Output › Hide original controllers* is on and restart Steam once. If DS4Windows, BetterJoy or reWASD is also
+running, use only one of the programs. If HidHide is missing, *General* offers the *Install HidHide …* button.
+
+### A game does not see the controller
+
+If the controller stays original, some games only see it through Steam. On the *What do games see?* page choose
+*Virtual controller*, or create a profile for the game with the output *Xbox 360*.
 
 ### A Joy-Con is suddenly a separate player
 

@@ -531,6 +531,8 @@ internal sealed class ControllerOverview : Panel
 
         /// <summary>Auswahl „Erscheint als“ der Belegungsseite (null bei echten Xbox-Controllern).</summary>
         private Segmented? _output;
+        /// <summary>Hat die Auswahl auch „Original“ (nur Controller, die Windows oder Steam selbst kennt)?</summary>
+        private bool _outputHasOriginal;
 
         /// <summary>„Erscheint als“ neu einlesen (im Tray-Menü geändert oder alles zurückgesetzt).</summary>
         private void SyncOutput()
@@ -540,7 +542,8 @@ internal sealed class ControllerOverview : Panel
             var own = _player?.Links.Select(l => CurrentSettings.OutputFor(l.Address)).FirstOrDefault(m => m is not null);
             bool syncing = _syncing;
             _syncing = true;
-            _output.SelectedIndex = own switch { OutputMode.Xbox360 => 1, OutputMode.DualShock4 => 2, _ => 0 };
+            bool original = _outputHasOriginal && _player?.Links.Any(l => CurrentSettings.ViewFor(l.Address) == GameView.Original) == true;
+            _output.SelectedIndex = original ? 3 : own switch { OutputMode.Xbox360 => 1, OutputMode.DualShock4 => 2, _ => 0 };
             _syncing = syncing;
         }
 
@@ -669,12 +672,15 @@ internal sealed class ControllerOverview : Panel
             else
             {
                 // Ausgabeart nur für diesen Controller (z. B. Pro Controller als DualShock 4 mit Gyro in Steam).
-                var output = _output = new Segmented("Wie allgemein", "Xbox 360", "DualShock 4");
+                _outputHasOriginal = _player is { } shown && ControllerManager.CanStayOriginal(shown);
+                string[] choices = ["Wie allgemein", "Xbox 360", "DualShock 4"];
+                var output = _output = new Segmented(_outputHasOriginal ? [.. choices, "Original"] : choices);
                 SyncOutput();
                 output.SelectedIndexChanged += (_, _) =>
                 {
                     if (!_syncing && _player is { } p)
-                        Manager.SetPlayerOutput(p, output.SelectedIndex switch { 1 => OutputMode.Xbox360, 2 => OutputMode.DualShock4, _ => null });
+                        Manager.SetPlayerOutput(p, output.SelectedIndex switch { 1 => OutputMode.Xbox360, 2 => OutputMode.DualShock4, _ => null },
+                            original: output.SelectedIndex == 3);
                 };
                 outputRow = Row("Erscheint als", "Nur für diesen Controller. Xbox 360 läuft überall; DualShock 4 bringt zusätzlich Gyro " +
                           "nach Steam und in Emulatoren. „Wie allgemein“ folgt der Seite „Allgemein“.", output, Glyph.Gamepad);
@@ -817,7 +823,7 @@ internal sealed class ControllerOverview : Panel
             var links = _player?.Links ?? [];
             return (links.OfType<Switch1HidLink>().Any(l => l.HasNfc),
                 links.OfType<Switch1HidLink>().FirstOrDefault(l => l.Kind == ControllerKind.JoyCon1Right),
-                HideStateOf(links, settings));
+                _player?.Original == true ? HideState.NotPossible : HideStateOf(links, settings));
         }
 
         private bool ExtrasAvailable(Settings settings)
@@ -1221,6 +1227,7 @@ internal sealed class ControllerOverview : Panel
             _info.Game = links.Any(l => l.Native)
                 // Xbox über XInput: Spiele sehen den echten Controller selbst – kein virtueller nötig.
                 ? (player.GameSlot is { } ns ? $"Xbox · Platz {ns + 1} · nativ" : "Xbox · nativ", null)
+                : player.Original ? ("Original", null)
                 : player.Output == OutputMode.DualShock4
                     ? ("DualShock 4", player.Lightbar is { } bar ? Color.FromArgb(bar.R, bar.G, bar.B) : null)
                     : (player.GameSlot is { } s ? $"Xbox 360 · Platz {s + 1}" : "Xbox 360", null);
@@ -1337,16 +1344,17 @@ internal sealed class ControllerOverview : Panel
             var ids = _player?.Links.SelectMany(l => l.HideIds).ToList() ?? [];
             if (ids.Count == 0 || _hide is null)
                 return;
-            if (!HidHide.IsInstalled)
+            if (!HidHide.OfferDownload(FindForm()))
+                return;
+            _hide.Enabled = false;
+            if (_player is { } shown && await Task.Run(() => HidHide.IsSilent))
             {
-                if (Tr.Show(FindForm(),
-                        "Dafür wird das kostenlose Programm HidHide gebraucht (von den Machern von ViGEmBus).\n\n" +
-                        "Jetzt die Download-Seite öffnen? Nach der Installation hier erneut klicken.",
-                        "Doppelte Controller verhindern", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(HidHide.Download) { UseShellExecute = true });
+                // Ohne Rückfrage möglich: verstecken, neu anmelden und still wieder verbinden – Steam muss nicht neu starten.
+                await Manager.FixDuplicatesAsync([shown]);
+                if (!IsDisposed)
+                    _hide.Enabled = true;
                 return;
             }
-            _hide.Enabled = false;
             bool ok;
             HidHide.State? before = null;
             try

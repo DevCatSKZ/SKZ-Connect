@@ -672,6 +672,118 @@ internal static partial class Tr
             "Les autres programmes ne voient que la manette virtuelle. Une fois rendue visible, la manette d’origine le reste aussi à la prochaine connexion.",
         ["Der Original-Controller bleibt versteckt (abgebrochen oder Fehler, Details im Protokoll)."] =
             "La manette d’origine reste masquée (annulé ou erreur, détails dans le journal).",
+        ["Original"] =
+            "Originale",
+        ["lang"] =
+            "long",
+        ["doppelt"] =
+            "double",
+        ["👆  Kurz, lang, doppelt …"] =
+            "👆  Court, long, double…",
+        ["Kurz, lang, doppelt"] =
+            "Court, long, double",
+        ["Eine Taste, bis zu drei Aktionen. Ist „Doppelt tippen“ belegt, kommt die kurze Aktion einen Moment später, weil auf das zweite Tippen gewartet wird."] =
+            "Un bouton, jusqu'à trois actions. Si « Double appui » est attribué, l'action courte arrive un instant plus tard, car le second appui est attendu.",
+        ["Kurz drücken"] =
+            "Appui court",
+        ["Lang drücken (ab 0,4 Sekunden)"] =
+            "Appui long (dès 0,4 seconde)",
+        ["Doppelt tippen"] =
+            "Double appui",
+        ["Wie sonst"] =
+            "Comme d'habitude",
+        ["Was sehen Spiele?"] =
+            "Que voient les jeux ?",
+        ["Werte des Profils"] =
+            "Valeurs du profil",
+        ["Spiele sehen"] =
+            "Les jeux voient",
+        ["Nur in eigenen Profilen einstellbar. Gilt, solange eines der Programme läuft, auch wenn du kurz auf den Desktop wechselst."] =
+            "Réglable uniquement dans vos propres profils. S'applique tant qu'un des programmes tourne, même si vous passez brièvement au bureau.",
+        ["Zum Beispiel nur im Shooter „Beim Zielen“."] =
+            "Par exemple « En visant » seulement dans un jeu de tir.",
+        ["Gyro-Stick-Empfindlichkeit"] =
+            "Sensibilité du stick gyroscopique",
+        ["Unterstützte Controller im Original lassen"] =
+            "Laisser les manettes prises en charge telles quelles",
+        ["Neu: Controller, die Steam selbst kennt, können im Original bleiben. Klicken öffnet die Seite „Was sehen Spiele?“."] =
+            "Nouveau : les manettes que Steam connaît déjà peuvent rester telles quelles. Cliquez pour ouvrir la page « Que voient les jeux ? ».",
+        ["Dieses Programm erzeugt ebenfalls virtuelle Controller. Neben SKZ Connect erscheinen Controller dann doppelt. Am besten nur eines von beiden laufen lassen."] =
+            "Ce programme crée aussi des manettes virtuelles. Avec SKZ Connect, les manettes apparaissent alors en double. Mieux vaut n'utiliser que l'un des deux.",
+        ["Automatisch: Was Steam selbst kennt (Switch-1-Controller, DualShock 4, DualSense und viele andere), bleibt im Original. Switch-2- und Wii-Controller, eigene Belegungen und Werte bekommen den virtuellen Controller. Spiele ohne Steam sehen Originale oft nicht: Dafür „Virtueller Controller“ wählen oder ein Profil mit eigener Ausgabe anlegen."] =
+            "Automatique : ce que Steam connaît déjà (manettes Switch 1, DualShock 4, DualSense et bien d'autres) reste d'origine. Les manettes Switch 2 et Wii ainsi que les affectations et valeurs personnalisées passent par la manette virtuelle. Les jeux sans Steam ne voient souvent pas les originales : choisissez alors « Manette virtuelle » ou créez un profil avec sa propre sortie.",
+        ["Automatisch"] =
+            "Automatique",
+        ["Virtueller Controller"] =
+            "Manette virtuelle",
+        ["Beheben"] =
+            "Corriger",
+        ["Welche Controller Spiele und Steam gerade finden und welche sich von selbst verbinden."] =
+            "Quelles manettes les jeux et Steam trouvent actuellement et lesquelles se connectent d'elles-mêmes.",
+        ["Original oder virtuell"] =
+            "Originale ou virtuelle",
+        ["Kein Controller sichtbar"] =
+            "Aucune manette visible",
+        ["Das sehen Spiele gerade"] =
+            "Ce que voient les jeux en ce moment",
+        ["Automatisch verbinden"] =
+            "Connexion automatique",
+        ["Welche Controller sich von selbst verbinden"] =
+            "Quelles manettes se connectent d'elles-mêmes",
+        ["Gilt beim Start von Windows und SKZ Connect und bei jedem Tastendruck. Ausgeschaltete Controller warten auf „Jetzt verbinden“. Switch-2-Controller verbinden sich auch mit der SYNC-Taste."] =
+            "S'applique au démarrage de Windows et de SKZ Connect et à chaque appui sur un bouton. Les manettes désactivées ici attendent « Connecter maintenant ». Les manettes Switch 2 se connectent aussi avec le bouton SYNC.",
+        ["Jetzt verbinden"] =
+            "Connecter maintenant",
+        ["Kein ähnliches Programm läuft"] =
+            "Aucun programme similaire en cours",
+        ["DS4Windows, BetterJoy, reWASD und andere machen aus demselben Controller ebenfalls einen virtuellen. Dann erscheint er doppelt."] =
+            "DS4Windows, BetterJoy, reWASD et d'autres transforment aussi la même manette en manette virtuelle. Elle apparaît alors en double.",
+        ["Ähnliche Programme"] =
+            "Programmes similaires",
+        ["Vor ähnlichen Programmen warnen"] =
+            "Avertir des programmes similaires",
+        ["Meldung, sobald eines davon neben SKZ Connect läuft."] =
+            "Notification dès que l'un d'eux tourne à côté de SKZ Connect.",
+        ["Virtueller DualShock 4 von SKZ Connect."] =
+            "DualShock 4 virtuelle de SKZ Connect.",
+        ["Virtueller Xbox-360-Controller von SKZ Connect."] =
+            "Manette Xbox 360 virtuelle de SKZ Connect.",
+        ["Windows und Steam kennen diesen Controller nicht."] =
+            "Windows et Steam ne connaissent pas cette manette.",
+        ["Am Kabel kennt ihn nur Steam, und das nicht überall."] =
+            "En filaire, seul Steam la connaît, et pas partout.",
+        ["Steam ist nicht installiert, viele Spiele sähen das Original nicht."] =
+            "Steam n'est pas installé, beaucoup de jeux ne verraient pas l'originale.",
+        ["Eigene Belegung und Werte wirken nur so."] =
+            "Les affectations et valeurs personnalisées ne fonctionnent qu'ainsi.",
+        ["Original-Controller. SKZ Connect verwaltet ihn nur."] =
+            "Manette d'origine. SKZ Connect ne fait que la gérer.",
+        ["Doppelt: das Original zusätzlich zum virtuellen Controller."] =
+            "En double : l'originale en plus de la manette virtuelle.",
+        ["Virtueller Controller eines anderen Programms."] =
+            "Manette virtuelle d'un autre programme.",
+        ["Wird von SKZ Connect nicht verwaltet."] =
+            "Non gérée par SKZ Connect.",
+        ["Ein Controller erscheint doppelt"] =
+            "Une manette apparaît en double",
+        ["Mehrere Controller erscheinen doppelt"] =
+            "Plusieurs manettes apparaissent en double",
+        ["Kein Controller erscheint doppelt"] =
+            "Aucune manette n'apparaît en double",
+        ["Jetzt am Controller eine Taste drücken (eine Minute lang)"] =
+            "Appuyez maintenant sur un bouton de la manette (pendant une minute)",
+        ["Verbindet sich von selbst"] =
+            "Se connecte d'elle-même",
+        ["Wartet auf „Jetzt verbinden“"] =
+            "Attend « Connecter maintenant »",
+        ["Spiele sehen jetzt den Original-Controller."] =
+            "Les jeux voient maintenant la manette d'origine.",
+        ["Spiele sehen jetzt den virtuellen Controller."] =
+            "Les jeux voient maintenant la manette virtuelle.",
+        ["Spiele sehen jetzt den virtuellen Controller, damit eigene Belegung und Werte wirken."] =
+            "Les jeux voient maintenant la manette virtuelle afin que vos affectations et valeurs s'appliquent.",
+        ["Original-Controller nicht versteckt (Fehler, Details im Protokoll). Nachholen: Seite „Was sehen Spiele?“ → „Beheben“."] =
+            "Manette d'origine non masquée (erreur, détails dans le journal). Pour plus tard : page « Que voient les jeux ? » → « Corriger ».",
         ["Doppelt angezeigt?"] = "Affiché en double ?",
         ["Versteckt den Original-Controller vor Steam und Spielen (HidHide) – sie sehen dann nur den virtuellen Controller."] =
             "Masque la manette d'origine à Steam et aux jeux (HidHide) – ils ne voient alors que la manette virtuelle.",

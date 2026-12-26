@@ -43,6 +43,10 @@ internal sealed partial class ControllerManager
         return last;
     }
 
+    /// <summary>Kann dieser Spieler im Original bleiben (Windows oder Steam kennt alle seine Controller)?</summary>
+    public static bool CanStayOriginal(Player player) => player.Links is { Count: > 0 } links
+        && links.All(l => !l.Native && l is not DemoLink && GameVisibility.CanStayOriginal(l.Kind, l.Transport == Transport.BluetoothLE));
+
     /// <summary>
     /// Gerät vor dem Öffnen für Spiele verstecken oder freigeben. Rückgabe: Original bleibt für Spiele. Verstecken nur über
     /// die Aufgabe des Installers (ohne Rückfrage); sonst folgt es wie bisher nach dem Verbinden mit einer Abfrage für alle.
@@ -222,11 +226,10 @@ internal sealed partial class ControllerManager
             return;
         }
         Log.Info($"Spieler {player.Index + 1}: Spiele sehen jetzt {(wanted ? "das Original" : "den virtuellen Controller")} ({view.Reason})");
-        string name = player.DisplayName(_settings());
-        Notify?.Invoke(wanted ? $"{name}: Spiele sehen jetzt den Original-Controller."
+        Notify?.Invoke(wanted ? "Spiele sehen jetzt den Original-Controller."
             : view.Reason == GameViewReason.OwnSettings
-                ? $"{name}: Spiele sehen jetzt den virtuellen Controller, damit eigene Belegung und Werte wirken."
-                : $"{name}: Spiele sehen jetzt den virtuellen Controller.");
+                ? "Spiele sehen jetzt den virtuellen Controller, damit eigene Belegung und Werte wirken."
+                : "Spiele sehen jetzt den virtuellen Controller.");
         await ReopenAsync(player);
     }
 
@@ -282,7 +285,7 @@ internal sealed partial class ControllerManager
     /// <summary>Geräte (Pfad) von Controllern, die sich nicht von selbst verbinden sollen – Adresse erst nach dem Öffnen bekannt.</summary>
     private readonly ConcurrentDictionary<string, string> _manualDevices = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>So lange (ms) gilt „Verbinden“: Zeit, um am Controller eine Taste zu drücken.</summary>
-    private const int ConnectRequestMs = 60_000;
+    internal const int ConnectRequestMs = 60_000;
 
     /// <summary>Diesen Controller jetzt verbinden, auch wenn er es nicht von selbst tun soll.</summary>
     public void RequestConnect(string address)

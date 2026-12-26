@@ -104,7 +104,42 @@ public sealed class Player : IDisposable
         }
     }
 
+    /// <summary>Verarbeitung der Reihe nach: Berichte kommen von mehreren Threads, dazu die Wiederholung.</summary>
+    private readonly object _process = new();
+    private Timer? _repeat;
+    private volatile bool _closed;
+    private const int RepeatMs = 10;
+
     public void OnState(IPadDevice source, ControllerState state)
+    {
+        lock (_process)
+            Process(source, state);
+    }
+
+    /// <summary>
+    /// Makros und „kurz, lang, doppelt“ laufen nach der Uhr weiter. Controller über den Kernel melden aber nur Änderungen –
+    /// solange etwas läuft, den letzten Stand erneut verarbeiten.
+    /// </summary>
+    private void ScheduleRepeat(IPadDevice source)
+    {
+        bool macros;
+        lock (_macros)
+            macros = _macros.Active;
+        _repeat?.Dispose();
+        _repeat = _closed || !macros && !_turbo.Pending ? null : new Timer(_ =>
+        {
+            lock (_process)
+            {
+                ControllerState? last;
+                lock (_lock)
+                    last = Devices.Contains(source) ? _states.GetValueOrDefault(source) : null;
+                if (last is not null && !_closed)
+                    Process(source, last);
+            }
+        }, null, RepeatMs, Timeout.Infinite);
+    }
+
+    private void Process(IPadDevice source, ControllerState state)
     {
         var settings = AppPrefs.Settings;
         PadInput input;
@@ -163,6 +198,7 @@ public sealed class Player : IDisposable
         {
             Log.Error($"Spieler {Index + 1}: Ausgabe", e);
         }
+        ScheduleRepeat(source);
     }
 
     /// <summary>Laufende Makros. Tastatur-Schritte (Key:) entfallen – unter Android gibt es keine Tastatur-Ausgabe.</summary>
@@ -179,6 +215,7 @@ public sealed class Player : IDisposable
 
     public void Dispose()
     {
+        _closed = true;
         _output.Close();
         lock (_macros)
             _macros.Clear();

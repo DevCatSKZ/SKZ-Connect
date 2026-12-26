@@ -169,17 +169,12 @@ internal sealed class StatusBand : Control, ISelfTranslating, IExtraTexts
         {
             tiles.Add(new(Glyph.Gauge, "Niedrigster Akku", "–"));
         }
-        var outputs = players.Where(p => !p.Links.Any(l => l.Native)).Select(p => p.Output).Distinct().ToList();
-        var output = outputs.Count switch
+        static string Name(OutputMode mode) => mode == OutputMode.DualShock4 ? "DualShock 4" : "Xbox 360";
+        var outputs = players.Where(p => !p.Links.Any(l => l.Native)).Select(p => p.Original ? "Original" : Name(p.Output)).Distinct().ToList();
+        tiles.Add(new(Glyph.Layers, "Ausgabe", outputs.Count switch
         {
-            0 => settings.OutputMode,
+            0 => Name(settings.OutputMode),
             1 => outputs[0],
-            _ => (OutputMode?)null,
-        };
-        tiles.Add(new(Glyph.Layers, "Ausgabe", output switch
-        {
-            OutputMode.DualShock4 => "DualShock 4",
-            OutputMode.Xbox360 => "Xbox 360",
             _ => "gemischt",
         }));
         tiles.Add(!HidHideInstalled

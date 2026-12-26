@@ -672,6 +672,118 @@ internal static partial class Tr
             "其他程序只能看到虚拟手柄。重新显示后，原始手柄在下次连接时也会保持可见。",
         ["Der Original-Controller bleibt versteckt (abgebrochen oder Fehler, Details im Protokoll)."] =
             "原始手柄仍处于隐藏状态（已取消或出错，详情见日志）。",
+        ["Original"] =
+            "原始控制器",
+        ["lang"] =
+            "长按",
+        ["doppelt"] =
+            "双击",
+        ["👆  Kurz, lang, doppelt …"] =
+            "👆  短按、长按、双击…",
+        ["Kurz, lang, doppelt"] =
+            "短按、长按、双击",
+        ["Eine Taste, bis zu drei Aktionen. Ist „Doppelt tippen“ belegt, kommt die kurze Aktion einen Moment später, weil auf das zweite Tippen gewartet wird."] =
+            "一个按键最多三个动作。如果设置了“双击”，短按动作会稍晚触发，因为需要等待第二次按下。",
+        ["Kurz drücken"] =
+            "短按",
+        ["Lang drücken (ab 0,4 Sekunden)"] =
+            "长按（0.4 秒以上）",
+        ["Doppelt tippen"] =
+            "双击",
+        ["Wie sonst"] =
+            "照常",
+        ["Was sehen Spiele?"] =
+            "游戏看到什么？",
+        ["Werte des Profils"] =
+            "配置文件的数值",
+        ["Spiele sehen"] =
+            "游戏看到",
+        ["Nur in eigenen Profilen einstellbar. Gilt, solange eines der Programme läuft, auch wenn du kurz auf den Desktop wechselst."] =
+            "仅可在自己的配置文件中设置。只要其中一个程序在运行就生效，即使你短暂切换到桌面。",
+        ["Zum Beispiel nur im Shooter „Beim Zielen“."] =
+            "例如仅在射击游戏中使用“瞄准时”。",
+        ["Gyro-Stick-Empfindlichkeit"] =
+            "陀螺仪摇杆灵敏度",
+        ["Unterstützte Controller im Original lassen"] =
+            "保留受支持控制器的原始状态",
+        ["Neu: Controller, die Steam selbst kennt, können im Original bleiben. Klicken öffnet die Seite „Was sehen Spiele?“."] =
+            "新功能：Steam 本身支持的控制器可以保持原样。点击打开“游戏看到什么？”页面。",
+        ["Dieses Programm erzeugt ebenfalls virtuelle Controller. Neben SKZ Connect erscheinen Controller dann doppelt. Am besten nur eines von beiden laufen lassen."] =
+            "此程序也会创建虚拟控制器。与 SKZ Connect 同时运行时，控制器会重复显示。最好只运行其中一个。",
+        ["Automatisch: Was Steam selbst kennt (Switch-1-Controller, DualShock 4, DualSense und viele andere), bleibt im Original. Switch-2- und Wii-Controller, eigene Belegungen und Werte bekommen den virtuellen Controller. Spiele ohne Steam sehen Originale oft nicht: Dafür „Virtueller Controller“ wählen oder ein Profil mit eigener Ausgabe anlegen."] =
+            "自动：Steam 本身支持的控制器（Switch 1 控制器、DualShock 4、DualSense 等）保持原样。Switch 2 和 Wii 控制器以及自定义按键和数值使用虚拟控制器。不通过 Steam 的游戏往往看不到原始控制器：此时请选择“虚拟控制器”，或创建带有单独输出的配置文件。",
+        ["Automatisch"] =
+            "自动",
+        ["Virtueller Controller"] =
+            "虚拟控制器",
+        ["Beheben"] =
+            "修复",
+        ["Welche Controller Spiele und Steam gerade finden und welche sich von selbst verbinden."] =
+            "游戏和 Steam 当前能找到哪些控制器，以及哪些会自动连接。",
+        ["Original oder virtuell"] =
+            "原始或虚拟",
+        ["Kein Controller sichtbar"] =
+            "没有可见的控制器",
+        ["Das sehen Spiele gerade"] =
+            "游戏当前看到的控制器",
+        ["Automatisch verbinden"] =
+            "自动连接",
+        ["Welche Controller sich von selbst verbinden"] =
+            "哪些控制器会自动连接",
+        ["Gilt beim Start von Windows und SKZ Connect und bei jedem Tastendruck. Ausgeschaltete Controller warten auf „Jetzt verbinden“. Switch-2-Controller verbinden sich auch mit der SYNC-Taste."] =
+            "在 Windows 和 SKZ Connect 启动时以及每次按键时生效。在此关闭的控制器会等待“立即连接”。Switch 2 控制器也可通过 SYNC 键连接。",
+        ["Jetzt verbinden"] =
+            "立即连接",
+        ["Kein ähnliches Programm läuft"] =
+            "没有类似程序在运行",
+        ["DS4Windows, BetterJoy, reWASD und andere machen aus demselben Controller ebenfalls einen virtuellen. Dann erscheint er doppelt."] =
+            "DS4Windows、BetterJoy、reWASD 等程序也会把同一个控制器变成虚拟控制器。这样它就会重复显示。",
+        ["Ähnliche Programme"] =
+            "类似程序",
+        ["Vor ähnlichen Programmen warnen"] =
+            "提醒类似程序",
+        ["Meldung, sobald eines davon neben SKZ Connect läuft."] =
+            "其中任何一个与 SKZ Connect 同时运行时发出通知。",
+        ["Virtueller DualShock 4 von SKZ Connect."] =
+            "SKZ Connect 的虚拟 DualShock 4。",
+        ["Virtueller Xbox-360-Controller von SKZ Connect."] =
+            "SKZ Connect 的虚拟 Xbox 360 控制器。",
+        ["Windows und Steam kennen diesen Controller nicht."] =
+            "Windows 和 Steam 不识别此控制器。",
+        ["Am Kabel kennt ihn nur Steam, und das nicht überall."] =
+            "有线连接时只有 Steam 识别它，而且并非处处可用。",
+        ["Steam ist nicht installiert, viele Spiele sähen das Original nicht."] =
+            "未安装 Steam，许多游戏将看不到原始控制器。",
+        ["Eigene Belegung und Werte wirken nur so."] =
+            "自定义按键和数值只能通过这种方式生效。",
+        ["Original-Controller. SKZ Connect verwaltet ihn nur."] =
+            "原始控制器。SKZ Connect 仅对其进行管理。",
+        ["Doppelt: das Original zusätzlich zum virtuellen Controller."] =
+            "重复：除虚拟控制器外还显示原始控制器。",
+        ["Virtueller Controller eines anderen Programms."] =
+            "其他程序的虚拟控制器。",
+        ["Wird von SKZ Connect nicht verwaltet."] =
+            "不由 SKZ Connect 管理。",
+        ["Ein Controller erscheint doppelt"] =
+            "有一个控制器重复显示",
+        ["Mehrere Controller erscheinen doppelt"] =
+            "有多个控制器重复显示",
+        ["Kein Controller erscheint doppelt"] =
+            "没有控制器重复显示",
+        ["Jetzt am Controller eine Taste drücken (eine Minute lang)"] =
+            "现在按下控制器上的任意键（一分钟内）",
+        ["Verbindet sich von selbst"] =
+            "自动连接",
+        ["Wartet auf „Jetzt verbinden“"] =
+            "等待“立即连接”",
+        ["Spiele sehen jetzt den Original-Controller."] =
+            "游戏现在看到的是原始控制器。",
+        ["Spiele sehen jetzt den virtuellen Controller."] =
+            "游戏现在看到的是虚拟控制器。",
+        ["Spiele sehen jetzt den virtuellen Controller, damit eigene Belegung und Werte wirken."] =
+            "游戏现在看到的是虚拟控制器，以便你的自定义按键和数值生效。",
+        ["Original-Controller nicht versteckt (Fehler, Details im Protokoll). Nachholen: Seite „Was sehen Spiele?“ → „Beheben“."] =
+            "原始控制器未隐藏（错误，详情见日志）。稍后处理：“游戏看到什么？”页面 →“修复”。",
         ["Doppelt angezeigt?"] = "显示重复？",
         ["Versteckt den Original-Controller vor Steam und Spielen (HidHide) – sie sehen dann nur den virtuellen Controller."] =
             "对 Steam 和游戏隐藏原始控制器（HidHide）– 它们只能看到虚拟控制器。",

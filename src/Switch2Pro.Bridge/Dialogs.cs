@@ -224,6 +224,102 @@ internal static class TurboDialog
     }
 }
 
+/// <summary>Bis zu drei Aktionen auf eine Taste legen: kurz drücken, lang drücken, doppelt tippen.</summary>
+internal static class PressDialog
+{
+    /// <summary>Ergebnis als Aktionstext („Multi:Short=A|Long=…“) oder null bei Abbruch.</summary>
+    public static string? Ask(IWin32Window owner, string button, ButtonAction current)
+    {
+        using var form = new UiForm
+        {
+            Text = "Kurz, lang, doppelt", StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog,
+            MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = false, ClientSize = new Size(UiScale.Px(500), UiScale.Px(320)),
+            Font = UiFonts.Body, AutoScaleDimensions = UiScale.Dimensions, AutoScaleMode = AutoScaleMode.None,
+        };
+        int left = UiScale.Px(12), width = UiScale.Px(476);
+        Label Text(string text) => new() { Text = text, AutoSize = true, UseMnemonic = false, MaximumSize = new Size(width, 0), Left = left };
+        var info = Text("Eine Taste, bis zu drei Aktionen. Ist „Doppelt tippen“ belegt, kommt die kurze Aktion einen Moment später, " +
+                        "weil auf das zweite Tippen gewartet wird.");
+        info.Top = left;
+        // Eine schon gewählte einfache Aktion wird zur kurzen; die Shift-Ebene verträgt keine Wartezeit.
+        var start = current.Presses ?? new PressActions(
+            current.Special.HasFlag(SpecialAction.Shift) ? ButtonAction.Nothing : current, ButtonAction.Nothing, ButtonAction.Nothing);
+        var (tap, hold, twice) = (Text("Kurz drücken"), Text("Lang drücken (ab 0,4 Sekunden)"), Text("Doppelt tippen"));
+        var lists = new[] { new ActionList(form, button, start.Short, width), new ActionList(form, button, start.Long, width), new ActionList(form, button, start.Double, width) };
+        var (ok, cancel, bar) = DialogButtons.OkCancel();
+        form.Controls.AddRange([info, tap, lists[0].Box, hold, lists[1].Box, twice, lists[2].Box, bar]);
+        form.AcceptButton = ok;
+        form.CancelButton = cancel;
+        Theme.Apply(form);
+        Tr.Apply(form);
+        form.Text += $" · {button}";
+        int y = info.Bottom + UiScale.Px(12);
+        foreach (var (label, list) in new[] { tap, hold, twice }.Zip(lists))
+        {
+            label.Top = y;
+            list.Box.Location = new Point(left, label.Bottom + UiScale.Px(4));
+            y = list.Box.Bottom + UiScale.Px(12);
+        }
+        DialogButtons.FitHeight(form, lists[2].Box, bar);
+        if (form.ShowDialog(owner) != DialogResult.OK)
+            return null;
+        return Combine(lists[0].Action, lists[1].Action, lists[2].Action);
+    }
+
+    /// <summary>Ohne „lang“ und „doppelt“ bleibt eine gewöhnliche Belegung, die sofort reagiert.</summary>
+    internal static string Combine(ButtonAction tap, ButtonAction hold, ButtonAction twice) =>
+        hold == ButtonAction.Nothing && twice == ButtonAction.Nothing ? tap.ToString() : ButtonAction.Multi(new PressActions(tap, hold, twice)).ToString();
+
+    /// <summary>Auswahlliste mit allen Aktionen; Tastaturtaste, Turbo und Makro fragt ein eigenes Fenster ab.</summary>
+    private sealed class ActionList
+    {
+        public ComboBox Box { get; } = new() { DropDownStyle = ComboBoxStyle.DropDownList, MaxDropDownItems = 18, Tag = Tr.UserData };
+        public ButtonAction Action { get; private set; }
+
+        public ActionList(Form form, string button, ButtonAction action, int width)
+        {
+            Box.Width = width;
+            Fill(action);
+            Box.SelectionChangeCommitted += (_, _) =>
+            {
+                if (Box.SelectedItem is not MappingChoices.Choice { Action: { } text })
+                    return;
+                form.BeginInvoke(() => Fill(text switch // erst nach dem Schließen der Liste
+                {
+                    MappingChoices.CaptureKeys => Capture() ?? Action,
+                    MappingChoices.ChooseTurbo => TurboDialog.Ask(form, button, Action.ToString()) is { } turbo ? ButtonAction.Parse(turbo) : Action,
+                    MappingChoices.ChooseMacro => MacroDialog.Ask(form, button, Action.ToString()) is { } macro ? ButtonAction.Parse(macro) : Action,
+                    _ => ButtonAction.Parse(text),
+                }));
+            };
+
+            ButtonAction? Capture()
+            {
+                using var capture = new KeyCaptureDialog(button);
+                return capture.ShowDialog(form) == DialogResult.OK && capture.Combo is { } combo ? ButtonAction.Keyboard(combo) : null;
+            }
+        }
+
+        private void Fill(ButtonAction action)
+        {
+            Action = action;
+            var items = MappingChoices.TargetNames.Select(t => new MappingChoices.Choice(t.Value, t.Key.ToString()))
+                .Concat(MappingChoices.Presets(shiftLayer: true).Where(c => c.Action != MappingChoices.ChoosePresses)).ToList();
+            string text = action.ToString();
+            int selected = items.FindIndex(c => c.Action == text);
+            if (selected < 0)
+            {
+                selected = items.Count;
+                items.Add(new MappingChoices.Choice(MappingChoices.Describe(text), text));
+            }
+            items.Add(MappingChoices.KeyboardChoice);
+            Box.Items.Clear();
+            Box.Items.AddRange([.. items]);
+            Box.SelectedIndex = selected;
+        }
+    }
+}
+
 /// <summary>Makro festlegen: Tastenfolge als Text mit Prüfung und Beispielen.</summary>
 internal static class MacroDialog
 {

@@ -672,6 +672,118 @@ internal static partial class Tr
             "다른 프로그램은 가상 컨트롤러만 인식합니다. 다시 표시하면 다음에 연결할 때도 원본 컨트롤러가 계속 표시됩니다.",
         ["Der Original-Controller bleibt versteckt (abgebrochen oder Fehler, Details im Protokoll)."] =
             "원본 컨트롤러가 계속 숨겨져 있습니다(취소 또는 오류, 자세한 내용은 로그 참조).",
+        ["Original"] =
+            "원본",
+        ["lang"] =
+            "길게",
+        ["doppelt"] =
+            "두 번",
+        ["👆  Kurz, lang, doppelt …"] =
+            "👆  짧게, 길게, 두 번…",
+        ["Kurz, lang, doppelt"] =
+            "짧게, 길게, 두 번",
+        ["Eine Taste, bis zu drei Aktionen. Ist „Doppelt tippen“ belegt, kommt die kurze Aktion einen Moment später, weil auf das zweite Tippen gewartet wird."] =
+            "버튼 하나에 최대 세 가지 동작. „두 번 누르기“를 지정하면 두 번째 입력을 기다리므로 짧게 누르기 동작이 조금 늦게 실행됩니다.",
+        ["Kurz drücken"] =
+            "짧게 누르기",
+        ["Lang drücken (ab 0,4 Sekunden)"] =
+            "길게 누르기(0.4초 이상)",
+        ["Doppelt tippen"] =
+            "두 번 누르기",
+        ["Wie sonst"] =
+            "평소대로",
+        ["Was sehen Spiele?"] =
+            "게임에 보이는 것",
+        ["Werte des Profils"] =
+            "프로필 값",
+        ["Spiele sehen"] =
+            "게임에 표시할 항목",
+        ["Nur in eigenen Profilen einstellbar. Gilt, solange eines der Programme läuft, auch wenn du kurz auf den Desktop wechselst."] =
+            "직접 만든 프로필에서만 설정할 수 있습니다. 프로그램 중 하나가 실행되는 동안에는 잠시 바탕 화면으로 전환해도 적용됩니다.",
+        ["Zum Beispiel nur im Shooter „Beim Zielen“."] =
+            "예: 슈팅 게임에서만 „조준할 때“.",
+        ["Gyro-Stick-Empfindlichkeit"] =
+            "자이로 스틱 감도",
+        ["Unterstützte Controller im Original lassen"] =
+            "지원되는 컨트롤러를 원본 그대로 두기",
+        ["Neu: Controller, die Steam selbst kennt, können im Original bleiben. Klicken öffnet die Seite „Was sehen Spiele?“."] =
+            "새 기능: Steam이 자체 지원하는 컨트롤러는 원본 그대로 둘 수 있습니다. 클릭하면 „게임에 보이는 것“ 페이지가 열립니다.",
+        ["Dieses Programm erzeugt ebenfalls virtuelle Controller. Neben SKZ Connect erscheinen Controller dann doppelt. Am besten nur eines von beiden laufen lassen."] =
+            "이 프로그램도 가상 컨트롤러를 만듭니다. SKZ Connect와 함께 사용하면 컨트롤러가 두 번 표시됩니다. 둘 중 하나만 실행하는 것이 좋습니다.",
+        ["Automatisch: Was Steam selbst kennt (Switch-1-Controller, DualShock 4, DualSense und viele andere), bleibt im Original. Switch-2- und Wii-Controller, eigene Belegungen und Werte bekommen den virtuellen Controller. Spiele ohne Steam sehen Originale oft nicht: Dafür „Virtueller Controller“ wählen oder ein Profil mit eigener Ausgabe anlegen."] =
+            "자동: Steam이 자체 지원하는 것(Switch 1 컨트롤러, DualShock 4, DualSense 등)은 원본 그대로 둡니다. Switch 2 및 Wii 컨트롤러와 사용자 지정 배치 및 값에는 가상 컨트롤러를 사용합니다. Steam을 쓰지 않는 게임은 원본을 인식하지 못하는 경우가 많습니다. 이때는 „가상 컨트롤러“를 선택하거나 출력을 따로 지정한 프로필을 만드세요.",
+        ["Automatisch"] =
+            "자동",
+        ["Virtueller Controller"] =
+            "가상 컨트롤러",
+        ["Beheben"] =
+            "해결",
+        ["Welche Controller Spiele und Steam gerade finden und welche sich von selbst verbinden."] =
+            "게임과 Steam이 지금 인식하는 컨트롤러와 자동으로 연결되는 컨트롤러.",
+        ["Original oder virtuell"] =
+            "원본 또는 가상",
+        ["Kein Controller sichtbar"] =
+            "표시되는 컨트롤러 없음",
+        ["Das sehen Spiele gerade"] =
+            "지금 게임에 보이는 컨트롤러",
+        ["Automatisch verbinden"] =
+            "자동 연결",
+        ["Welche Controller sich von selbst verbinden"] =
+            "자동으로 연결되는 컨트롤러",
+        ["Gilt beim Start von Windows und SKZ Connect und bei jedem Tastendruck. Ausgeschaltete Controller warten auf „Jetzt verbinden“. Switch-2-Controller verbinden sich auch mit der SYNC-Taste."] =
+            "Windows와 SKZ Connect가 시작될 때와 버튼을 누를 때마다 적용됩니다. 여기서 끈 컨트롤러는 „지금 연결“을 기다립니다. Switch 2 컨트롤러는 SYNC 버튼으로도 연결됩니다.",
+        ["Jetzt verbinden"] =
+            "지금 연결",
+        ["Kein ähnliches Programm läuft"] =
+            "비슷한 프로그램이 실행 중이 아님",
+        ["DS4Windows, BetterJoy, reWASD und andere machen aus demselben Controller ebenfalls einen virtuellen. Dann erscheint er doppelt."] =
+            "DS4Windows, BetterJoy, reWASD 등도 같은 컨트롤러를 가상 컨트롤러로 만듭니다. 그러면 두 번 표시됩니다.",
+        ["Ähnliche Programme"] =
+            "비슷한 프로그램",
+        ["Vor ähnlichen Programmen warnen"] =
+            "비슷한 프로그램 경고",
+        ["Meldung, sobald eines davon neben SKZ Connect läuft."] =
+            "그중 하나가 SKZ Connect와 함께 실행되면 알립니다.",
+        ["Virtueller DualShock 4 von SKZ Connect."] =
+            "SKZ Connect의 가상 DualShock 4.",
+        ["Virtueller Xbox-360-Controller von SKZ Connect."] =
+            "SKZ Connect의 가상 Xbox 360 컨트롤러.",
+        ["Windows und Steam kennen diesen Controller nicht."] =
+            "Windows와 Steam은 이 컨트롤러를 지원하지 않습니다.",
+        ["Am Kabel kennt ihn nur Steam, und das nicht überall."] =
+            "케이블로는 Steam만 인식하며, 항상 되는 것은 아닙니다.",
+        ["Steam ist nicht installiert, viele Spiele sähen das Original nicht."] =
+            "Steam이 설치되어 있지 않아 많은 게임이 원본을 인식하지 못합니다.",
+        ["Eigene Belegung und Werte wirken nur so."] =
+            "사용자 지정 배치와 값은 이 방식으로만 적용됩니다.",
+        ["Original-Controller. SKZ Connect verwaltet ihn nur."] =
+            "원본 컨트롤러. SKZ Connect는 관리만 합니다.",
+        ["Doppelt: das Original zusätzlich zum virtuellen Controller."] =
+            "중복: 가상 컨트롤러와 함께 원본도 표시됩니다.",
+        ["Virtueller Controller eines anderen Programms."] =
+            "다른 프로그램의 가상 컨트롤러.",
+        ["Wird von SKZ Connect nicht verwaltet."] =
+            "SKZ Connect에서 관리하지 않습니다.",
+        ["Ein Controller erscheint doppelt"] =
+            "컨트롤러 하나가 두 번 표시됨",
+        ["Mehrere Controller erscheinen doppelt"] =
+            "여러 컨트롤러가 두 번 표시됨",
+        ["Kein Controller erscheint doppelt"] =
+            "두 번 표시되는 컨트롤러 없음",
+        ["Jetzt am Controller eine Taste drücken (eine Minute lang)"] =
+            "지금 컨트롤러의 버튼을 누르세요(1분 이내)",
+        ["Verbindet sich von selbst"] =
+            "자동으로 연결됨",
+        ["Wartet auf „Jetzt verbinden“"] =
+            "„지금 연결“ 대기 중",
+        ["Spiele sehen jetzt den Original-Controller."] =
+            "이제 게임에 원본 컨트롤러가 표시됩니다.",
+        ["Spiele sehen jetzt den virtuellen Controller."] =
+            "이제 게임에 가상 컨트롤러가 표시됩니다.",
+        ["Spiele sehen jetzt den virtuellen Controller, damit eigene Belegung und Werte wirken."] =
+            "사용자 지정 배치와 값이 적용되도록 이제 게임에 가상 컨트롤러가 표시됩니다.",
+        ["Original-Controller nicht versteckt (Fehler, Details im Protokoll). Nachholen: Seite „Was sehen Spiele?“ → „Beheben“."] =
+            "원본 컨트롤러가 숨겨지지 않았습니다(오류, 자세한 내용은 로그 참조). 나중에: „게임에 보이는 것“ 페이지 → „해결“.",
         ["Doppelt angezeigt?"] = "중복 표시?",
         ["Versteckt den Original-Controller vor Steam und Spielen (HidHide) – sie sehen dann nur den virtuellen Controller."] =
             "원본 컨트롤러를 Steam과 게임에서 숨깁니다(HidHide) – 가상 컨트롤러만 보게 됩니다.",

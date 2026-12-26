@@ -240,7 +240,7 @@ public sealed class ProfileDialogs(MainActivity host)
         if (action.IsMacro)
             return L.F("⏯  Makro: {0}", action.Macro!);
         string key = action.IsSpecial ? action.Special.ToString() : action.Target.ToString();
-        if (action.IsKeyboard || action.Turbo || Targets.All(t => t.Action != key))
+        if (action.IsKeyboard || action.Turbo || action.Presses is not null || Targets.All(t => t.Action != key))
             return action.ToString(); // unter Android nicht anlegbar (z. B. aus einer Windows-Datei) – wie gespeichert zeigen
         return L.T(Targets.First(t => t.Action == key).Label);
     }
@@ -266,7 +266,7 @@ public sealed class ProfileDialogs(MainActivity host)
         {
             null => 0,
             { IsMacro: true } => actions.Count - 1,
-            { IsKeyboard: true } or { Turbo: true } => -1,
+            { IsKeyboard: true } or { Turbo: true } or { Presses: not null } => -1,
             { IsSpecial: true } special => actions.IndexOf(special.Special.ToString()),
             { } target => actions.IndexOf(target.Target.ToString()),
         };
