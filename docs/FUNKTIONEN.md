@@ -281,7 +281,7 @@ erneut versucht – ebenso, wenn ViGEm keinen virtuellen Controller anlegen kann
   gedrückte Tasten leuchten, Sticks bewegen sich, analoge Trigger füllen sich), Akku, Verbindung (Art +
   Berichte/s), Griff/Maus (Joy-Con 2), gedrückte Tasten (mit den Namen des jeweiligen Controllers: Kreuz/Kreis,
   A/B/LB, SL/SR …). Zwei Spalten bei breitem Fenster, zugeklappte Karten gleich hoch. **Kompakt**: kleine Grafik,
-  nur Akku/Verbindung/Im Spiel, Spielernummer als Abzeichen, bis zu 4 Spalten (ab 400 px je Karte); aufgeklappt
+  nur Akku/Verbindung/Im Spiel (ohne Gyro-Zeile), Spielernummer als Abzeichen, bis zu 4 Spalten (ab 400 px je Karte); aufgeklappt
   wieder groß. Neu verbundene Karten leuchten kurz im Neon-Verlauf auf, gedrückte Tasten lassen den Rand glühen,
   Akkubalken füllen sich animiert.
 - **Spieler-Reihenfolge** (`PlayerOrderBar`, ab zwei Spielern über den Karten): je Spieler ein Chip (Nummer, Name,
