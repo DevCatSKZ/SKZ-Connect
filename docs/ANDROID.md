@@ -1,6 +1,6 @@
 # SKZ Connect für Android
 
-Version **0.9.6 (Beta)**, versionCode 15 – signierte APK `SKZ-Connect-Android-0.9.6.apk`
+Version **0.9.7 (Beta)**, versionCode 16 – signierte APK `SKZ-Connect-Android-0.9.7.apk`
 am [neuesten GitHub-Release](https://github.com/DevCatSKZ/SKZ-Connect/releases/latest) · Projekt `android/SkzConnect.Android`
 
 SKZ Connect für Android verbindet **Switch-2-Controller** (Pro Controller 2, Joy-Con 2, GameCube-Controller) per
@@ -37,7 +37,7 @@ vollständig, andere Geräte, Android 8 und 9 sowie die Funktionen ab 0.9.1.
 
 ```
 android/SkzConnect.Android/
-  SkzConnect.Android.csproj   net10.0-android, minSdk 26, Version 0.9.6 / versionCode 15, verweist auf ../../src/Switch2Pro.Protocol
+  SkzConnect.Android.csproj   net10.0-android, minSdk 26, Version 0.9.7 / versionCode 16, verweist auf ../../src/Switch2Pro.Protocol
   AndroidManifest.xml       Berechtigungen, <queries> (Shizuku, Kodi, startbare Apps, Startbildschirme), Provider
   AppPrefs.cs               App-Einstellungen (SharedPreferences) + Settings (geteilte JSON-Klasse)
   Log.cs                    Logcat + Speicher + Datei files/skzconnect.log
@@ -306,7 +306,7 @@ App-Sprache aus den Android-Einstellungen), unbekannte Sprachen fallen auf Engli
 
 ## Release
 
-- Version in `SkzConnect.Android.csproj`: `ApplicationDisplayVersion` (0.9.6) und `ApplicationVersion` (15) – bei jeder
+- Version in `SkzConnect.Android.csproj`: `ApplicationDisplayVersion` (0.9.7) und `ApplicationVersion` (16) – bei jeder
   veröffentlichten APK erhöhen.
 - Signatur: `%USERPROFILE%\.skzconnect\skzconnect-release.jks` + `signing.props` (wird von der csproj importiert, falls
   vorhanden). **Nie ins Repository oder in die CI** – deshalb baut die CI keine APK.

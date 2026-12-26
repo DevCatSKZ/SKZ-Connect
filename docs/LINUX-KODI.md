@@ -1,7 +1,7 @@
 # SKZ Connect für Linux / LibreELEC (Kodi-Add-ons)
 
-Stand: `service.skzconnect` 0.4.12 (Programm `skzconnect` 0.4.12), `plugin.skzconnect.status` 1.1.6,
-`script.skzconnect.bundle` 1.0.10, `repository.devcatskz` 1.0.10.
+Stand: `service.skzconnect` 0.4.13 (Programm `skzconnect` 0.4.13), `plugin.skzconnect.status` 1.1.6,
+`script.skzconnect.bundle` 1.0.11, `repository.devcatskz` 1.0.10.
 
 **Auf echter Hardware geprüft:** Raspberry Pi 4 mit LibreELEC 12.2.1 (Kodi 21.3, eingebautes Bluetooth).
 - Pro Controller 2: SYNC-Kopplung und Wiederverbinden per Tastendruck ohne SYNC funktionieren, ca. 89 Eingaben/s.

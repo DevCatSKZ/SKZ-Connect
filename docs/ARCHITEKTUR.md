@@ -1,6 +1,6 @@
 # Architektur
 
-Stand: 1.0.29 (Windows), 0.9.6 (Android), 0.4.12 (Kodi/Linux). Alle .NET-Projekte zielen auf .NET 10.
+Stand: 1.0.30 (Windows), 0.9.7 (Android), 0.4.13 (Kodi/Linux). Alle .NET-Projekte zielen auf .NET 10.
 
 ## 1. Projekte und Ordner
 

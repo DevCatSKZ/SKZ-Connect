@@ -3,7 +3,7 @@
 Beschreibung der Funktionen, des Aufbaus und der Controller-Protokolle von SKZ Connect – Grundlage für die
 Weiterentwicklung der Windows-App, der Android-App und des Linux-Dienstes mit Kodi-Add-on.
 
-Stand: Windows 1.0.29, Android 0.9.6 (Beta), Kodi/Linux 0.4.12; alle .NET-Projekte auf
+Stand: Windows 1.0.30, Android 0.9.7 (Beta), Kodi/Linux 0.4.13; alle .NET-Projekte auf
 .NET 10. Die Angaben sind aus dem Code abgeleitet; wo etwas nur geschätzt oder nicht mit echter Hardware geprüft
 ist, steht das dabei.
 

@@ -14,10 +14,10 @@ SKZ Connect bringt Nintendo-, PlayStation- und weitere Controller als Xbox- oder
 
 | Plattform | Version | Download |
 |---|---|---|
-| Windows 10 (2004+) / 11, x64 | 1.0.29 | [Setup / Portable](https://github.com/DevCatSKZ/SKZ-Connect/releases/latest) |
-| Android 8+, arm64 / x86_64 | 0.9.6 Beta | [APK](https://github.com/DevCatSKZ/SKZ-Connect/releases/download/v1.0.29/SKZ-Connect-Android-0.9.6.apk) |
-| Kodi / LibreELEC | 0.4.12 | [DevCatSKZ Repository](https://github.com/DevCatSKZ/kodi-repo) |
-| Linux / SteamOS, x86_64 | 0.4.12 | [tar.gz](https://github.com/DevCatSKZ/SKZ-Connect/releases/download/v1.0.29/SKZ-Connect-Linux-0.4.12-x86_64.tar.gz) |
+| Windows 10 (2004+) / 11, x64 | 1.0.30 | [Setup / Portable](https://github.com/DevCatSKZ/SKZ-Connect/releases/latest) |
+| Android 8+, arm64 / x86_64 | 0.9.7 Beta | [APK](https://github.com/DevCatSKZ/SKZ-Connect/releases/download/v1.0.30/SKZ-Connect-Android-0.9.7.apk) |
+| Kodi / LibreELEC | 0.4.13 | [DevCatSKZ Repository](https://github.com/DevCatSKZ/kodi-repo) |
+| Linux / SteamOS, x86_64 | 0.4.13 | [tar.gz](https://github.com/DevCatSKZ/SKZ-Connect/releases/download/v1.0.30/SKZ-Connect-Linux-0.4.13-x86_64.tar.gz) |
 
 ## Funktionen
 
