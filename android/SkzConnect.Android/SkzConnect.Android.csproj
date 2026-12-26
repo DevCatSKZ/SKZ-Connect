@@ -11,8 +11,8 @@
     <RootNamespace>SkzConnect.Android</RootNamespace>
     <ApplicationId>com.devcatskz.skzconnect</ApplicationId>
     <ApplicationTitle>SKZ Connect</ApplicationTitle>
-    <ApplicationVersion>16</ApplicationVersion>
-    <ApplicationDisplayVersion>0.9.7</ApplicationDisplayVersion>
+    <ApplicationVersion>17</ApplicationVersion>
+    <ApplicationDisplayVersion>0.9.8</ApplicationDisplayVersion>
     <!-- Shizuku wird per Reflection angesprochen, Einstellungen per JSON: nicht voll trimmen. -->
     <TrimMode>partial</TrimMode>
   </PropertyGroup>

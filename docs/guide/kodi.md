@@ -1,6 +1,6 @@
 # SKZ Connect for Kodi
 
-[Deutsch](../anleitung/kodi.md) · **English** · As of add-on `service.skzconnect` 0.4.13
+[Deutsch](../anleitung/kodi.md) · **English** · As of add-on `service.skzconnect` 0.4.14
 
 On LibreELEC, the add-on starts the `skzconnect` service together with Kodi. It connects Switch 2 controllers via
 Bluetooth LE and creates a virtual Xbox 360 controller for each player, which Kodi, RetroArch and games recognize

@@ -1,6 +1,6 @@
 # SKZ Connect for Android (beta)
 
-[Deutsch](../anleitung/android.md) · **English** · As of version 0.9.7
+[Deutsch](../anleitung/android.md) · **English** · As of version 0.9.8
 
 SKZ Connect for Android connects **Switch 2 controllers** (Pro Controller 2, Joy-Con 2 individually or as a pair,
 GameCube controller) to your phone or tablet via Bluetooth LE. Games and emulators see a virtual Xbox controller; for

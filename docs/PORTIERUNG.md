@@ -1,6 +1,6 @@
 # Portierung auf andere Plattformen
 
-Stand: 1.0.30. Neben Windows gibt es zwei Portierungen, beide auf derselben Bibliothek: SKZ Connect für Android
+Stand: 1.0.31. Neben Windows gibt es zwei Portierungen, beide auf derselben Bibliothek: SKZ Connect für Android
 ([ANDROID.md](ANDROID.md)) und den Linux-Dienst mit Kodi-Add-on ([LINUX-KODI.md](LINUX-KODI.md)). Dieses Dokument
 beschreibt, was sich übernehmen lässt, was plattformabhängig ist und wie die beiden Portierungen es gelöst haben.
 

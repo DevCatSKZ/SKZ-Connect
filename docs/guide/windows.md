@@ -1,6 +1,6 @@
 # SKZ Connect for Windows
 
-[Deutsch](../anleitung/windows.md) · **English** · As of version 1.0.30
+[Deutsch](../anleitung/windows.md) · **English** · As of version 1.0.31
 
 SKZ Connect connects Nintendo, PlayStation and Xbox controllers to Windows and passes them on to games, Steam and
 emulators as a virtual Xbox 360 or DualShock 4 controller. Problems and solutions:
