@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 PackageIdentifier: DevCatSKZ.SKZ-Connect
-PackageVersion: 1.0.31
+PackageVersion: 1.0.32
 InstallerLocale: en-US
 Platform:
   - Windows.Desktop
@@ -15,8 +15,8 @@ Installers:
   - Architecture: x64
     InstallerType: inno
     Scope: machine
-    InstallerUrl: https://github.com/DevCatSKZ/SKZ-Connect/releases/download/v1.0.31/SKZ-Connect-Setup-1.0.31.exe
-    InstallerSha256: F00AD645E15D1F12FF0E66D2547A6E1B2D3A32B81575EE5972120648E7C135A1
+    InstallerUrl: https://github.com/DevCatSKZ/SKZ-Connect/releases/download/v1.0.32/SKZ-Connect-Setup-1.0.32.exe
+    InstallerSha256: 23A78A0CA6F7DD0CBF22B25DFB46CDFB43EC75EE8B466C52CB22AAEDD7E78F9C
     InstallerSwitches:
       Silent: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
       SilentWithProgress: /SILENT /SUPPRESSMSGBOXES /NORESTART
@@ -30,7 +30,7 @@ Installers:
     NestedInstallerFiles:
       - RelativeFilePath: SKZ-Connect.exe
         PortableCommandAlias: SKZ-Connect
-    InstallerUrl: https://github.com/DevCatSKZ/SKZ-Connect/releases/download/v1.0.31/SKZ-Connect-Portable-1.0.31.zip
-    InstallerSha256: 40D2CAD7E55CB44E5A077AB376B183F74FB3FC2792E93D4B2409E736F09D4C35
+    InstallerUrl: https://github.com/DevCatSKZ/SKZ-Connect/releases/download/v1.0.32/SKZ-Connect-Portable-1.0.32.zip
+    InstallerSha256: 84BCE9E171DE9CA11EA4F33B24A0C8F3934E429E8A1D490EBAF29B1AE79365D2
 ManifestType: installer
 ManifestVersion: 1.6.0
